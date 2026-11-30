@@ -2473,7 +2473,8 @@ genişlesin. Genel sayfa başlığı kuralı 58ch (23 Eylül); kategori girişle
 uzadığından (ahşap palet sayfasında 504 karakter) 1640 px'lik bantta 532 px, 7 satır
 görünüyordu.
 
-- **Yalnızca `.k-pagehead--browse`** (kategori, arama, sepet başlığı) için `max-width: 100ch`
-  (`category.css`). 404, blog listesi ve kurumsal sayfa başlıkları 58ch'de kaldı.
+- **Yalnızca kategori sayfaları** (`.k-pagehead--browse:not(.k-pagehead--tool)`) için
+  `max-width: 100ch` (`category.css`). Sepet ve arama başlığı (`--tool`), 404, blog listesi
+  ve kurumsal sayfa başlıkları 58ch'de kaldı.
 - Ölçüm (canlı, enjekte edilmiş CSS): 1024/1366/1920 px'de metin 905–917 px, 4 satır.
   Telefonda bant zaten dar, değişmez.

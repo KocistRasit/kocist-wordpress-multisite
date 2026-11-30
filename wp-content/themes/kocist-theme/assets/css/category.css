@@ -70,8 +70,10 @@
 	line-height: 1.1;
 }
 
-/* Kategori girisi uzun (SEO metni): genel 58ch siniri yerine 100ch, bant genisliginin cogunu kullanir. */
-.k-pagehead--browse .k-pagehead__sub { font-size: 16px; max-width: 100ch; }
+.k-pagehead--browse .k-pagehead__sub { font-size: 16px; }
+
+/* Kategori girisi uzun (SEO metni): genel 58ch siniri yerine 100ch, bant genisliginin cogunu kullanir. Sepet/arama basligi (--tool) kisa, degismez. */
+.k-pagehead--browse:not(.k-pagehead--tool) .k-pagehead__sub { max-width: 100ch; }
 
 @media (max-width: 640px) {
 	.k-pagehead--browse { padding-top: 12px; }
