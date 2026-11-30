@@ -1,6 +1,6 @@
 <?php
 /**
- * Katalog urunlerinin kaynak gorselleri (Sertel Vida Metal; KOCIST satis bayisi,
+ * Katalog urunlerinin kaynak gorselleri (Sertel Vida Metal; İstanbul Palet Çivi satis bayisi,
  * gorsel kullanim izni firma karari 2026-10-29). inc/catalog-images.php bunlari
  * bir kez medya kutuphanesine indirir; panelden gorsel secilince bu liste devre
  * disi kalir. Ayni URL birden cok urunde kullanilabilir (tek ek kaydi).
