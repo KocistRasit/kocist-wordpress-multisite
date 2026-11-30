@@ -2465,3 +2465,15 @@ birbirinin kopyası olmasın.
   sayfası, depo sayfası, SSS cevapları ve ürün açıklaması `ik_paragraphs()` ile
   basılıyordu ve bağlantı yazımını işlemiyordu (metin `esc_html` ile kaçıyordu). Artık
   `ik_inline_html()` kullanıyor; kaçış aynı, yalnızca `[yazı](adres)` bağlantı oluyor.
+
+## Koçist: kategori sayfası giriş metni daha geniş (kocist-theme 0.9.7, 30 Kasım 2026)
+
+Raşit Bey'in isteği: kategori sayfasındaki açıklama (`.k-pagehead__sub`) sağa doğru
+genişlesin. Genel sayfa başlığı kuralı 58ch (23 Eylül); kategori girişleri SEO için
+uzadığından (ahşap palet sayfasında 504 karakter) 1640 px'lik bantta 532 px, 7 satır
+görünüyordu.
+
+- **Yalnızca `.k-pagehead--browse`** (kategori, arama, sepet başlığı) için `max-width: 100ch`
+  (`category.css`). 404, blog listesi ve kurumsal sayfa başlıkları 58ch'de kaldı.
+- Ölçüm (canlı, enjekte edilmiş CSS): 1024/1366/1920 px'de metin 905–917 px, 4 satır.
+  Telefonda bant zaten dar, değişmez.

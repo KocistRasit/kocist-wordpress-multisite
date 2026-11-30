@@ -70,7 +70,8 @@
 	line-height: 1.1;
 }
 
-.k-pagehead--browse .k-pagehead__sub { font-size: 16px; }
+/* Kategori girisi uzun (SEO metni): genel 58ch siniri yerine 100ch, bant genisliginin cogunu kullanir. */
+.k-pagehead--browse .k-pagehead__sub { font-size: 16px; max-width: 100ch; }
 
 @media (max-width: 640px) {
 	.k-pagehead--browse { padding-top: 12px; }
