@@ -468,7 +468,7 @@ return array(
 			),
 			array(
 				'lead' => 'Beton çivisi, ısıl işlemle sertleştirilmiş çelikten üretilir; betona, tuğlaya ve sıvaya bükülmeden girer.',
-				'body' => 'Beton çivileri sertleştirilmiş çelikten üretilir; betona, tuğlaya ve sıvaya çekiç, havalı veya gazlı tabancayla çakılır. Sertel grubunda elden çakılan Çelik Beton Çivisi (3x30–5x100 mm), gazlı tabancalar için GP 2,9 plastiğe dizili seri, barutlu tabancalar için NK serisi (22–72 mm) ve asma tavan için L tipi askı çivisi bulunur. Palet ve ambalaj tesislerinde beton zemine kızak ve çıta montajında, şantiyede kalıp ve alçıpan işlerinde kullanılır. KOÇİST poşet, kutu ve koli bazında ekonomik fiyat verir; İstanbul ve Trakya\'ya kendi araçlarımızla sevk eder, Çatalca showroomundan elden teslim eder.',
+				'body' => 'Beton çivileri sertleştirilmiş çelikten üretilir; betona, tuğlaya ve sıvaya çekiç, havalı veya gazlı tabancayla çakılır. Sertel grubunda elden çakılan Çelik Beton Çivisi (3x30–5x100 mm), gazlı tabancalar için GP 2,9 plastiğe dizili seri, barutlu tabancalar için NK serisi (22–72 mm) ve asma tavan için L tipi askı çivisi bulunur. Palet ve ambalaj tesislerinde beton zemine kızak ve çıta montajında, şantiyede kalıp ve alçıpan işlerinde kullanılır. İstanbul Palet Çivi poşet, kutu ve koli bazında ekonomik fiyat verir; İstanbul ve Trakya\'ya kendi araçlarımızla sevk eder, Çatalca showroomundan elden teslim eder.',
 				'uses' => array( 'Beton zemine kızak ve çıta montajı', 'Kalıp ve şantiye işleri', 'Alçıpan ve asma tavan askısı', 'Palet ve ambalaj tesisi zemin işleri', 'Elektrik ve tesisat kelepçeleri' ),
 			),
 			array(
@@ -489,7 +489,7 @@ return array(
 			),
 			array(
 				'lead' => 'İnce iş çivileri, mobilya, ambalaj kutusu ve dekorasyon işlerinde parçayı iz bırakmadan tutan ince tel çivilerdir.',
-				'body' => 'İnce iş çivileri, ahşapta görünür iz bırakmadan birleştirme yapan tabanca çivileridir. Sertel grubunda T başlı Çelik ST Çivi (2,2 mm, 18–64 mm), lambiri ve süpürgelik için FST serisi (1,8 mm, 20–40 mm), 16–23 GA Brad çiviler ve başsız Pin çivi yer alır. Mobilya atölyeleri, ambalaj kutusu üreticileri, kapı-pencere ve dekorasyon ekipleri kullanır. KOÇİST tüm GA ve boyları tek teklifte ekonomik fiyatla sunar; stoktan hızlı çıkış, İstanbul ve Trakya\'ya kendi araçlarımızla sevkiyat, Çatalca showroomunda tabanca denemesi. 0212 648 19 19.',
+				'body' => 'İnce iş çivileri, ahşapta görünür iz bırakmadan birleştirme yapan tabanca çivileridir. Sertel grubunda T başlı Çelik ST Çivi (2,2 mm, 18–64 mm), lambiri ve süpürgelik için FST serisi (1,8 mm, 20–40 mm), 16–23 GA Brad çiviler ve başsız Pin çivi yer alır. Mobilya atölyeleri, ambalaj kutusu üreticileri, kapı-pencere ve dekorasyon ekipleri kullanır. İstanbul Palet Çivi tüm GA ve boyları tek teklifte ekonomik fiyatla sunar; stoktan hızlı çıkış, İstanbul ve Trakya\'ya kendi araçlarımızla sevkiyat, Çatalca showroomunda tabanca denemesi. 0212 648 19 19.',
 				'uses' => array( 'Mobilya ve koltuk iskeleti', 'Kontrplak ambalaj kutusu', 'Lambiri ve süpürgelik', 'Kapı, pencere ve pervaz', 'Dekorasyon ve çıta işleri' ),
 			),
 			array(
@@ -510,7 +510,7 @@ return array(
 			),
 			array(
 				'lead' => 'Rulo çivi tabancaları, bobin hâlinde dizilmiş çivileri basınçlı havayla çakan endüstriyel el aletleridir; tabanca ve çiviyi aynı yerden almak uyum sorununu ortadan kaldırır.',
-				'body' => 'Rulo çivi tabancaları, 16° tel dizimli bobin çivileri pnömatik basınçla çakan endüstriyel el aletleridir. KOÇİST, Sertel\'in AKD, NAIL ve MAX serilerini çivileriyle birlikte sunar: 2,1–2,5 mm ince çivi için CN55 sınıfı, 2,5–2,8 mm palet çivisi için CN70 sınıfı, 3,1–3,4 mm ağır hizmet için CN100 ve C38/130 sınıfı modeller ile shingle çatı ve çivi sökme tabancaları. Tabanca ve çiviyi aynı tedarikçiden almak uyum sorununu ortadan kaldırır. Teklif ve demo için Çatalca showroom: 0212 648 19 19.',
+				'body' => 'Rulo çivi tabancaları, 16° tel dizimli bobin çivileri pnömatik basınçla çakan endüstriyel el aletleridir. İstanbul Palet Çivi, Sertel\'in AKD, NAIL ve MAX serilerini çivileriyle birlikte sunar: 2,1–2,5 mm ince çivi için CN55 sınıfı, 2,5–2,8 mm palet çivisi için CN70 sınıfı, 3,1–3,4 mm ağır hizmet için CN100 ve C38/130 sınıfı modeller ile shingle çatı ve çivi sökme tabancaları. Tabanca ve çiviyi aynı tedarikçiden almak uyum sorununu ortadan kaldırır. Teklif ve demo için Çatalca showroom: 0212 648 19 19.',
 				'uses' => array( 'Palet ve kasa üretim hattı', 'EPAL palet imalatı', 'Ahşap karkas ve çatı kaplaması', 'Shingle çatı uygulaması', 'Palet tamiri ve çivi sökme' ),
 			),
 			array(
@@ -531,7 +531,7 @@ return array(
 			),
 			array(
 				'lead' => 'Döşemeden ahşap kasaya, koli kapamadan yatak imalatına kadar tabancanızın beklediği teli tek yerden alın.',
-				'body' => 'Zımba teli seçiminde üç değer belirleyicidir: seri (taç genişliği), kalınlık (GA) ve boy. KOÇİST, Sertel\'in 80, 88, 90, 92, 97, P, 200 ve 300 serisi tellerini, koli kapama telini ve CL kodlu klipsleri tedarik eder; 16–23 GA brad çiviler İnce İş Çivileri sayfasındadır. Koltuk döşemesi için 80 serisi, ahşap kasa ve iskelet için 90 ve 92 serisi, deri işleri için dar taçlı 97 serisi öne çıkar. Ekonomik fiyat ve hızlı teklif sunuyor, İstanbul ile Trakya\'ya kendi araçlarımızla sevkiyat yapıyoruz; Çatalca showroomumuzda teli tabancada deneyebilirsiniz.',
+				'body' => 'Zımba teli seçiminde üç değer belirleyicidir: seri (taç genişliği), kalınlık (GA) ve boy. İstanbul Palet Çivi, Sertel\'in 80, 88, 90, 92, 97, P, 200 ve 300 serisi tellerini, koli kapama telini ve CL kodlu klipsleri tedarik eder; 16–23 GA brad çiviler İnce İş Çivileri sayfasındadır. Koltuk döşemesi için 80 serisi, ahşap kasa ve iskelet için 90 ve 92 serisi, deri işleri için dar taçlı 97 serisi öne çıkar. Ekonomik fiyat ve hızlı teklif sunuyor, İstanbul ile Trakya\'ya kendi araçlarımızla sevkiyat yapıyoruz; Çatalca showroomumuzda teli tabancada deneyebilirsiniz.',
 				'uses' => array( 'Koltuk, kanepe ve sandalye döşemesi', 'Ahşap kasa, sandık ve meyve kasası birleştirme', 'Koli kapama ve karton ambalaj', 'Mobilya karkası, pervaz ve dekor çıtası', 'Yaylı yatak ve tel kafes montajı (klips)' ),
 			),
 			array(
@@ -551,7 +551,7 @@ return array(
 			),
 			array(
 				'lead' => 'Koltuk döşemesinden ahşap sandığa, çerçeve köşesinden yaylı yatağa kadar her iş için doğru tabanca ve uyumlu sarf malzemesi.',
-				'body' => 'Bu grupta AKD, AKDT, NAIL, TRUSTY ve RO-MA markalı havalı, elektrikli ve şarjlı tabancalar yer alır. 80 serisi döşeme zımbaları, 90–92–97 serisi dar taçlı modeller, 100 serisi ağır hizmet zımbaları, 16 ve 18 GA brad, 21–23 GA pin, ST ve FST çivi, zıvana ve V çivi, C-ring ve koli kapama tabancaları burada. KOÇİST her tabancayı uyumlu teli ya da çivisiyle tek teklifte, ekonomik fiyatla sunar. Stoktan hızlı teslim ve İstanbul–Trakya\'ya kendi araçlarımızla sevkiyat yapıyoruz; Çatalca showroomumuzda deneme imkânı var.',
+				'body' => 'Bu grupta AKD, AKDT, NAIL, TRUSTY ve RO-MA markalı havalı, elektrikli ve şarjlı tabancalar yer alır. 80 serisi döşeme zımbaları, 90–92–97 serisi dar taçlı modeller, 100 serisi ağır hizmet zımbaları, 16 ve 18 GA brad, 21–23 GA pin, ST ve FST çivi, zıvana ve V çivi, C-ring ve koli kapama tabancaları burada. İstanbul Palet Çivi her tabancayı uyumlu teli ya da çivisiyle tek teklifte, ekonomik fiyatla sunar. Stoktan hızlı teslim ve İstanbul–Trakya\'ya kendi araçlarımızla sevkiyat yapıyoruz; Çatalca showroomumuzda deneme imkânı var.',
 				'uses' => array( 'Koltuk, sandalye ve yatak başlığı döşemesi', 'Ahşap kasa, sandık ve palet üstü kaplama', 'Mobilya karkası, pervaz ve süpürgelik', 'Çerçeve ve panel köşe birleşimi', 'Koli kapama ve yaylı yatak imalatı' ),
 			),
 			array(
@@ -571,8 +571,8 @@ return array(
 				'tool'  => 'İşinizi (demir bağlama, dikiş, balyalama) ve istediğiniz çapı söyleyin; uygun tel ve paketleme şeklini birlikte seçelim.',
 			),
 			array(
-				'lead' => 'Şantiyede demir bağlamaktan geri dönüşüm balyasına kadar, düşük karbonlu tel ürünleri KOÇİST\'te.',
-				'body' => 'Tel ürünlerinde çap, kaplama ve paketleme işin türüne göre değişir. Tavlı tel 0,9–4,0 mm aralığında yumuşak ve kolay bükülür, inşaatta demir bağlamada kullanılır. Galvanizli tel 0,9–5,0 mm çapla dış ortam bağlantılarına uygundur. Galvanizli dikiş teli 0,8–1,8 mm ile ambalaj makinelerini besler. Balya teli ise 1,60–4,00 mm çapta, yağlı yüzeyle geri dönüşüm preslerinde çalışır. KOÇİST bu tellerde ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla sevkiyat yapar. Çatalca showroomumuzda örnekleri görebilirsiniz.',
+				'lead' => 'Şantiyede demir bağlamaktan geri dönüşüm balyasına kadar, düşük karbonlu tel ürünleri İstanbul Palet Çivi\'te.',
+				'body' => 'Tel ürünlerinde çap, kaplama ve paketleme işin türüne göre değişir. Tavlı tel 0,9–4,0 mm aralığında yumuşak ve kolay bükülür, inşaatta demir bağlamada kullanılır. Galvanizli tel 0,9–5,0 mm çapla dış ortam bağlantılarına uygundur. Galvanizli dikiş teli 0,8–1,8 mm ile ambalaj makinelerini besler. Balya teli ise 1,60–4,00 mm çapta, yağlı yüzeyle geri dönüşüm preslerinde çalışır. İstanbul Palet Çivi bu tellerde ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla sevkiyat yapar. Çatalca showroomumuzda örnekleri görebilirsiniz.',
 				'uses' => array( 'İnşaat demiri bağlama', 'Kereste demeti ve palet istifi bağlama', 'Koli ve karton dikişi', 'Geri dönüşüm balyalama', 'Çit, bahçe ve dış ortam bağlantıları' ),
 			),
 			array(
@@ -593,12 +593,12 @@ return array(
 			),
 			array(
 				'lead' => 'Betona, çeliğe ve tavana sabitleme işlerinde gazlı, havalı ve barutlu tabancalar ile uyumlu çivi ve dübeller.',
-				'body' => 'Şantiye grubu, ahşabı, sacı ve profili betona sabitleyen tabancaları ve sarf malzemelerini kapsar. Gazlı modeller hortumsuz çalışır, havalı modeller kompresör hattına bağlanır, barutlu modeller ise elektriğin olmadığı zor şantiye koşullarında kapsülle çalışır. Plastiğe dizili beton çivisi, NK çivi ve mantolama dübelleri tabancaların sarf tarafını oluşturur; şerit vidalama tabancaları alçı levha ve mobilya montajını hızlandırır. KOÇİST ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya şantiyelerine kendi araçlarıyla ulaşır. Çatalca showroomumuzda deneme yapabilirsiniz.',
+				'body' => 'Şantiye grubu, ahşabı, sacı ve profili betona sabitleyen tabancaları ve sarf malzemelerini kapsar. Gazlı modeller hortumsuz çalışır, havalı modeller kompresör hattına bağlanır, barutlu modeller ise elektriğin olmadığı zor şantiye koşullarında kapsülle çalışır. Plastiğe dizili beton çivisi, NK çivi ve mantolama dübelleri tabancaların sarf tarafını oluşturur; şerit vidalama tabancaları alçı levha ve mobilya montajını hızlandırır. İstanbul Palet Çivi ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya şantiyelerine kendi araçlarıyla ulaşır. Çatalca showroomumuzda deneme yapabilirsiniz.',
 				'uses' => array( 'Alçı levha ve asma tavan karkası', 'Betona ahşap lata, kızak ve kalıp çıtası', 'Mantolama ve dış cephe yalıtımı', 'Çelik profil ve sac sabitleme', 'Alçı levha ve mobilya montajında seri vidalama' ),
 			),
 			array(
 				array( 'question' => 'Gazlı, havalı ve barutlu tabanca arasındaki fark nedir?', 'answer' => 'Gazlı tabanca gaz tüpü ve batarya ile hortumsuz çalışır. Havalı tabanca kompresör hattına bağlanır ve atış başına sarf maliyeti düşüktür. Barutlu tabanca kapsülle çalışır, elektrik ve hava gerektirmez, ağır bağlantılar için uygundur.' ),
-				array( 'question' => 'Gazlı tabanca hangi çiviyi kullanır?', 'answer' => 'AKD T30/38 N1, NAIL GSN40 ve GP100 plastiğe dizili 15–40 mm çivi kullanır. KOÇİST\'teki GP 2,9 ve GP 2,7 serisi beton çivileri 20–38 mm boylarda, kutuda gazıyla birlikte gelir.' ),
+				array( 'question' => 'Gazlı tabanca hangi çiviyi kullanır?', 'answer' => 'AKD T30/38 N1, NAIL GSN40 ve GP100 plastiğe dizili 15–40 mm çivi kullanır. İstanbul Palet Çivi\'teki GP 2,9 ve GP 2,7 serisi beton çivileri 20–38 mm boylarda, kutuda gazıyla birlikte gelir.' ),
 				array( 'question' => 'Mantolama dübelinin boyu nasıl seçilir?', 'answer' => 'Dübel kodu yalıtım levhası kalınlığına göre seçilir. İnce levhada ID30–ID50, kalın levhada ID70–ID90 kullanılır; NAIL GSN 40 D tabancası dübeli tek atışta çakar.' ),
 				array( 'question' => 'Asma tavan askısı için hangi tabanca uygun?', 'answer' => 'AKD GP3000 Barutlu Asma Tavan Tabancası 5 adet 50 cm uzatma ile yerden çalışmayı sağlar. Sertel görseline göre C35 betonda 250 kg, C50 betonda 320 kg taşıma kapasitesi verir.' ),
 			)
@@ -614,7 +614,7 @@ return array(
 			),
 			array(
 				'lead' => 'Forklift ve kamyon bakımından ahşap yüzey hazırlığına kadar, kompresörünüzle çalışan güçlü el aletleri.',
-				'body' => 'Pnömatik ürünler grubu, palet ve kereste işletmelerinin bakım atölyesine yöneliktir. 660 Nm\'den 3.200 Nm\'ye uzanan somun sökme tabancaları binek araçtan iş makinesine kadar her teker ve şaseyi karşılar. Lokmalı setler sahaya hazır gelir. Havalı matkap, cırcır motoru ve 5–6 inç döner zımparalar ise atölyenin günlük işlerini üstlenir. Zımpara pedleri ile stoper ve rekor grubu hattı tamamlar. KOÇİST ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla sevkiyat yapar. Çatalca showroomumuzda aletleri görebilirsiniz.',
+				'body' => 'Pnömatik ürünler grubu, palet ve kereste işletmelerinin bakım atölyesine yöneliktir. 660 Nm\'den 3.200 Nm\'ye uzanan somun sökme tabancaları binek araçtan iş makinesine kadar her teker ve şaseyi karşılar. Lokmalı setler sahaya hazır gelir. Havalı matkap, cırcır motoru ve 5–6 inç döner zımparalar ise atölyenin günlük işlerini üstlenir. Zımpara pedleri ile stoper ve rekor grubu hattı tamamlar. İstanbul Palet Çivi ekonomik fiyat ve hızlı teklif sunar, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla sevkiyat yapar. Çatalca showroomumuzda aletleri görebilirsiniz.',
 				'uses' => array( 'Forklift, kamyon ve iş makinesi teker bakımı', 'Palet çakım hattı makine bakımı', 'Ahşap yüzey zımparalama', 'Delme ve vida sökme-takma', 'Kompresör hattı kurulumu' ),
 			),
 			array(
@@ -635,11 +635,11 @@ return array(
 			),
 			array(
 				'lead' => 'Kompresör ve elektrik gerektirmeyen zımbalardan atölyenin sıcak hava ve silikon ihtiyacına kadar günlük işlerin el aletleri.',
-				'body' => 'Mekanik tabancalar grubu, atölyenin hızlı ve pratik işlerini üstlenen el aletlerini bir araya getirir. AKD AT827 M, AT-916 ve AT-911 mekanik zımbalar hava ya da elektrik istemez. 2000 W sıcak hava tabancaları şirink ambalaj ve boya sökmede, 60–220 W mum tabancaları ambalaj ve döşeme detaylarında kullanılır. 8 mm ve 5x8 rekor, stoper ve nipeller ise hava hattını tamamlar. KOÇİST bu ürünlerde ekonomik fiyat ve hızlı teklif verir, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla taşır. Çatalca showroomumuzda inceleyebilirsiniz.',
+				'body' => 'Mekanik tabancalar grubu, atölyenin hızlı ve pratik işlerini üstlenen el aletlerini bir araya getirir. AKD AT827 M, AT-916 ve AT-911 mekanik zımbalar hava ya da elektrik istemez. 2000 W sıcak hava tabancaları şirink ambalaj ve boya sökmede, 60–220 W mum tabancaları ambalaj ve döşeme detaylarında kullanılır. 8 mm ve 5x8 rekor, stoper ve nipeller ise hava hattını tamamlar. İstanbul Palet Çivi bu ürünlerde ekonomik fiyat ve hızlı teklif verir, stoktan teslim eder, İstanbul–Trakya\'ya kendi araçlarıyla taşır. Çatalca showroomumuzda inceleyebilirsiniz.',
 				'uses' => array( 'Afiş, kumaş ve astar sabitleme (mekanik zımba)', 'Şirink ambalaj ve boya sökme (sıcak hava)', 'Kutu içi sabitleme ve dekor (mum tabancası)', 'Kompresör hattı kurulumu ve onarımı', 'Saha ve showroom işleri' ),
 			),
 			array(
-				array( 'question' => 'Mekanik zımba hangi teli kullanır?', 'answer' => 'AKD AT827 M ve AT-916 sayfalarında uygun teller AKD 13, Arrow JT-21 ve Rapid No 53 olarak verilir. KOÇİST\'teki 200 Serisi (53) 23 GA Zımba Teli bu tabancalarla kullanılır.' ),
+				array( 'question' => 'Mekanik zımba hangi teli kullanır?', 'answer' => 'AKD AT827 M ve AT-916 sayfalarında uygun teller AKD 13, Arrow JT-21 ve Rapid No 53 olarak verilir. İstanbul Palet Çivi\'teki 200 Serisi (53) 23 GA Zımba Teli bu tabancalarla kullanılır.' ),
 				array( 'question' => 'Mum tabancasında watt neyi değiştirir?', 'answer' => 'Watt arttıkça silikon daha hızlı erir ve akış kesintisiz olur. 60 W hassas ve küçük işler, 80–100 W günlük atölye işi, 220 W uzun hatlar ve büyük yüzeyler içindir.' ),
 				array( 'question' => 'Sıcak hava tabancası ambalajda nasıl kullanılır?', 'answer' => 'Şirink naylon ürünün üzerine geçirilir ve sıcak hava ile ısıtılarak daraltılır. Böylece ürün sıkı ve nemden korunan bir ambalaja kavuşur.' ),
 				array( 'question' => '5x8 hortum ne demek?', 'answer' => 'İç çapı 5 mm, dış çapı 8 mm olan hava hortumudur. Zımba ve çivi tabancalarını besleyen hatlarda yaygındır; rekor ve stoperler bu ölçüye göre seçilir.' ),
@@ -656,14 +656,14 @@ return array(
 			),
 			array(
 				'lead' => 'Mobilya atölyesinden çatı ve cepheye, alçı levhadan konteyner imalatına kadar her bağlantı için doğru vida.',
-				'body' => 'Vida seçimi üç soruya dayanır: neyi neye bağlıyorsunuz, alt malzeme ne kalınlıkta ve baş yüzeyde nasıl kalmalı. Ahşap ve yonga levhada sivri uçlu sunta vidası, sacda kendi deliğini açan YHB, YSB ve pulbaş matkap uçlu vidalar, çatı ve cephede contalı pullu trapez ve panel vidaları, alçı levhada sık ya da seyrek dişli vidalar kullanılır. Pencere kasası için buldeks, betona sabitleme için beton vidası, seri montaj için şeritli Duraspin vidalar da bu gruptadır. KOÇİST, Sertel Vida Metal bayisi olarak bu vidaları kutu ve koli bazında ekonomik fiyatla sunar; İstanbul ve Trakya\'ya kendi araçlarıyla teslim eder. Çatalca showroomumuzda numuneleri görebilirsiniz.',
+				'body' => 'Vida seçimi üç soruya dayanır: neyi neye bağlıyorsunuz, alt malzeme ne kalınlıkta ve baş yüzeyde nasıl kalmalı. Ahşap ve yonga levhada sivri uçlu sunta vidası, sacda kendi deliğini açan YHB, YSB ve pulbaş matkap uçlu vidalar, çatı ve cephede contalı pullu trapez ve panel vidaları, alçı levhada sık ya da seyrek dişli vidalar kullanılır. Pencere kasası için buldeks, betona sabitleme için beton vidası, seri montaj için şeritli Duraspin vidalar da bu gruptadır. İstanbul Palet Çivi, Sertel Vida Metal bayisi olarak bu vidaları kutu ve koli bazında ekonomik fiyatla sunar; İstanbul ve Trakya\'ya kendi araçlarıyla teslim eder. Çatalca showroomumuzda numuneleri görebilirsiniz.',
 				'uses' => array( 'Mobilya ve dolap montajı', 'Çatı ve cephe sac kaplaması', 'Alçı levha bölme duvar ve asma tavan', 'Pencere ve kapı kasası montajı', 'Konteyner, prefabrik ve kabin imalatı' ),
 			),
 			array(
 				array( 'question' => 'Matkap uçlu vida ile sivri uçlu vida arasındaki fark nedir?', 'answer' => 'Matkap uçlu vidanın ucu küçük bir matkap gibi çalışır; sacda ön delik açmadan kendi deliğini açar ve ardından dişini çeker. Sivri uçlu vida ise ahşap, yonga levha ve ince sac gibi daha yumuşak malzemelere doğrudan girer.' ),
 				array( 'question' => 'Trapez ve panel vidasında delme kapasitesi ne demektir?', 'answer' => 'Delme kapasitesi, vidanın ucunun ön delik olmadan geçebildiği toplam sac ve profil kalınlığıdır. Sertel tablosunda trapez vidaları 4, 6 ve 12 mm, panel vidaları 6 ve 12 mm kapasiteyle ayrılır; seçim taşıyıcı profilin kalınlığına göre yapılır.' ),
 				array( 'question' => 'Alçı levhada sık diş mi seyrek diş mi kullanılır?', 'answer' => 'Metal profile yapılan montajda sık dişli vida, ahşap karkasa yapılan montajda seyrek dişli vida tercih edilir. Kalın profilde matkap uçlu (MUV) tip ön delik gerektirmeden çalışır.' ),
-				array( 'question' => 'Vidaları hangi paketlerde alabilirim?', 'answer' => 'Her ürün sayfasındaki tabloda kutu ve koli adedi ebat ebat yazılıdır. KOÇİST kutu ve koli bazında, karışık ebatlı siparişlerde de teklif hazırlar; İstanbul ve Trakya\'ya kendi araçlarımızla teslim ederiz.' ),
+				array( 'question' => 'Vidaları hangi paketlerde alabilirim?', 'answer' => 'Her ürün sayfasındaki tabloda kutu ve koli adedi ebat ebat yazılıdır. İstanbul Palet Çivi kutu ve koli bazında, karışık ebatlı siparişlerde de teklif hazırlar; İstanbul ve Trakya\'ya kendi araçlarımızla teslim ederiz.' ),
 			)
 		),
 
@@ -677,7 +677,7 @@ return array(
 			),
 			array(
 				'lead' => 'Makine bakımından çelik konstrüksiyona, titreşimli bağlantıdan ağır yük bağlantısına kadar metrik çelik somunlar.',
-				'body' => 'Somun seçiminde iki karar vardır: tip ve kalite sınıfı. Düz altıköşe somun (DIN 934 / ISO 4032) genel bağlantılar içindir. Flanşlı somun (DIN 6923 / ISO 4161) geniş tabanıyla yükü yüzeye yayar ve ayrı pul ihtiyacını azaltır. Fiberli somun (DIN 985 / ISO 10511) içindeki naylon halka sayesinde titreşimde gevşemeye direnir; DIN 6926 ise flanş ile naylon halkayı tek parçada birleştirir. Kalite sınıfı (6, 8, 10) somunun dayanımını gösterir ve cıvatanın sınıfıyla eşleştirilir. KOÇİST, Sertel Vida Metal bayisi olarak bu somunları koli bazında ekonomik fiyatla sunar; İstanbul ve Trakya\'ya kendi araçlarıyla teslim eder.',
+				'body' => 'Somun seçiminde iki karar vardır: tip ve kalite sınıfı. Düz altıköşe somun (DIN 934 / ISO 4032) genel bağlantılar içindir. Flanşlı somun (DIN 6923 / ISO 4161) geniş tabanıyla yükü yüzeye yayar ve ayrı pul ihtiyacını azaltır. Fiberli somun (DIN 985 / ISO 10511) içindeki naylon halka sayesinde titreşimde gevşemeye direnir; DIN 6926 ise flanş ile naylon halkayı tek parçada birleştirir. Kalite sınıfı (6, 8, 10) somunun dayanımını gösterir ve cıvatanın sınıfıyla eşleştirilir. İstanbul Palet Çivi, Sertel Vida Metal bayisi olarak bu somunları koli bazında ekonomik fiyatla sunar; İstanbul ve Trakya\'ya kendi araçlarıyla teslim eder.',
 				'uses' => array( 'Makine ve ekipman montajı', 'Çelik konstrüksiyon ve raf sistemleri', 'Titreşimli bağlantılar (fiberli somun)', 'Palet ve ambalaj hattı bakımı', 'Araç üstü ve tarım ekipmanı bağlantıları' ),
 			),
 			array(
@@ -698,14 +698,14 @@ return array(
 			),
 			array(
 				'lead' => 'Vidalama makinesinde vida başını bozmadan, kaymadan çalışan doğru uç: PH, PZ, Torx, Allen ve düz seriler.',
-				'body' => 'Bits uç, vidalama makinesine ya da uç tutucuya takılan ve vidanın baş yuvasına oturan değiştirilebilir uçtur. Yanlış uç vida başını bozar, makineyi zorlar ve işi yavaşlatır; bu yüzden uç tipi vidanın yuvasıyla birebir eşleşmelidir. Sertel, 2024 yılında 60 takım CNC bits uç makinesiyle kendi üretimine başlamış ve uçları SE_CE markasıyla piyasaya sunmuştur. PH ve PZ serileri 300 mm\'ye, Torx, Allen ve düz uçlar 50 mm\'ye kadar boyda üretilir; talebe göre farklı ölçü ve uç seçenekleri de yapılabilir. KOÇİST bu uçları vidalarla birlikte tek teklifte sunar ve İstanbul–Trakya\'ya kendi araçlarıyla teslim eder.',
+				'body' => 'Bits uç, vidalama makinesine ya da uç tutucuya takılan ve vidanın baş yuvasına oturan değiştirilebilir uçtur. Yanlış uç vida başını bozar, makineyi zorlar ve işi yavaşlatır; bu yüzden uç tipi vidanın yuvasıyla birebir eşleşmelidir. Sertel, 2024 yılında 60 takım CNC bits uç makinesiyle kendi üretimine başlamış ve uçları SE_CE markasıyla piyasaya sunmuştur. PH ve PZ serileri 300 mm\'ye, Torx, Allen ve düz uçlar 50 mm\'ye kadar boyda üretilir; talebe göre farklı ölçü ve uç seçenekleri de yapılabilir. İstanbul Palet Çivi bu uçları vidalarla birlikte tek teklifte sunar ve İstanbul–Trakya\'ya kendi araçlarıyla teslim eder.',
 				'uses' => array( 'Alçı levha ve tavan montajı (PH)', 'Mobilya ve ahşap montajı (PZ)', 'Torx yuvalı kasa ve ahşap vidaları', 'İmbus yuvalı bağlantılar (Allen)', 'Düz yuvalı vida ve tesisat işleri' ),
 			),
 			array(
 				array( 'question' => 'PH ile PZ ucu arasındaki fark nedir?', 'answer' => 'PH (Phillips) uçta yıldızın kanatları koniktir. PZ (Pozidriv) uçta ana kanatların arasında ek çizgiler bulunur ve uç vida başını daha geniş yüzeyden kavrar. PZ yuvalı vidada PH uç kullanılırsa uç kayar ve vida başı bozulur.' ),
 				array( 'question' => 'Uzun bits uç ne zaman gerekir?', 'answer' => 'Derindeki vidalara ulaşmak, dar köşelerde çalışmak ya da şeritli vidalama tabancalarında doğru boyu tutturmak için uzun uç kullanılır. Sertel PH ve PZ serisini 300 mm\'ye kadar üretir.' ),
 				array( 'question' => 'Bits uç hangi makinelere takılır?', 'answer' => 'Altıköşe saplı bits uçlar şarjlı vidalama makinelerine, darbeli tornavidalara, şeritli vidalama tabancalarına ve uç tutuculara takılır.' ),
-				array( 'question' => 'Özel ölçüde bits uç yaptırabilir miyim?', 'answer' => 'Sertel, pazarın talebine göre farklı ölçü, boy ve uç seçenekleriyle üretim yaptığını belirtir. İhtiyacınızı ilettiğinizde KOÇİST üzerinden teklif hazırlarız.' ),
+				array( 'question' => 'Özel ölçüde bits uç yaptırabilir miyim?', 'answer' => 'Sertel, pazarın talebine göre farklı ölçü, boy ve uç seçenekleriyle üretim yaptığını belirtir. İhtiyacınızı ilettiğinizde İstanbul Palet Çivi üzerinden teklif hazırlarız.' ),
 			)
 		),
 
