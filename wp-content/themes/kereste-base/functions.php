@@ -906,3 +906,272 @@ function kr_analytics_lead( array $state ): void {
 </script>
 	<?php
 }
+
+/* ====================================================================== *
+ * Metin bicimi: ara baslik, liste ve satir ici baglanti
+ *
+ * Panel kayitta HTML etiketlerini attigi icin hafif bir yazim kullanilir
+ * (kocist-theme ve istanbul-keresteci-theme ile ayni baglanti bicimi):
+ *   "## Baslik" / "### Baslik"  -> ara baslik (blok basinda)
+ *   "- madde" satirlari         -> madde listesi
+ *   [yazi](/adres/)             -> site ici baglanti ("//" kabul edilmez)
+ *   [yazi](https://site/adres/) -> tam adres (grup sitelerine baglanti)
+ * Geri kalan her sey kacirilir; cikti ayrica wp_kses'ten gecer.
+ * ====================================================================== */
+
+const KR_INLINE_LINK = '~\[([^\]\n]+)\]\(((?:/(?!/)|https://)[^()\s]*)\)~u';
+
+/**
+ * Metni kacirir, [yazi](adres) kaliplarini <a> yapar.
+ */
+function kr_inline_html( string $text ): string {
+	return (string) preg_replace_callback(
+		KR_INLINE_LINK,
+		static function ( array $m ): string {
+			$url = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
+
+			return sprintf( '<a href="%s">%s</a>', esc_url( str_starts_with( $url, '/' ) ? kr_link( $url ) : $url ), $m[1] );
+		},
+		esc_html( $text )
+	);
+}
+
+/**
+ * Duz metin karsiligi (arama aciklamasi, llms.txt): baglanti -> yazi,
+ * baslik isareti atilir.
+ */
+function kr_strip_inline( string $text ): string {
+	$text = (string) preg_replace( KR_INLINE_LINK, '$1', $text );
+
+	return (string) preg_replace( '/^\s*#{2,3}\s+/mu', '', $text );
+}
+
+/**
+ * Bos satirla ayrilmis bloklar: "## " / "### " baslik, "- " satirlari liste,
+ * digerleri paragraf (satir sonu <br>). $top: "## " blogunun etiketi
+ * (h2; sayfada H2'nin altindaki alanlarda h3).
+ */
+function kr_rich_text( string $value, string $top = 'h2' ): string {
+	$top  = in_array( $top, array( 'h2', 'h3' ), true ) ? $top : 'h2';
+	$sub  = 'h2' === $top ? 'h3' : 'h4';
+	$html = '';
+
+	foreach ( preg_split( '/\R\s*\R/u', trim( $value ) ) ?: array() as $block ) {
+		$block = trim( $block );
+
+		if ( '' === $block ) {
+			continue;
+		}
+
+		if ( preg_match( '/^(#{2,3})\s+(.+)$/su', $block, $m ) ) {
+			$tag   = '##' === $m[1] ? $top : $sub;
+			$html .= sprintf( '<%1$s>%2$s</%1$s>', $tag, kr_inline_html( preg_replace( '/\s+/u', ' ', $m[2] ) ) );
+			continue;
+		}
+
+		$lines = preg_split( '/\R/u', $block );
+
+		if ( count( array_filter( $lines, static fn( $line ) => preg_match( '/^\s*[-–•]\s+/u', $line ) ) ) === count( $lines ) ) {
+			$html .= '<ul>' . implode( '', array_map( static fn( $line ) => '<li>' . kr_inline_html( (string) preg_replace( '/^\s*[-–•]\s+/u', '', $line ) ) . '</li>', $lines ) ) . '</ul>';
+			continue;
+		}
+
+		$html .= '<p>' . implode( '<br />', array_map( 'kr_inline_html', $lines ) ) . '</p>';
+	}
+
+	return wp_kses(
+		$html,
+		array(
+			'p'      => array(),
+			'br'     => array(),
+			'h2'     => array(),
+			'h3'     => array(),
+			'h4'     => array(),
+			'ul'     => array(),
+			'li'     => array(),
+			'a'      => array( 'href' => true ),
+		)
+	);
+}
+
+/*
+ * Otomatik arama aciklamasi ve llms metni panel alanindan geliyorsa yazim
+ * isaretleri atilir (eklenti: nwcs_seo_field_text).
+ */
+add_filter( 'nwcs_seo_field_text', 'kr_seo_field_text', 10, 1 );
+function kr_seo_field_text( $text ) {
+	return is_string( $text ) ? kr_strip_inline( $text ) : $text;
+}
+
+/* ====================================================================== *
+ * Rehber sayfalari (WordPress sayfasi; kavakkeresteci 10.11.2026 yolu)
+ * ====================================================================== */
+
+/**
+ * Sayfa uzun metinli rehber/makale sayfasi mi (Article semasi alan sayfa).
+ */
+function kr_is_article_page( $post = null ): bool {
+	$post = get_post( $post );
+
+	return $post instanceof WP_Post && ! kr_current_product_key() && kr_seo_page_is_article( false, $post );
+}
+
+/**
+ * Rehber dizini: adresi /rehber/ olan sayfa (ust sayfa). Kimligi; yoksa 0.
+ */
+function kr_guide_root_id(): int {
+	$root = get_page_by_path( 'rehber' );
+
+	return ( $root instanceof WP_Post && 'publish' === $root->post_status ) ? (int) $root->ID : 0;
+}
+
+/**
+ * Bir ust sayfanin yayindaki alt sayfalari (menu sirasi, sonra baslik).
+ *
+ * @return WP_Post[]
+ */
+function kr_child_pages( int $parent ): array {
+	if ( $parent <= 0 ) {
+		return array();
+	}
+
+	return get_pages(
+		array(
+			'parent'      => $parent,
+			'sort_column' => 'menu_order,post_title',
+			'post_status' => 'publish',
+		)
+	);
+}
+
+/**
+ * Sayfanin kisa ozeti: elle yazilan ozet ya da ilk paragraf (180 karakter).
+ */
+function kr_page_summary( WP_Post $page ): string {
+	$text = '' !== trim( $page->post_excerpt ) ? $page->post_excerpt : '';
+
+	if ( '' === $text && preg_match( '~<p[^>]*>(.*?)</p>~is', (string) $page->post_content, $m ) ) {
+		$text = $m[1];
+	}
+
+	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) );
+
+	return mb_strlen( $text ) > 180 ? rtrim( mb_substr( $text, 0, 177 ) ) . '…' : $text;
+}
+
+/**
+ * Rehber sayfasindaki soru-cevaplar: "Sık sorulan sorular" H2'sinden sonra
+ * (bir sonraki H2'ye kadar) her H3 soru, onu izleyen metin cevap. Yalnizca
+ * sayfada gorunen, sorusu ve cevabi dolu satirlar; "[FİRMA ONAYI" iceren
+ * satir atlanir (yayina hazir degil).
+ *
+ * @return array<int, array{question:string, answer:string}>
+ */
+function kr_guide_faq( WP_Post $post ): array {
+	$html = (string) $post->post_content;
+
+	if ( ! preg_match( '~<h2[^>]*>\s*(?:<[^>]+>\s*)*s[ıi]k sorulan sorular.*?</h2>(.*?)(?=<h2[\s>]|$)~isu', $html, $m ) ) {
+		return array();
+	}
+
+	$items = array();
+	$parts = preg_split( '~<h3[^>]*>(.*?)</h3>~is', $m[1], -1, PREG_SPLIT_DELIM_CAPTURE );
+
+	for ( $i = 1; $i < count( $parts ); $i += 2 ) {
+		$clean    = static fn( string $s ): string => trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( strip_shortcodes( preg_replace( array( '/<!--.*?-->/s', '~</(p|li|td|th|div)>|<br\s*/?>~i' ), array( '', '$0 ' ), $s ) ) ), ENT_QUOTES, 'UTF-8' ) ) );
+		$question = $clean( (string) $parts[ $i ] );
+		$answer   = $clean( (string) ( $parts[ $i + 1 ] ?? '' ) );
+
+		if ( '' === $question || '' === $answer || false !== mb_stripos( $question . ' ' . $answer, 'FİRMA ONAYI' ) ) {
+			continue;
+		}
+
+		$items[] = array(
+			'question' => $question,
+			'answer'   => $answer,
+		);
+	}
+
+	return $items;
+}
+
+/*
+ * Rehber sorulari FAQPage olarak (ayni @graph; sayfa dugumu WebPage + FAQPage).
+ * Eklentinin nwcs_seo_page_faq suzgeci makale sayfalarinda calismadigi icin
+ * kr_product_faq_graph ile ayni yol.
+ */
+add_filter( 'nwcs_seo_graph', 'kr_guide_faq_graph', 11, 2 );
+function kr_guide_faq_graph( array $graph, array $context ): array {
+	if ( ! is_page() || ! kr_is_article_page( get_queried_object() ) ) {
+		return $graph;
+	}
+
+	$faq = kr_guide_faq( get_queried_object() );
+
+	if ( ! $faq ) {
+		return $graph;
+	}
+
+	foreach ( $graph as $i => $node ) {
+		$types = (array) ( $node['@type'] ?? array() );
+
+		if ( ! str_ends_with( (string) ( $node['@id'] ?? '' ), '#webpage' ) || in_array( 'FAQPage', $types, true ) ) {
+			continue;
+		}
+
+		$graph[ $i ]['@type']      = array_values( array_unique( array_merge( $types, array( 'FAQPage' ) ) ) );
+		$graph[ $i ]['mainEntity'] = array_map(
+			static fn( array $qa ): array => array(
+				'@type'          => 'Question',
+				'name'           => $qa['question'],
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => $qa['answer'],
+				),
+			),
+			$faq
+		);
+		break;
+	}
+
+	return $graph;
+}
+
+/*
+ * Tablolar dar ekranda yatay kaysin: sayfa metnindeki her <table> bir
+ * kaydirma kutusuna alinir (yalnizca on yuzde, sayfa icerigi).
+ */
+add_filter( 'the_content', 'kr_wrap_tables', 20 );
+function kr_wrap_tables( string $content ): string {
+	if ( is_admin() || false === stripos( $content, '<table' ) ) {
+		return $content;
+	}
+
+	return (string) preg_replace( '~(<table\b(?![^>]*kr-m3__table).*?</table>)~is', '<div class="kr-table-scroll">$1</div>', $content );
+}
+
+/*
+ * [kr_m3_hesap]: kereste m3 hesaplayicisi. Betik yalnizca kisa kodun
+ * bulundugu sayfada yuklenir.
+ */
+add_shortcode( 'kr_m3_hesap', 'kr_m3_shortcode' );
+function kr_m3_shortcode(): string {
+	ob_start();
+	get_template_part( 'template-parts/m3-calculator' );
+
+	return (string) ob_get_clean();
+}
+
+add_action( 'wp_enqueue_scripts', 'kr_m3_assets', 15 );
+function kr_m3_assets(): void {
+	$post = get_post();
+
+	if ( ! is_singular() || ! $post instanceof WP_Post || ! has_shortcode( (string) $post->post_content, 'kr_m3_hesap' ) ) {
+		return;
+	}
+
+	$file = 'assets/m3-calculator.js';
+	$ver  = wp_get_theme( get_template() )->get( 'Version' ) . '.' . (int) @filemtime( get_template_directory() . '/' . $file );
+
+	wp_enqueue_script( 'kr-m3', get_template_directory_uri() . '/' . $file, array(), $ver, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+}

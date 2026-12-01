@@ -302,6 +302,152 @@ body.admin-bar [data-header] {
 		margin-top: 1em;
 	}
 
+	/* Uzun metin: rehber sayfalari (WordPress sayfasi), urun govdesi ve
+	   Hakkimizda'daki "## " ara basliklari. Preflight basliklari, listeleri
+	   ve tablolari sifirladigi icin burada yeniden bicimlenir. */
+	.reading > * + * {
+		margin-top: 1em;
+	}
+
+	.reading h2 {
+		margin-top: 2.2em;
+		font-size: 1.85rem;
+	}
+
+	.reading h3 {
+		margin-top: 1.8em;
+		font-size: 1.35rem;
+		line-height: 1.2;
+	}
+
+	.reading h2 + *,
+	.reading h3 + * {
+		margin-top: 0.6em;
+	}
+
+	.reading > :first-child {
+		margin-top: 0;
+	}
+
+	.reading ul,
+	.reading ol {
+		padding-left: 1.4em;
+	}
+
+	.reading ul {
+		list-style: disc;
+	}
+
+	.reading ol {
+		list-style: decimal;
+	}
+
+	.reading li + li {
+		margin-top: 0.35em;
+	}
+
+	.reading li::marker {
+		color: var(--color-mark);
+	}
+
+	.reading a {
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+
+	.reading strong {
+		font-weight: 700;
+	}
+
+	/* Tablolar dar ekranda tasmasin: the_content suzgeci sarar (kr_wrap_tables). */
+	.kr-table-scroll {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.reading table {
+		width: 100%;
+		min-width: 30rem;
+		border-collapse: collapse;
+		font-size: 0.9375rem;
+		line-height: 1.45;
+	}
+
+	.reading th,
+	.reading td {
+		padding: 0.55em 0.7em;
+		border-bottom: 1px solid var(--color-line);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.reading thead th {
+		border-bottom: 2px solid var(--color-ink);
+		font-weight: 700;
+	}
+
+	/* Kereste m3 hesaplayicisi ([kr_m3_hesap] kisa kodu). */
+	.kr-m3 {
+		margin-block: 1.75rem;
+		padding: 1.25rem;
+		border-top: 4px solid var(--color-mark);
+		background: var(--color-stone);
+	}
+
+	.reading .kr-m3__title {
+		margin-top: 0;
+		font-size: 1.5rem;
+	}
+
+	.kr-m3__unit {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 1.5rem;
+		font-weight: 600;
+	}
+
+	.kr-m3 input,
+	.kr-m3 select {
+		width: 5.5rem;
+		margin-left: 0.4rem;
+		padding: 0.35rem 0.45rem;
+		border: 1px solid color-mix(in srgb, var(--color-ink) 30%, transparent);
+		background: var(--color-paper);
+		font: inherit;
+		font-weight: 400;
+	}
+
+	.kr-m3 td input {
+		margin-left: 0;
+	}
+
+	.reading .kr-m3__table {
+		min-width: 36rem;
+		background: var(--color-paper);
+	}
+
+	.kr-m3 [data-vol] {
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+	}
+
+	.kr-m3__total {
+		font-size: 1.125rem;
+	}
+
+	.kr-m3__total strong {
+		color: var(--color-mark-deep);
+	}
+
+	.kr-m3__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
 	/* ---------------------------------------------------------------- *
 	 * Dugmeler: koseli, matbaa harfi gibi sert. Uc boy, dort cesit.
 	 * ---------------------------------------------------------------- */

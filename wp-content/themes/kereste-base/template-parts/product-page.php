@@ -81,7 +81,7 @@ $whatsapp = kr_whatsapp_url();
 	<div class="mx-auto grid max-w-[78rem] gap-12 px-5 pt-14 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
 		<?php if ( '' !== trim( $body ) ) : ?>
 			<div class="reading text-lg leading-relaxed" <?php nwcs_edit_attr( $key, 'detail', 'body' ); ?>>
-				<?php echo kr_paragraphs( $body ); // phpcs:ignore WordPress.Security.EscapingOutput ?>
+				<?php echo kr_rich_text( $body ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?>
 			</div>
 		<?php endif; ?>
 
@@ -106,6 +106,25 @@ $whatsapp = kr_whatsapp_url();
 			<div class="mt-8">
 				<?php get_template_part( 'template-parts/faq-list', null, array( 'page' => $key, 'component' => 'faq', 'field' => 'items', 'heading' => 'h3' ) ); ?>
 			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php
+	$guides = array_values(
+		array_filter(
+			nwcs_rows( $key, 'guides', 'items' ),
+			static fn( $row ): bool => '' !== trim( (string) ( $row['label'] ?? '' ) ) && '' !== trim( (string) ( $row['url'] ?? '' ) )
+		)
+	);
+	?>
+	<?php if ( $guides ) : ?>
+		<section class="mx-auto max-w-[56rem] px-5 pt-16 md:px-8" aria-labelledby="urun-rehber">
+			<h2 id="urun-rehber" class="text-[1.6rem]" <?php nwcs_edit_attr( $key, 'guides', 'title' ); ?>><?php echo esc_html( nwcs_field( $key, 'guides', 'title' ) ); ?></h2>
+			<ul class="mt-4 border-t-2 border-ink" <?php nwcs_edit_attr( $key, 'guides', 'items' ); ?>>
+				<?php foreach ( $guides as $guide ) : ?>
+					<li class="border-b border-line py-3"><a href="<?php echo esc_url( kr_link( $guide['url'] ) ); ?>" class="font-semibold"><?php echo esc_html( $guide['label'] ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
 		</section>
 	<?php endif; ?>
 

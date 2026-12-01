@@ -85,7 +85,7 @@ return static function ( array $s ): array {
 					'label'  => 'Ürün Sayfası',
 					'fields' => array(
 						'lead'    => $text( 'Öne Çıkan Cümle', $p['lead'], 'textarea' ),
-						'body'    => $text( 'Ürün Açıklaması', $p['body'], 'textarea' ),
+						'body'    => $text( 'Ürün Açıklaması (boş satır paragraf; "## " ile başlayan satır ara başlık; "- " madde; [yazı](/adres/) bağlantı)', $p['body'], 'textarea' ),
 						'gallery' => $rows( 'Galeri', 8, array( 'image' => array( 'label' => 'Görsel', 'type' => 'image' ) ), array() ),
 					),
 				),
@@ -100,6 +100,22 @@ return static function ( array $s ): array {
 								'value' => array( 'label' => 'Değer', 'type' => 'text' ),
 							),
 							$p['specs']
+						),
+					),
+				),
+				// Ilgili rehberler (urunden rehbere ic baglanti): varsayilan bos.
+				'guides' => array(
+					'label'  => 'İlgili Rehberler',
+					'fields' => array(
+						'title' => $text( 'Bölüm Başlığı', 'İlgili rehberler' ),
+						'items' => $rows(
+							'Bağlantılar',
+							4,
+							array(
+								'label' => array( 'label' => 'Bağlantı Metni', 'type' => 'text' ),
+								'url'   => array( 'label' => 'Adres (örn. /rehber/kereste-metrekup-hesaplama/)', 'type' => 'url' ),
+							),
+							array()
 						),
 					),
 				),
@@ -352,6 +368,57 @@ return static function ( array $s ): array {
 						'image' => $image( 'Fotoğraf' ),
 						'p1'    => $text( 'Birinci Paragraf', $s['about']['p1'], 'textarea' ),
 						'p2'    => $text( 'İkinci Paragraf', $s['about']['p2'], 'textarea' ),
+						'p3'    => $text( 'Üçüncü Paragraf (boşsa görünmez)', $s['about']['p3'] ?? '', 'textarea' ),
+					),
+				),
+				// Rakamlarla firma (kurulus yili, depo alani vb.): yalnizca firmanin
+				// dogruladigi degerler; bos satir gorunmez.
+				'facts'  => array(
+					'label'  => 'Rakamlarla (boşsa görünmez)',
+					'fields' => array(
+						'rows' => $rows(
+							'Satırlar',
+							4,
+							array(
+								'value' => array( 'label' => 'Büyük Yazı (örn. 1976)', 'type' => 'text' ),
+								'label' => array( 'label' => 'Açıklama (örn. kuruluş yılı)', 'type' => 'text' ),
+							),
+							$s['about']['facts'] ?? array()
+						),
+					),
+				),
+				'team'   => array(
+					'label'  => 'Ekip (boşsa görünmez)',
+					'fields' => array(
+						'title' => $text( 'Bölüm Başlığı', 'Ekip' ),
+						'rows'  => $rows(
+							'Kişiler',
+							6,
+							array(
+								'name'  => array( 'label' => 'Ad Soyad', 'type' => 'text' ),
+								'role'  => array( 'label' => 'Görev', 'type' => 'text' ),
+								'note'  => array( 'label' => 'Kısa Not', 'type' => 'text' ),
+								'image' => array( 'label' => 'Fotoğraf', 'type' => 'image' ),
+							),
+							array()
+						),
+					),
+				),
+				'docs'   => array(
+					'label'  => 'Belgeler (boşsa görünmez)',
+					'fields' => array(
+						'title' => $text( 'Bölüm Başlığı', 'Belgeler' ),
+						'rows'  => $rows(
+							'Belgeler',
+							8,
+							array(
+								'name'   => array( 'label' => 'Belge Adı', 'type' => 'text' ),
+								'issuer' => array( 'label' => 'Veren Kurum', 'type' => 'text' ),
+								'number' => array( 'label' => 'Belge No', 'type' => 'text' ),
+								'url'    => array( 'label' => 'Belge Bağlantısı (isteğe bağlı)', 'type' => 'url' ),
+							),
+							array()
+						),
 					),
 				),
 				'values' => array(
