@@ -58,6 +58,25 @@ $kocist_catalog = array(
 					),
 				),
 			),
+			// Kategori govde metni: urunlerin altinda, sorularin ustunde (H2 +
+			// paragraflar). Iki alan da bossa bolum basilmaz.
+			'body' => array(
+				'label'  => 'Gövde Metni',
+				'fields' => array(
+					// 'title' degil: eklenti sayfa adini ilk 'title' alanindan turetir.
+					'heading' => array(
+						'label'   => 'Ara Başlık (H2)',
+						'type'    => 'text',
+						'default' => '',
+					),
+					'text'  => array(
+						'label'   => 'Metin',
+						'type'    => 'textarea',
+						'default' => '',
+						'hint'    => 'Ürünlerin altında, soruların üstünde görünür. Boş satır yeni paragraf. Bağlantı: [bağlantı yazısı](/kategoriler/ambalaj/) ya da [bağlantı yazısı](https://ahsapkasa.com/).',
+					),
+				),
+			),
 		),
 		'products_label' => 'Bu sayfadaki ürünler (Ürün Havuzu: {name})',
 	),

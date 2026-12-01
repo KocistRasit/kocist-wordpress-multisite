@@ -2527,3 +2527,26 @@ markaları göstersin. Koçist kanonik adresi www'suz: `https://kocist.com.tr/#o
   `/urunlerimiz/<adres>/` ve `/urunlerimiz/<adres>/<n>/` istekleri, `<adres>` bu
   sitede açılan bir ürünse (ya da taşınan ürünün eski adresiyse) ürüne 301 gider.
   Liste her zaman önce gelir; var olan sayfa (404 olmayan istek) etkilenmez.
+
+## Ahşap Kasa ve Koçist: metin içi bağlantı ve gövde metinleri (2026-12-01)
+
+**ahsapkasa-theme 0.2.0: `[yazı](/adres/)` satır içi bağlantı**
+Koçist ve İstanbul Keresteci'deki biçim ahsapkasa'ya da geldi: ana sayfa giriş
+paragrafı, yeni gövde blokları ve SSS cevapları. Amaç ahsapkasa'dan Koçist'in
+ISPM ve fiyat rehberlerine, Koçist'ten ahsapkasa'ya bağlamsal bağlantı (SEO
+planı: Koçist 1, Ahşap Kasa 2; iki site birbirini yamyamlaştırmasın). Arama
+açıklamasına ve FAQPage/llms.txt'ye bağlantı yazımı düz metin gider (tema
+süzgeci + eklentide `nwcs_seo_faq`).
+
+**Ana sayfa "Gövde Metni" (sıralanabilir bölüm, boşsa basılmaz)**
+Tekrarlı ara başlık (H2) + metin blokları. Kayıtlı bölüm sırası olan sitede yeni
+bölüm sona eklenir; panelden giriş paragrafının altına taşınmalı.
+
+**Koçist 0.9.8: kategori sayfası "Gövde Metni" ve Kurumsal grup metninde bağlantı**
+`kat-<slug>` sayfasına ürünlerin altında, soruların üstünde H2 + metin. Alan adı
+`heading`: eklenti sayfa adını ilk `title` alanından türettiği için `title`
+kullanılmadı (kategori sayfasının arama başlığı değişmesin).
+
+**ahsapkasa alt bilgi başlıkları h2 değil**
+"Sayfalar" ve "İletişim" artık `<p>`: her sayfada ana içerikten önce iki boş H2
+başlık hiyerarşisini bozuyordu. Görünüm aynı.

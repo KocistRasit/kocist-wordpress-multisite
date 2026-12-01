@@ -25,7 +25,7 @@ if ( ! function_exists( 'nwcs_field' ) ) {
 	function nwcs_the_icon( $key, $class = '', $size = 24 ) {}
 	function nwcs_edit_attr( $page, $component, $field = '', $row = null, $sub = '' ) {}
 	function nwcs_section_order( $page = 'home' ) {
-		return array( 'intro', 'family', 'ctaband' );
+		return array( 'intro', 'body', 'family', 'ctaband' );
 	}
 }
 
@@ -184,18 +184,57 @@ function ahsapkasa_menu(): array {
 /**
  * Cok paragrafli cevap: bos satirla ayrilan her blok bir paragraf.
  */
-function ahsapkasa_paragraphs( string $text ): string {
+function ahsapkasa_paragraphs( string $text, bool $links = false ): string {
 	$html = '';
 
 	foreach ( preg_split( '/\R\s*\R/u', trim( $text ) ) ?: array() as $block ) {
 		$block = trim( $block );
 
 		if ( '' !== $block ) {
-			$html .= '<p>' . nl2br( esc_html( $block ) ) . '</p>';
+			$html .= '<p>' . nl2br( $links ? ahsapkasa_inline_html( $block ) : esc_html( $block ) ) . '</p>';
 		}
 	}
 
 	return $html;
+}
+
+/*
+ * Satir ici baglanti: [yazi](/adres/) ya da [yazi](https://site/adres/).
+ * Panel kayitta etiketleri attigi icin HTML <a> yazilamaz; kocist-theme'deki
+ * (kocist_inline_html) bicim. "/" ile baslayan adres site icidir ("//" kabul
+ * edilmez); tam adres yalnizca https:// ile (grup sitesi Kocist'e baglanti).
+ */
+const AHSAPKASA_INLINE_LINK = '~\[([^\]\n]+)\]\(((?:/(?!/)|https://)[^()\s]*)\)~u';
+
+/**
+ * Metni kacirir, [yazi](/adres/) kaliplarini <a> yapar.
+ */
+function ahsapkasa_inline_html( string $text ): string {
+	return (string) preg_replace_callback(
+		AHSAPKASA_INLINE_LINK,
+		static function ( array $m ): string {
+			$url = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
+
+			return sprintf( '<a class="inline-link" href="%s">%s</a>', esc_url( ahsapkasa_link( $url ) ), $m[1] );
+		},
+		esc_html( $text )
+	);
+}
+
+/**
+ * Duz metin karsiligi (arama aciklamasi, llms.txt): [yazi](/adres/) -> yazi.
+ */
+function ahsapkasa_strip_inline_links( string $text ): string {
+	return (string) preg_replace( AHSAPKASA_INLINE_LINK, '$1', $text );
+}
+
+/*
+ * Eklenti sayfa aciklamasini bos birakildiginda metin alanlarindan turetir
+ * (lead, text...). Baglanti yazimi orada ham gorunmesin.
+ */
+add_filter( 'nwcs_seo_field_text', 'ahsapkasa_seo_field_text', 10, 4 );
+function ahsapkasa_seo_field_text( string $text, string $page = '', string $component = '', string $field = '' ): string {
+	return str_contains( $text, '](' ) ? trim( ahsapkasa_strip_inline_links( $text ) ) : $text;
 }
 
 /**

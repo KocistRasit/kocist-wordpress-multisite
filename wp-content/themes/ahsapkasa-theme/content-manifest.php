@@ -113,7 +113,7 @@ return array(
 		'home' => array(
 			'label'             => 'Ana Sayfa',
 			'path'              => '/',
-			'sortable_sections' => array( 'intro', 'family', 'ctaband' ),
+			'sortable_sections' => array( 'intro', 'body', 'family', 'ctaband' ),
 			'components'        => array(
 
 				'hero' => array(
@@ -145,8 +145,28 @@ return array(
 					'label'  => 'Giriş Paragrafı',
 					'fields' => array(
 						'title' => array( 'label' => 'Bölüm Başlığı', 'type' => 'text', 'default' => 'Elli yıldır aynı işi yapıyoruz' ),
-						'lead' => array( 'label' => 'Öne Çıkan Cümle', 'type' => 'textarea', 'default' => 'Koçist Orman Ürünleri; sektördeki 50 yıllık tecrübesi ile istediğiniz ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet üretimi yapmaktadır.' ),
-						'text' => array( 'label' => 'Paragraf', 'type' => 'textarea', 'default' => 'Elinizdeki ölçüleri, proje çizimini ya da hâlihazırda kullandığınız ambalajı iletin; ürününüze uygun paleti, sandığı veya kafesi tasarlayıp üretelim. Tüm parçaları içeren demonte paketler hâlinde sevk ediyoruz.' ),
+						'lead' => array( 'label' => 'Öne Çıkan Cümle', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Koçist Orman Ürünleri; sektördeki 50 yıllık tecrübesi ile istediğiniz ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet üretimi yapmaktadır.' ),
+						'text' => array( 'label' => 'Paragraf', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Elinizdeki ölçüleri, proje çizimini ya da hâlihazırda kullandığınız ambalajı iletin; ürününüze uygun paleti, sandığı veya kafesi tasarlayıp üretelim. Tüm parçaları içeren demonte paketler hâlinde sevk ediyoruz.' ),
+					),
+				),
+
+				// Ana sayfa govdesi: baslik + metin bloklari (H2). Bos birakilirsa
+				// bolum hic basilmaz. Metinde [yazi](/adres/) ya da
+				// [yazi](https://kocist.com.tr/...) satir ici baglanti olur.
+				'body' => array(
+					'label'  => 'Gövde Metni',
+					'fields' => array(
+						'blocks' => array(
+							'label'   => 'Bloklar',
+							'type'    => 'repeater',
+							'max'     => 6,
+							'hint'    => 'Her blok bir ara başlık (H2) ve metin. Boş satır yeni paragraf; [yazı](/adres/) bağlantı olur.',
+							'fields'  => array(
+								'title' => array( 'label' => 'Ara Başlık', 'type' => 'text' ),
+								'text'  => array( 'label' => 'Metin', 'type' => 'textarea' ),
+							),
+							'default' => array(),
+						),
 					),
 				),
 

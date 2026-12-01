@@ -1707,7 +1707,9 @@ function nwcs_seo_faq( string $page_key ): array {
 
 	foreach ( (array) nwcs_seo_path_value( $page_key, $source['questions'] ) as $row ) {
 		$question = nwcs_seo_clean( $row['question'] ?? '' );
-		$answer   = nwcs_seo_clean( $row['answer'] ?? '' );
+		// Temalarin satir ici baglanti yazimi ([yazi](/adres/)) arama verisine
+		// ve llms.txt'ye duz metin gider: yalniz baglanti yazisi kalir.
+		$answer   = nwcs_seo_clean( preg_replace( '~\[([^\]\n]+)\]\(((?:/(?!/)|https://)[^()\s]*)\)~u', '$1', (string) ( $row['answer'] ?? '' ) ) );
 
 		if ( '' !== $question && '' !== $answer ) {
 			$items[] = array(

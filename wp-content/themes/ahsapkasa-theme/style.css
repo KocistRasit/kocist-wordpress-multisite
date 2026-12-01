@@ -3,7 +3,7 @@ Theme Name: Ahsapkasa Theme
 Theme URI: http://localhost:8080/ahsapkasa/
 Author: Demo
 Description: Kocist Orman Urunleri (ahsapkasa.com) yeniden tasarimi. Gri taban, ahsap ve orman yesili; Tailwind ile derlenir. Icerik degerleri Network Content Studio veri katmanindan okunur.
-Version: 0.1.1
+Version: 0.2.0
 Requires at least: 6.5
 Requires PHP: 8.1
 Text Domain: ahsapkasa
@@ -37,3 +37,9 @@ Text Domain: ahsapkasa
 [data-slideshow-dots] { gap: 14px; }
 [data-slide-dot] { position: relative; }
 [data-slide-dot]::before { content: ""; position: absolute; inset: -7px; }
+
+/* Satir ici baglanti ([yazi](/adres/)): ana sayfa giris ve govde metni,
+   SSS cevaplari. Metin renginde, alti cizili; uzerine gelince ahsap rengi. */
+.inline-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.inline-link:hover { color: var(--color-timber, #8a5a2b); }
+.rich-text p + p { margin-top: 0.85em; }
