@@ -116,7 +116,9 @@ function nwcs_bulk_revisions(): array {
 			'Sevkiyat süresi nedir?' =>
 				'Kavak kereste, çıta ve takoz ne kadar sürede gönderilir?',
 			'Normal koşullarda 3–5 iş günü içinde sevkiyat yapılır.' =>
-				'Normal koşullarda sipariş 3–5 iş günü içinde sevk edilir.',
+				'Stoklu ürünler aynı gün, özel ölçüde kesilen siparişler 1–3 iş günü içinde sevk edilir.',
+			'Normal koşullarda sipariş 3–5 iş günü içinde sevk edilir.' =>
+				'Stoklu ürünler aynı gün, özel ölçüde kesilen siparişler 1–3 iş günü içinde sevk edilir.',
 			'İstediğim ölçüde kesim yapılıyor mu?' =>
 				'Çıta ve takoz özel ölçüde hazırlanıyor mu?',
 			'Evet. Kereste, çıta ve takoz projenize uygun ölçüde kesilip hazırlanabilir.' =>
