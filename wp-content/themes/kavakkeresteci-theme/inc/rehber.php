@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const KK_REHBER_VERSION = 2;
+const KK_REHBER_VERSION = 3;
 const KK_REHBER_HUB     = 'rehber';
 const KK_REHBER_HUB_EXCERPT = 'Kavak kereste fiyatları, özellikleri, metreküp hesabı, palet-sandık ölçüleri, kavak çıta ve ahşap takoz çeşitleri: alım öncesi bilmeniz gerekenler.';
 
@@ -105,9 +105,10 @@ function kk_rehber_upsert( string $slug, string $title, string $excerpt, string 
 	if ( $page instanceof WP_Post ) {
 		$seeded = $hashes[ $slug ] ?? '';
 
-		// Ayni metinle elle acilmis sayfa (2026-11-10'da yonetimden acildi):
-		// bizim sayilir, sonraki surumlerde guncellenebilsin.
-		if ( '' === $seeded && md5( (string) $page->post_content ) === md5( $html ) ) {
+		// Sayfa zaten bu surumun metnini tasiyorsa (yonetimden ayni metinle
+		// acildi ya da guncellendi): bizim sayilir, sonraki surumlerde
+		// guncellenebilsin.
+		if ( md5( (string) $page->post_content ) === md5( $html ) ) {
 			$hashes[ $slug ] = md5( $html );
 			update_option( 'kk_rehber_hashes', $hashes, false );
 
