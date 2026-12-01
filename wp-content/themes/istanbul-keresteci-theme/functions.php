@@ -167,22 +167,49 @@ function ik_product_extras( string $slug ): ?array {
 }
 
 /**
+ * Urun => ilgili rehber yazilari (adres adlari). Iki yonde kullanilir: urun
+ * sayfasindaki "rehberler" listesi (ik_product_guides) ve blog yazisindaki
+ * "Ilgili urunler" kutusu (ik_post_products).
+ *
+ * @return array<string, string[]>
+ */
+function ik_product_guide_map(): array {
+	return array(
+		'kereste'    => array( 'kereste-turleri', 'kereste-metrekup-hesaplama', 'istanbul-kereste-fiyatlari', 'ahsap-insaatlik-kereste-nedir', 'kalip-kerestesi-nedir', 'mese-agaci-nedir' ),
+		'kalas'      => array( 'insaatlik-kereste-olculeri', 'kereste-metrekup-hesaplama', 'istanbul-kereste-fiyatlari', 'ahsap-insaatlik-kereste-nedir', 'kalip-kerestesi-nedir' ),
+		'cita'       => array( 'insaatlik-kereste-olculeri', 'ahsap-insaatlik-kereste-nedir' ),
+		'tomruk'     => array( 'kereste-turleri', 'mese-agaci-nedir' ),
+		'osb-plaka'  => array( 'osb-kontrplak-plywood-farki' ),
+		'kontrplak'  => array( 'osb-kontrplak-plywood-farki' ),
+		'plywood'    => array( 'osb-kontrplak-plywood-farki' ),
+	);
+}
+
+/**
+ * Blog yazisindan ilgili urun sayfalarina baglanti: ik_product_guide_map()'in
+ * tersi. Yalnizca urun listesinde olan urunler, listedeki sirayla.
+ *
+ * @return array<int, array> ik_products() satirlari
+ */
+function ik_post_products( string $post_slug ): array {
+	$map = ik_product_guide_map();
+
+	return array_values(
+		array_filter(
+			ik_products(),
+			static fn( array $product ): bool => in_array( $post_slug, $map[ $product['slug'] ] ?? array(), true )
+		)
+	);
+}
+
+/**
  * Urun sayfasindan ilgili rehber yazilarina baglanti (content/blog-posts.php).
  * Yalnizca sitede yayinda olan yazilar listelenir.
  *
  * @return array<int, array{title:string, url:string}>
  */
 function ik_product_guides( string $slug ): array {
-	$map = array(
-		'kereste'    => array( 'kereste-turleri', 'kereste-metrekup-hesaplama', 'istanbul-kereste-fiyatlari' ),
-		'kalas'      => array( 'insaatlik-kereste-olculeri', 'kereste-metrekup-hesaplama' ),
-		'cita'       => array( 'insaatlik-kereste-olculeri' ),
-		'tomruk'     => array( 'kereste-turleri' ),
-		'osb-plaka'  => array( 'osb-kontrplak-plywood-farki' ),
-		'kontrplak'  => array( 'osb-kontrplak-plywood-farki' ),
-		'plywood'    => array( 'osb-kontrplak-plywood-farki' ),
-	);
-
+	$map    = ik_product_guide_map();
 	$guides = array();
 
 	foreach ( $map[ $slug ] ?? array() as $post_slug ) {
@@ -285,6 +312,21 @@ function ik_current_product(): array {
 	}
 
 	return ik_product( $page->post_name );
+}
+
+/**
+ * Urunun WordPress alt sayfasi (/urunlerimiz/<slug>/); panelden sonradan
+ * eklenen urunde yoktur. Sayfanin gercek degisiklik tarihi "Son guncelleme"
+ * satirinda ve yapilandirilmis verideki dateModified'da ayni kaynaktan okunur.
+ */
+function ik_product_page_post( array $product ): ?WP_Post {
+	if ( empty( $product['slug'] ) || ik_fallback_product() ) {
+		return null;
+	}
+
+	$page = get_page_by_path( 'urunlerimiz/' . $product['slug'] );
+
+	return $page instanceof WP_Post && 'publish' === $page->post_status ? $page : null;
 }
 
 /**
@@ -413,10 +455,13 @@ function ik_seo_product_pages( array $pages ): array {
 		$seo_description = ik_product_page_field( $product, 'seo', 'description' );
 		$seo_image       = '' !== ik_product_page_key( $product ) ? (int) nwcs_field( ik_product_page_key( $product ), 'seo', 'image' ) : 0;
 
+		// 'name' urunun duz adi: konum yolunun son adimi ve Service adi (Google
+		// konum yolunu arama sonucunda gosterir). Arama basligi yalnizca <title>:
+		// eklenti 'title'i oldugu gibi yazar, kisa basliga site adini ikinci kez eklemez.
 		$pages[] = array(
 			'url'         => $product['url'],
-			'name'        => '' !== $seo_title ? $seo_title : $product['title'],
-			'title'       => '' !== $seo_title ? '' : ik_product_seo_title( $product['title'] ),
+			'name'        => $product['title'],
+			'title'       => '' !== $seo_title ? $seo_title : ik_product_seo_title( $product['title'] ),
 			'description' => '' !== $seo_description ? $seo_description : ik_strip_inline_links( '' !== trim( $product['short'] ) ? $product['short'] : $product['body'] ),
 			'image'       => $seo_image ? $seo_image : $image,
 			'type'        => 'Product',
@@ -514,7 +559,12 @@ function ik_post_override( $post, string $field ) {
 	$value   = $clean( $value );
 	$default = $clean( ik_manifest_default( $key, 'post', $field ) );
 
-	return '' === $value || $value === $default ? null : $value;
+	// Varsayilan metindeki eski sabit hat (+90 212 648 10 90) 0212 648 19 19
+	// oldu. Panelde eski varsayilan aynen kayitliysa o da "degistirilmemis"
+	// sayilir; yoksa eski numarali metin yazinin onune gecerdi.
+	$legacy = str_replace( '0212 648 19 19', '+90 212 648 10 90', $default );
+
+	return '' === $value || $value === $default || $value === $legacy ? null : $value;
 }
 
 /**
@@ -1541,6 +1591,55 @@ function ik_hide_missing_sss( array $rows ): array {
 		$rows,
 		static fn( $row ): bool => '/sss' !== untrailingslashit( (string) wp_parse_url( trim( (string) ( $row['url'] ?? '' ) ), PHP_URL_PATH ) )
 	);
+}
+
+/**
+ * Alt bilgideki sayfa baglantilari: paneldeki satirlar, ardindan panelde
+ * olmayan yayindaki ilce sayfalari (/<ilce>-kereste/, /catalca-kereste-deposu/).
+ *
+ * Ilce sayfalari yonetimden aciliyor; panel satiri en fazla 8 oldugu icin
+ * sonradan acilanlar (Beylikduzu, Basaksehir, Avcilar, Kucukcekmece) alt
+ * bilgiye girmiyordu. Yeni ilce sayfasi acilinca kendiliginden listelenir;
+ * panelde zaten olan adres tekrar eklenmez. Etiket sayfanin basligidir.
+ *
+ * @return array<int, array{label:string, url:string}>
+ */
+function ik_footer_links(): array {
+	$rows = ik_hide_missing_sss( nwcs_rows( 'global', 'footer', 'links' ) );
+	$path = static fn( string $url ): string => untrailingslashit( (string) wp_parse_url( ik_link( trim( $url ) ), PHP_URL_PATH ) );
+	$seen = array();
+
+	foreach ( $rows as $row ) {
+		$seen[ $path( (string) ( $row['url'] ?? '' ) ) ] = true;
+	}
+
+	$pages = get_pages(
+		array(
+			'post_status' => 'publish',
+			'parent'      => 0,
+			'sort_column' => 'menu_order,post_title',
+		)
+	);
+
+	foreach ( $pages as $page ) {
+		if ( ! preg_match( '/^[a-z0-9-]+-kereste(-deposu)?$/', $page->post_name ) ) {
+			continue;
+		}
+
+		$url = (string) get_permalink( $page );
+
+		if ( isset( $seen[ $path( $url ) ] ) ) {
+			continue;
+		}
+
+		$seen[ $path( $url ) ] = true;
+		$rows[]                = array(
+			'label' => wp_strip_all_tags( get_the_title( $page ) ),
+			'url'   => $url,
+		);
+	}
+
+	return $rows;
 }
 
 /*

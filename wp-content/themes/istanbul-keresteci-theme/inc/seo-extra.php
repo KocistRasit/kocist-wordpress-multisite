@@ -140,6 +140,35 @@ add_filter(
 	}
 );
 
+/*
+ * Urun sayfasinin degisiklik tarihi: WebPage dugumune dateModified, urun alt
+ * sayfasinin gercek post_modified'i. Sayfadaki "Son guncelleme" satiri
+ * (template-parts/product-detail.php) ve site haritasindaki lastmod ayni
+ * tarihi okur. Alt sayfasi olmayan (yedek cizim) urunde yazilmaz.
+ */
+add_filter(
+	'nwcs_seo_graph',
+	static function ( array $graph ): array {
+		if ( is_admin() || is_404() ) {
+			return $graph;
+		}
+
+		$page = ik_product_page_post( ik_current_product() );
+
+		if ( ! $page ) {
+			return $graph;
+		}
+
+		foreach ( $graph as $index => $node ) {
+			if ( str_ends_with( (string) ( $node['@id'] ?? '' ), '#webpage' ) ) {
+				$graph[ $index ]['dateModified'] = get_the_modified_date( 'c', $page );
+			}
+		}
+
+		return $graph;
+	}
+);
+
 /* ======================================================================
  * llms.txt: yonetimden yazilan sayfalar
  * ====================================================================== */
