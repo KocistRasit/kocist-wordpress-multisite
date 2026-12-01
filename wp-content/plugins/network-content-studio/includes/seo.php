@@ -615,6 +615,7 @@ function nwcs_seo_share_image_for_page( string $page_key, ?array $manifest = nul
  *           'vat_included' => false,        // istege bagli: fiyat KDV haric ("+ KDV"); verilmezse KDV bilgisi yazilmaz
  *           'lastmod'     => '2026-10-26 09:00:00', // istege bagli: son degisiklik (GMT); site haritasina yazilir
  *           'video'       => $product['video'], // istege bagli: nwcs_video_by_id(); Product'a VideoObject eklenir
+ *           'trail'       => array( array( 'name' => 'Kategoriler', 'url' => '…/kategoriler/' ) ), // istege bagli: konum yolundaki ust sayfalar, sayfadaki sirayla (ana sayfa ve bu sayfa haric); verilmezse ustler adres yolundan bulunur
  *       );
  *       return $pages;
  *   } );
@@ -696,6 +697,21 @@ function nwcs_seo_context(): array {
 		return $context;
 	}
 
+	// /urun/<slug>/ icin urun yoksa istek 404 olur (nwcs_product_template,
+	// template_redirect 5). Baglam daha once 'wp' kancasinda hesaplandigindan
+	// is_404() henuz false; WordPress sorgusu bos oldugu icin sayfa blog
+	// listesi sanilip baslik "Blog – Haberler" cikiyordu. Bos baglam: WordPress
+	// 404 basligi ("Sayfa bulunamadi") gecerli olur.
+	$product_slug = (string) get_query_var( 'nwcs_product' );
+
+	if ( '' !== $product_slug && function_exists( 'nwcs_site_product_by_slug' ) ) {
+		$product = nwcs_site_product_by_slug( sanitize_title( $product_slug ) );
+
+		if ( ! $product || ( function_exists( 'nwcs_product_has_page' ) && ! nwcs_product_has_page( $product ) ) ) {
+			return $context;
+		}
+	}
+
 	$site = nwcs_seo_site_name();
 	$base = array(
 		'kind'       => 'page',
@@ -743,6 +759,22 @@ function nwcs_seo_context(): array {
 			}
 		} else {
 			$context = nwcs_seo_context_extra( $path, $site, $base ) ?: nwcs_seo_context_wordpress( $site, $base );
+
+			/*
+			 * Manifestte olmayan duz WordPress sayfasi makale niteliginde olabilir
+			 * (kavakkeresteci rehber yazilari 'page' olarak acildi). Tema karar
+			 * verir (nwcs_seo_page_is_article); evet derse sayfa Article dugumu
+			 * alir, og:type article olur. Varsayilan: hayir. Ahrefs "Makale
+			 * sayfasi eksik Makale semasi" (14.11.2026, kavakkeresteci 8 sayfa).
+			 */
+			if ( $context && is_singular( 'page' ) && '' === (string) ( $context['schema'] ?? '' ) ) {
+				$page_post = get_queried_object();
+
+				if ( $page_post instanceof WP_Post && apply_filters( 'nwcs_seo_page_is_article', false, $page_post, $context ) ) {
+					$context['kind'] = 'article';
+					$context['post'] = $page_post;
+				}
+			}
 		}
 	}
 
@@ -804,6 +836,8 @@ function nwcs_seo_context_extra( string $path, string $site, array $base ): arra
 			'video'        => is_array( $page['video'] ?? null ) ? $page['video'] : array(),
 			// CollectionPage: sayfada listelenen ogeler (url, name) -> ItemList.
 			'items'        => array_values( array_filter( (array) ( $page['items'] ?? array() ), static fn( $item ): bool => is_array( $item ) && ! empty( $item['url'] ) ) ),
+			// Konum yolundaki ust sayfalar (BreadcrumbList); bossa adres yolundan bulunur.
+			'trail'        => nwcs_seo_trail_steps( (array) ( $page['trail'] ?? array() ) ),
 		) + $base;
 	}
 
@@ -896,7 +930,7 @@ function nwcs_seo_head(): void {
 		return;
 	}
 
-	$is_post = 'post' === $context['kind'];
+	$is_post = in_array( $context['kind'], array( 'post', 'article' ), true );
 	$image   = $context['image'];
 	$meta    = array();
 
@@ -1002,7 +1036,7 @@ function nwcs_seo_post_text( WP_Post $post ): string {
  * Firma bilgisi: panelde girilen degerler; bos olanlar yazilmaz.
  */
 function nwcs_seo_org_data(): array {
-	$keys = array( 'name', 'legal_name', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'parent_name', 'parent_url' );
+	$keys = array( 'name', 'legal_name', 'founding_date', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'parent_name', 'parent_url' );
 	$org  = array();
 
 	foreach ( $keys as $key ) {
@@ -1021,11 +1055,27 @@ function nwcs_seo_org_data(): array {
 		}
 	}
 
+	// schema.org foundingDate ISO 8601 ister: yalniz YYYY ya da YYYY-AA-GG gecer.
+	if ( ! preg_match( '/^\d{4}(-\d{2}-\d{2})?$/', $org['founding_date'] ) ) {
+		$org['founding_date'] = '';
+	}
+
 	$org['same_as'] = array_values(
 		array_filter(
 			array_map(
 				static fn( $row ): string => esc_url_raw( (string) ( $row['url'] ?? '' ) ),
 				nwcs_rows( NWCS_SEO_SITE_PAGE, 'org', 'same_as' )
+			)
+		)
+	);
+
+	// Diger adlar (alternateName): panelde virgulle ayrilir. Firma adinin
+	// kendisi ve tekrarlar yazilmaz.
+	$org['alternate_names'] = array_values(
+		array_unique(
+			array_filter(
+				array_map( 'nwcs_seo_clean', explode( ',', (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'org', 'alternate_names' ) ) ),
+				static fn( string $name ): bool => '' !== $name && $name !== $org['name']
 			)
 		)
 	);
@@ -1045,13 +1095,19 @@ function nwcs_seo_graph( array $context ): array {
 	$language = str_replace( '_', '-', get_locale() );
 
 	// Adresi ve telefonu olan firma yerel isletmedir; Haritalar eslesmesi icin.
+	// Tip ikili yazilir (Organization + LocalBusiness): LocalBusiness zaten
+	// Organization'in alt turu, ama denetim araclari ve yapay zeka motorlari
+	// Organization'i acikca ariyor (Ahrefs "Organization semasi eksik", 9 site).
 	$has_address = '' !== $org['street'] || '' !== $org['city'];
+	$is_local    = $has_address && '' !== $org['phone'];
 	$business    = array_filter(
 		array(
-			'@type'       => $has_address && '' !== $org['phone'] ? 'LocalBusiness' : 'Organization',
+			'@type'       => $is_local ? array( 'Organization', 'LocalBusiness' ) : 'Organization',
 			'@id'         => $org_id,
 			'name'        => $org['name'],
+			'alternateName' => $org['alternate_names'],
 			'legalName'   => $org['legal_name'],
+			'foundingDate' => $org['founding_date'],
 			'description' => $org['description'],
 			'url'         => $home,
 			'telephone'   => $org['phone'],
@@ -1086,7 +1142,7 @@ function nwcs_seo_graph( array $context ): array {
 	// Yerel isletme gorseli (Google onerir): sitenin paylasim gorseli, yoksa logo.
 	$photo = nwcs_seo_image( (int) nwcs_field( NWCS_SEO_SITE_PAGE, 'defaults', 'share_image', 0 ) ) ?: $logo;
 
-	if ( 'LocalBusiness' === $business['@type'] && $photo ) {
+	if ( $is_local && $photo ) {
 		$business['image'] = $photo['url'];
 	}
 
@@ -1124,19 +1180,23 @@ function nwcs_seo_graph( array $context ): array {
 	}
 
 	// Calisma saatleri panelde schema.org biciminde girilir (Mo-Sa 08:00-19:00).
-	if ( 'LocalBusiness' === $business['@type'] && '' !== $org['opening_hours'] ) {
+	if ( $is_local && '' !== $org['opening_hours'] ) {
 		$business['openingHours'] = array_values( array_filter( array_map( 'trim', explode( ',', $org['opening_hours'] ) ) ) );
 	}
 
 	$graph = array(
 		$business,
-		array(
-			'@type'      => 'WebSite',
-			'@id'        => $site_id,
-			'url'        => $home,
-			'name'       => $org['name'],
-			'inLanguage' => $language,
-			'publisher'  => array( '@id' => $org_id ),
+		array_filter(
+			array(
+				'@type'         => 'WebSite',
+				'@id'           => $site_id,
+				'url'           => $home,
+				'name'          => $org['name'],
+				// Kisa adlar: Google site adini secerken bunlari tercih sirasiyla dener.
+				'alternateName' => $org['alternate_names'],
+				'inLanguage'    => $language,
+				'publisher'     => array( '@id' => $org_id ),
+			)
 		),
 	);
 
@@ -1180,7 +1240,7 @@ function nwcs_seo_graph( array $context ): array {
 
 	$graph[] = $webpage;
 
-	if ( 'post' === $context['kind'] ) {
+	if ( in_array( $context['kind'], array( 'post', 'article' ), true ) ) {
 		$graph[] = nwcs_seo_article( $context, $org_id, $page_id, $language );
 	} elseif ( 'Product' === $context['schema'] && empty( $context['price'] ) ) {
 		// Teklifle satilan urun (fiyat yok): Google'in Product kurali fiyat,
@@ -1203,6 +1263,11 @@ function nwcs_seo_graph( array $context ): array {
 		$faq = 'FAQPage' === $context['schema']
 			? nwcs_seo_faq( $context['page_key'] )
 			: ( function_exists( 'nwcs_cat_faq_for_context' ) ? nwcs_cat_faq_for_context( $context ) : array() );
+
+		// Tema sayfanin kendi sorularini verebilir (ornegin ana sayfa ya da grup
+		// sayfasindaki SSS bolumu): yalnizca sayfada gorunen, sorusu ve cevabi
+		// dolu satirlar. Varsayilan: yukaridaki deger aynen.
+		$faq = array_values( (array) apply_filters( 'nwcs_seo_page_faq', $faq, $context ) );
 
 		$last       = array_key_last( $graph );
 		$collection = 'CollectionPage' === $context['schema'];
@@ -1274,18 +1339,37 @@ function nwcs_seo_item_list( array $items ): array {
 /**
  * Konum yolu: Anasayfa > ust sayfalar > bu sayfa.
  *
+ * Ust sayfalari tema bildirdiyse ('trail', bkz. nwcs_seo_extra_pages) onlar
+ * yazilir: kategori ve urun sayfalarinda sayfada gorunen yol. Bildirmediyse
+ * ustler adres yolundan bulunur. Ana sayfanin adi 'nwcs_seo_home_crumb'
+ * suzgeciyle sayfadaki yol gostergesine esitlenebilir.
+ *
  * @return array<int, array{name:string, url:string}>
  */
 function nwcs_seo_breadcrumbs( array $context ): array {
-	$crumbs = array(
+	$home_name = nwcs_seo_clean( (string) apply_filters( 'nwcs_seo_home_crumb', 'Anasayfa' ) );
+	$crumbs    = array(
 		array(
-			'name' => 'Anasayfa',
+			'name' => '' !== $home_name ? $home_name : 'Anasayfa',
 			'url'  => home_url( '/' ),
 		),
 	);
 
 	if ( 'page' === $context['kind'] && 'home' === $context['page_key'] ) {
 		return $crumbs;
+	}
+
+	if ( ! empty( $context['trail'] ) ) {
+		return array_merge(
+			$crumbs,
+			$context['trail'],
+			array(
+				array(
+					'name' => $context['name'],
+					'url'  => $context['url'],
+				),
+			)
+		);
 	}
 
 	$path_of = static fn( string $url ): string => untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
@@ -1331,18 +1415,45 @@ function nwcs_seo_breadcrumbs( array $context ): array {
 }
 
 /**
+ * Temanin bildirdigi konum yolu adimlari: adi ve adresi olanlar, verilen sirayla.
+ *
+ * @return array<int, array{name:string, url:string}>
+ */
+function nwcs_seo_trail_steps( array $steps ): array {
+	$trail = array();
+
+	foreach ( $steps as $step ) {
+		$name = is_array( $step ) ? nwcs_seo_clean( (string) ( $step['name'] ?? '' ) ) : '';
+		$url  = is_array( $step ) ? trim( (string) ( $step['url'] ?? '' ) ) : '';
+
+		if ( '' !== $name && '' !== $url ) {
+			$trail[] = array(
+				'name' => $name,
+				'url'  => $url,
+			);
+		}
+	}
+
+	return $trail;
+}
+
+/**
  * Urun sayfasi: ad, aciklama, gorsel ve sartname satirlari.
  * Fiyat, puan ve yorum uydurulmaz; fiyat yoksa 'offers' hic yazilmaz.
  */
 function nwcs_seo_product( array $context, string $org_id, string $page_id ): array {
+	$specs      = nwcs_seo_product_specs( $context['page_key'], $context['properties'] );
 	$properties = array_map(
 		static fn( array $pair ): array => array(
 			'@type' => 'PropertyValue',
 			'name'  => $pair['name'],
 			'value' => $pair['value'],
 		),
-		nwcs_seo_product_specs( $context['page_key'], $context['properties'] )
+		$specs
 	);
+	// Bayi urunu: sartnamede baska bir marka yaziyorsa (Marka: Izopak) sema da
+	// onu soyler ve uretici olarak firma yazilmaz; satici Offer.seller'da kalir.
+	$brand = nwcs_seo_spec_brand( $specs );
 
 	return array_filter(
 		array(
@@ -1352,8 +1463,8 @@ function nwcs_seo_product( array $context, string $org_id, string $page_id ): ar
 			'description'        => $context['description'],
 			'image'              => $context['image']['url'] ?? '',
 			'url'                => $context['url'],
-			'brand'              => nwcs_seo_brand(),
-			'manufacturer'       => array( '@id' => $org_id ),
+			'brand'              => nwcs_seo_brand( $brand ),
+			'manufacturer'       => '' !== $brand ? array() : array( '@id' => $org_id ),
 			'mainEntityOfPage'   => array( '@id' => $page_id ),
 			'additionalProperty' => $properties,
 			'sku'                => (string) ( $context['sku'] ?? '' ),
@@ -1411,12 +1522,40 @@ function nwcs_seo_merchant_offer_fields(): array {
 /**
  * Marka: Google 'brand' icin Brand ya da Organization turu ister; yerel
  * isletme dugumune @id baglantisi Satici girislerinde hata veriyordu.
+ * Ad verilmezse sitenin kendi adi yazilir.
  */
-function nwcs_seo_brand(): array {
+function nwcs_seo_brand( string $name = '' ): array {
 	return array(
 		'@type' => 'Brand',
-		'name'  => nwcs_seo_site_name(),
+		'name'  => '' !== $name ? $name : nwcs_seo_site_name(),
 	);
+}
+
+/**
+ * Bayi urununun markasi: sartnamedeki "Marka" satiri (Marka: Izopak).
+ * Satir yoksa ya da firmanin kendi adini tasiyorsa ("Kocist") bos doner;
+ * o zaman marka da uretici de firmanin kendisidir.
+ *
+ * @param array<int, array{name:string, value:string}> $specs
+ */
+function nwcs_seo_spec_brand( array $specs ): string {
+	$words = static function ( string $text ): array {
+		$text = function_exists( 'nwcs_search_fold' ) ? nwcs_search_fold( $text ) : mb_strtolower( $text, 'UTF-8' );
+
+		return preg_split( '/[^\p{L}\p{N}]+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) ?: array();
+	};
+
+	foreach ( $specs as $spec ) {
+		if ( ! in_array( implode( ' ', $words( (string) ( $spec['name'] ?? '' ) ) ), array( 'marka', 'brand' ), true ) ) {
+			continue;
+		}
+
+		$brand = (string) ( $spec['value'] ?? '' );
+
+		return array_diff( $words( $brand ), $words( nwcs_seo_site_name() ) ) ? $brand : '';
+	}
+
+	return '';
 }
 
 /**
@@ -1584,7 +1723,10 @@ function nwcs_seo_article( array $context, string $org_id, string $page_id, stri
 
 	return array_filter(
 		array(
-			'@type'            => 'BlogPosting',
+			// Yazi ikili tip: BlogPosting Article'in alt turu, ama denetim araclari
+			// ve yapay zeka motorlari Article'i acikca ariyor (Organization +
+			// LocalBusiness ile ayni gerekce). Makale niteligindeki sayfa: Article.
+			'@type'            => 'post' === $context['kind'] ? array( 'Article', 'BlogPosting' ) : 'Article',
 			'@id'              => $context['url'] . '#article',
 			'headline'         => $context['name'],
 			'description'      => $context['description'],
@@ -1592,9 +1734,36 @@ function nwcs_seo_article( array $context, string $org_id, string $page_id, stri
 			'datePublished'    => get_the_date( 'c', $post ),
 			'dateModified'     => get_the_modified_date( 'c', $post ),
 			'inLanguage'       => $language,
-			'author'           => array( '@id' => $org_id ),
+			'author'           => nwcs_seo_article_author( $org_id ),
 			'publisher'        => array( '@id' => $org_id ),
 			'mainEntityOfPage' => array( '@id' => $page_id ),
+		)
+	);
+}
+
+/**
+ * Blog yazisinin yazari: panelde (SEO ve GEO > Blog Yazarı) ad girildiyse
+ * kisi (Person), girilmediyse eskisi gibi firma. Yazar sayfasi girildiyse
+ * kimlik onun uzerinden kurulur (.../rasit-koc/#person); boylece yazilar ve
+ * tanitim sayfasi ayni kisiye baglanir.
+ */
+function nwcs_seo_article_author( string $org_id ): array {
+	$name = nwcs_seo_clean( nwcs_field( NWCS_SEO_SITE_PAGE, 'author', 'name' ) );
+
+	if ( '' === $name ) {
+		return array( '@id' => $org_id );
+	}
+
+	$url = esc_url_raw( (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'author', 'url' ) );
+
+	return array_filter(
+		array(
+			'@type'    => 'Person',
+			'@id'      => $url ? strtok( $url, '#' ) . '#person' : $org_id . '-author',
+			'name'     => $name,
+			'url'      => $url,
+			'jobTitle' => nwcs_seo_clean( nwcs_field( NWCS_SEO_SITE_PAGE, 'author', 'job_title' ) ),
+			'worksFor' => array( '@id' => $org_id ),
 		)
 	);
 }
@@ -1945,6 +2114,7 @@ function nwcs_seo_llms_text(): string {
 	$facts = array_filter(
 		array(
 			'' !== $org['legal_name'] ? 'Resmî unvan: ' . $org['legal_name'] : '',
+			'' !== $org['founding_date'] ? 'Kuruluş: ' . substr( $org['founding_date'], 0, 4 ) : '',
 			'' !== $org['street'] ? 'Adres: ' . implode( ', ', array_filter( array( $org['street'], $org['district'], $org['city'], $org['postal_code'] ) ) ) : '',
 			'' !== $org['phone'] ? 'Telefon: ' . $org['phone'] : '',
 			'' !== $org['mobile'] && $org['mobile'] !== $org['phone'] ? 'Cep ve WhatsApp: ' . $org['mobile'] : '',

@@ -29,6 +29,11 @@ if ( ! ( function_exists( 'nwcs_is_preview' ) && nwcs_is_preview() ) ) {
 			return '' !== $url && '#' !== $url && ! kocist_is_dead_anchor( $url );
 		}
 	);
+
+	// Bolum sayfasinda WhatsApp simgesi bolumun hattina gider.
+	foreach ( $social as $social_key => $social_item ) {
+		$social[ $social_key ]['url'] = kocist_department_wa_url( (string) ( $social_item['url'] ?? '' ) );
+	}
 }
 ?>
 </main>
@@ -115,10 +120,9 @@ if ( ! ( function_exists( 'nwcs_is_preview' ) && nwcs_is_preview() ) ) {
 							<span aria-hidden="true">→</span>
 						</a>
 					</li>
-					<li><a href="<?php echo esc_url( kocist_link( nwcs_field( 'global', 'footer', 'phone_url' ) ) ); ?>" <?php nwcs_edit_attr( 'global', 'footer', 'phone_label' ); ?>><?php echo esc_html( nwcs_field( 'global', 'footer', 'phone_label' ) ); ?></a></li>
-					<?php if ( '' !== trim( (string) nwcs_field( 'global', 'footer', 'mobile_label' ) ) ) : ?>
-						<li><a href="<?php echo esc_url( kocist_link( nwcs_field( 'global', 'footer', 'mobile_url' ) ) ); ?>" <?php nwcs_edit_attr( 'global', 'footer', 'mobile_label' ); ?>><?php echo esc_html( nwcs_field( 'global', 'footer', 'mobile_label' ) ); ?></a></li>
-					<?php endif; ?>
+					<?php foreach ( kocist_contact_phones( 'footer' ) as $footer_phone ) : ?>
+						<li><a href="<?php echo esc_url( $footer_phone['url'] ); ?>" <?php if ( '' !== $footer_phone['field'] ) { nwcs_edit_attr( 'global', 'footer', $footer_phone['field'] ); } ?>><?php echo esc_html( $footer_phone['label'] ); ?></a></li>
+					<?php endforeach; ?>
 					<li><a href="<?php echo esc_url( kocist_link( nwcs_field( 'global', 'footer', 'email_url' ) ) ); ?>" <?php nwcs_edit_attr( 'global', 'footer', 'email_label' ); ?>><?php echo esc_html( nwcs_field( 'global', 'footer', 'email_label' ) ); ?></a></li>
 				</ul>
 			</div>
@@ -140,7 +144,7 @@ if ( ! ( function_exists( 'nwcs_is_preview' ) && nwcs_is_preview() ) ) {
 
 <?php // Cerez tercihi cubugu (assets/css/base.css). Secim tarayicida saklanir; secim yapilana kadar analiz kodlari veri gondermez (header.php). ?>
 <div class="k-cerez" data-k-cerez-bar role="region" aria-label="Çerez tercihi" hidden>
-	<p class="k-cerez__text">Ziyaret istatistikleri için Google Analytics ve Yandex Metrika çerezlerini onayınızla kullanıyoruz. <a href="<?php echo esc_url( home_url( '/cerez-politikasi/' ) ); ?>">Çerez Politikası</a></p>
+	<p class="k-cerez__text">Ziyaret istatistikleri için Google Analytics ve Yandex Metrika, reklam ölçümü için Meta pikseli çerezlerini onayınızla kullanıyoruz. <a href="<?php echo esc_url( home_url( '/cerez-politikasi/' ) ); ?>">Çerez Politikası</a></p>
 	<div class="k-cerez__actions">
 		<button type="button" class="k-cerez__btn" data-k-cerez="red">Reddet</button>
 		<button type="button" class="k-cerez__btn k-cerez__btn--ok" data-k-cerez="kabul">Kabul et</button>
@@ -163,6 +167,7 @@ if ( ! ( function_exists( 'nwcs_is_preview' ) && nwcs_is_preview() ) ) {
 			// Bu sayfanin ziyareti de sayilsin; Metrika sonraki sayfadan itibaren calisir.
 			window['ga-disable-G-FD940LV5SP'] = false;
 			if (typeof window.gtag === 'function') { window.gtag('config', 'G-FD940LV5SP'); }
+			if (typeof window.kocistPixelLoad === 'function') { window.kocistPixelLoad(); }
 		}
 	});
 })();

@@ -48,6 +48,8 @@ require_once __DIR__ . '/inc/quote.php';
 require_once __DIR__ . '/inc/form.php';
 require_once __DIR__ . '/inc/search.php';
 require_once __DIR__ . '/inc/basket.php';
+require_once __DIR__ . '/inc/meta-pixel.php';
+require_once __DIR__ . '/inc/departments.php';
 
 add_action( 'after_setup_theme', 'kocist_setup' );
 function kocist_setup(): void {
@@ -366,8 +368,8 @@ function kocist_assets(): void {
 
 	// Sik sorulan sorular: /sss/ ve kategori sorulari (kategori sayfasi ve urun
 	// sayfasi ayni soru-cevap cizimini kullanir; template-parts/category-page.php,
-	// sections/product-faq-link.php).
-	if ( is_page( 'sss' ) || kocist_is_catalog_request() || get_query_var( 'nwcs_product' ) ) {
+	// sections/product-faq-link.php). Ana sayfada yalnizca sorusu varsa.
+	if ( is_page( 'sss' ) || kocist_is_catalog_request() || get_query_var( 'nwcs_product' ) || ( is_front_page() && kocist_page_faq_rows( 'home' ) ) ) {
 		wp_enqueue_style(
 			'kocist-faq',
 			get_theme_file_uri( 'assets/css/faq.css' ),
@@ -1092,8 +1094,9 @@ function kocist_product_image( array $product ): array {
 
 /**
  * Panelden gelen cok paragrafli metni basar: bos satirlar paragraf ayirir.
+ * $links: [yazi](/adres/) site ici baglanti olur (kocist_inline_html).
  */
-function kocist_paragraphs( $text, string $class = '' ): string {
+function kocist_paragraphs( $text, string $class = '', bool $links = false ): string {
 	$parts = preg_split( '/\R\s*\R/u', trim( (string) $text ) );
 	$out   = '';
 
@@ -1101,11 +1104,95 @@ function kocist_paragraphs( $text, string $class = '' ): string {
 		$part = trim( $part );
 
 		if ( '' !== $part ) {
-			$out .= sprintf( '<p%s>%s</p>', $class ? ' class="' . esc_attr( $class ) . '"' : '', nl2br( esc_html( $part ) ) );
+			$out .= sprintf( '<p%s>%s</p>', $class ? ' class="' . esc_attr( $class ) . '"' : '', nl2br( $links ? kocist_inline_html( $part ) : esc_html( $part ) ) );
 		}
 	}
 
 	return $out;
+}
+
+/*
+ * Satir ici baglanti: [yazi](/adres/) ya da [yazi](https://site/adres/).
+ * Panel kayitta etiketleri attigi icin HTML <a> yazilamaz;
+ * istanbul-keresteci-theme'deki (ik_inline_html) bicim. "/" ile baslayan
+ * adres site icidir ("//" kabul edilmez); tam adres yalnizca https:// ile
+ * (grup sitelerine baglanti icin, orn. istanbulkeresteci.com).
+ */
+const KOCIST_INLINE_LINK = '~\[([^\]\n]+)\]\(((?:/(?!/)|https://)[^()\s]*)\)~u';
+
+/**
+ * Metni kacirir, [yazi](/adres/) kaliplarini <a> yapar. Site ici adres
+ * kocist_link ile alt siteye baglanir; https:// adres oldugu gibi kalir.
+ */
+function kocist_inline_html( string $text ): string {
+	return (string) preg_replace_callback(
+		KOCIST_INLINE_LINK,
+		static function ( array $m ): string {
+			$url = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
+
+			return sprintf( '<a href="%s">%s</a>', esc_url( str_starts_with( $url, '/' ) ? kocist_link( $url ) : $url ), $m[1] );
+		},
+		esc_html( $text )
+	);
+}
+
+/**
+ * Duz metin karsiligi (arama aciklamasi, llms.txt): [yazi](/adres/) -> yazi.
+ */
+function kocist_strip_inline_links( string $text ): string {
+	return (string) preg_replace( KOCIST_INLINE_LINK, '$1', $text );
+}
+
+/**
+ * Sayfanin kendi SSS bolumu ('faq' bileseni, 'items' tekrarli alani): ana
+ * sayfa ve grup sayfalari (grp-<grup>). Yalnizca sorusu VE cevabi dolu
+ * satirlar, en cok 10; sayfadaki bolum ve FAQPage isareti ayni listeden.
+ *
+ * @return array<int, array{group:string, question:string, answer:string, _row:int}>
+ */
+function kocist_page_faq_rows( string $page_key ): array {
+	if ( '' === $page_key || ! function_exists( 'nwcs_faq_rows' ) ) {
+		return array();
+	}
+
+	return array_slice( nwcs_faq_rows( $page_key, 'faq', 'items' ), 0, 10 );
+}
+
+/**
+ * Bu istekte sayfanin kendi SSS'si hangi panel sayfasindan: ana sayfa 'home',
+ * grup sayfasi 'grp-<grup>' (kategori sayfasinin sorulari eklentiden gelir).
+ */
+function kocist_current_faq_page(): string {
+	if ( is_front_page() ) {
+		return 'home';
+	}
+
+	if ( function_exists( 'kocist_is_catalog_request' ) && kocist_is_catalog_request() ) {
+		$current = kocist_catalog_current();
+
+		if ( ! empty( $current['group'] ) && empty( $current['sub'] ) ) {
+			return kocist_catalog_page_key( (string) $current['group']['slug'] );
+		}
+	}
+
+	return '';
+}
+
+/*
+ * FAQPage: sayfada gorunen sorular, eklentinin kategori sorularini isaretledigi
+ * yolla ayni dugume yazilir (WebPage/CollectionPage + FAQPage). Sayfada soru
+ * yoksa dokunulmaz. Suzgec NWCS 0.34.11'den beri var.
+ */
+add_filter( 'nwcs_seo_page_faq', 'kocist_seo_page_faq', 10, 2 );
+function kocist_seo_page_faq( array $faq, array $context ): array {
+	if ( $faq || 'page' !== ( $context['kind'] ?? '' ) || is_paged() ) {
+		return $faq;
+	}
+
+	return array_map(
+		static fn( array $row ): array => array( 'question' => $row['question'], 'answer' => kocist_strip_inline_links( $row['answer'] ) ),
+		kocist_page_faq_rows( kocist_current_faq_page() )
+	);
 }
 
 /**
@@ -1714,47 +1801,43 @@ function kocist_seo_opening_hours( array $graph ): array {
 				),
 				KOCIST_OPENING_HOURS
 			);
+			$graph[ $index ]['areaServed'] = kocist_area_served();
 		}
 	}
 
 	return $graph;
 }
 
+/**
+ * Teslimat bolgesi (arama verisi). Rasit Bey 18.11.2026'da teyit etti:
+ * Istanbul'un tamami (Anadolu yakasi dahil) ve Trakya (Edirne, Kirklareli,
+ * Tekirdag). Sitedeki /teslimat/ ve SSS metinleri ile ayni olmali; bolge
+ * degisirse ikisi birlikte guncellenir.
+ */
+function kocist_area_served(): array {
+	return array(
+		array( '@type' => 'City', 'name' => 'İstanbul' ),
+		array( '@type' => 'AdministrativeArea', 'name' => 'Edirne' ),
+		array( '@type' => 'AdministrativeArea', 'name' => 'Kırklareli' ),
+		array( '@type' => 'AdministrativeArea', 'name' => 'Tekirdağ' ),
+	);
+}
+
 /*
  * Fiyatli urunlerde satici girisi alanlari (Search Console "Satici girisleri").
- * Degerler Rasit Bey'in 27 Ekim'de bildirdigi kosullar (eklentiye elle
- * eklenmisti, buraya tasindi). DIKKAT: sitedeki sayfalarla henuz ayni degil;
- * Odeme ve Teslimat "Istanbul ve Trakya'ya, sure teklifte", Iptal-Iade
- * "her talep ayri degerlendirilir" diyor. Firma dogru bilgiyi verince sayfa
- * ile bu alanlar birlikte esitlenmeli.
+ * Kargo (shippingDetails) yazilmaz: Google bu dugumde kargo ucretini
+ * (shippingRate) zorunlu tutuyor, ucret ise adrese ve siparise gore
+ * hesaplaniyor (Rasit Bey, 11.11.2026) — sabit tutar uydurulmaz. Eksik
+ * shippingRate 143 urun sayfasinda "zengin sonuc dogrulama hatasi"
+ * veriyordu (Ahrefs 14.11.2026, Search Console). Teslimat bolgesi
+ * Organization areaServed'de (kocist_area_served). Iade alani 27 Ekim
+ * kosullarindan.
  */
 add_filter(
 	'nwcs_seo_merchant_offer_fields',
 	static fn(): array => array(
 		'itemCondition'           => 'https://schema.org/NewCondition',
 		'availability'            => 'https://schema.org/InStock',
-		'shippingDetails'         => array(
-			'@type'               => 'OfferShippingDetails',
-			'shippingDestination' => array(
-				'@type'          => 'DefinedRegion',
-				'addressCountry' => 'TR',
-			),
-			'deliveryTime'        => array(
-				'@type'        => 'ShippingDeliveryTime',
-				'handlingTime' => array(
-					'@type'    => 'QuantitativeValue',
-					'minValue' => 0,
-					'maxValue' => 1,
-					'unitCode' => 'DAY',
-				),
-				'transitTime'  => array(
-					'@type'    => 'QuantitativeValue',
-					'minValue' => 1,
-					'maxValue' => 2,
-					'unitCode' => 'DAY',
-				),
-			),
-		),
 		'hasMerchantReturnPolicy' => array(
 			'@type'                => 'MerchantReturnPolicy',
 			'applicableCountry'    => 'TR',

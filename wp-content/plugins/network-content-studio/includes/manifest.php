@@ -220,10 +220,12 @@ function nwcs_seo_site_page( array $defaults ): array {
 				'fields' => array(
 					'name'        => $field( 'name', 'Firma adı', 'text', 'Aramalarda görünen kısa ad. Örn. İstanbul Paletçi' ),
 					'legal_name'  => $field( 'legal_name', 'Resmî unvan', 'text', 'Ağdaki bütün sitelerde birebir aynı yazılmalı.' ),
+					'alternate_names' => $field( 'alternate_names', 'Diğer adlar', 'text', 'Firmanın bilinen kısa adları, virgülle ayrılır. Örn. Koçist, Koçist Grup. Arama motorlarına bu adların da aynı firma olduğunu söyler; boşsa şemaya eklenmez.' ),
+					'founding_date' => $field( 'founding_date', 'Kuruluş yılı', 'text', 'Bu firmanın (tüzel kişiliğin) kuruluş yılı, dört hane: 2010. Ailenin daha eski geçmişi buraya değil, kurumsal metne yazılır. Boşsa şemaya eklenmez.' ),
 					'description' => $field( 'description', 'Firma tanımı', 'textarea', 'Bir iki cümle: ne üretiyorsunuz, nerede, kime. Yapay zekâ aramaları bu cümleyi alıntılar.' ),
 					'logo'        => $field( 'logo', 'Logo', 'image' ),
-					'phone'       => $field( 'phone', 'Telefon', 'text', 'Uluslararası biçimde: +90 212 648 10 90' ),
-					'mobile'      => $field( 'mobile', 'Cep ve WhatsApp', 'text', 'Uluslararası biçimde: +90 532 374 98 32. Boşsa sitenin cep hattı (Toplu Güncelleme) yazılır.' ),
+					'phone'       => $field( 'phone', 'Telefon', 'text', 'Uluslararası biçimde: +90 212 648 19 19' ),
+					'mobile'      => $field( 'mobile', 'Cep ve WhatsApp', 'text', 'Uluslararası biçimde: +90 549 648 19 19. Boşsa sitenin cep hattı (Toplu Güncelleme) yazılır.' ),
 					'email'       => $field( 'email', 'E-posta' ),
 					'street'      => $field( 'street', 'Açık adres', 'text', 'Mahalle, cadde, numara' ),
 					'district'    => $field( 'district', 'İlçe' ),
@@ -245,6 +247,14 @@ function nwcs_seo_site_page( array $defaults ): array {
 					),
 					'parent_name' => $field( 'parent_name', 'Bağlı olduğu grup', 'text', 'Siteler aynı grubun parçasıysa grubun adı. Örn. Koçist Orman Ürünleri' ),
 					'parent_url'  => $field( 'parent_url', 'Grubun web adresi', 'url', 'Örn. https://www.kocist.com.tr' ),
+				),
+			),
+			'author'   => array(
+				'label'  => 'Blog Yazarı',
+				'fields' => array(
+					'name'      => $field( 'author_name', 'Yazarın adı', 'text', 'Blog yazılarının şemasında yazar olarak bu kişi görünür. Örn. Raşit Koç. Boşsa yazar firma olur.' ),
+					'url'       => $field( 'author_url', 'Yazar sayfası', 'url', 'Sitedeki yazar tanıtım sayfası. Örn. https://kocist.com.tr/rasit-koc/' ),
+					'job_title' => $field( 'author_job_title', 'Görevi', 'text', 'Örn. Kurucu, Genel Müdür' ),
 				),
 			),
 			'defaults' => array(
