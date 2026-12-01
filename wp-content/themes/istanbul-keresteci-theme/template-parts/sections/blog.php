@@ -1,11 +1,24 @@
 <?php
 /**
- * Son uc blog yazisi.
+ * Ana sayfadaki uc blog yazisi: kereste metrekup hesaplama yazisi (aramada
+ * en cok gorunen sayfa) yayindaysa hep ilk kart, kalan ikisi en yeni yazilar.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$recent = get_posts( array( 'numberposts' => 3, 'post_status' => 'publish' ) );
+$calculator = get_page_by_path( 'kereste-metrekup-hesaplama', OBJECT, 'post' );
+$calculator = $calculator && 'publish' === $calculator->post_status ? $calculator : null;
+$recent     = get_posts(
+	array(
+		'numberposts'  => $calculator ? 2 : 3,
+		'post_status'  => 'publish',
+		'post__not_in' => $calculator ? array( $calculator->ID ) : array(),
+	)
+);
+
+if ( $calculator ) {
+	array_unshift( $recent, $calculator );
+}
 
 if ( ! $recent ) {
 	return;

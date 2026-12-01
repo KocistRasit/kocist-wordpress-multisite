@@ -35,8 +35,8 @@ return array(
 		),
 	),
 	'kalas'     => array(
-		'answer' => 'Kalas, kalın ve geniş kesitli kerestedir; inşaatta en çok 5 × 20 cm kalas iskele, kalıp kirişi ve rampada kullanılır. Kalaslarımız kalitesine göre ayrılır ve kurutulur. Her ebatta özel imalat yapıyor, İstanbul’un her yerine aynı gün teslim ediyoruz.',
-		'sizes'  => "| Kesit (cm) | Nerede kullanılır |\n| --- | --- |\n| 5 × 20 | İskele, kalıp kirişi, rampa |\n| Diğer ölçüler | Her ebatta özel imalat |\n\nBoylar çoğunlukla 3, 4 ve 6 metredir; kalas istenen boyda kesilir.",
+		'answer' => 'Kalaslarımız kalitesine göre ayrılır ve kurutulur. 5 × 10, 5 × 15 ve 5 × 20 cm kalası 3 ve 4 metre boyda stoktan veriyor, diğer ölçüleri özel imalatla kesiyoruz. Çatalca’daki depomuzdan İstanbul’un her yerine aynı gün teslim ediyoruz.',
+		'sizes'  => "| Kesit (cm) | 1 m³’te adet (3 m boy) | 1 m³’te adet (4 m boy) | Nerede kullanılır |\n| --- | --- | --- | --- |\n| 4 × 10 | 83 | 62 | Kalıp, karkas |\n| 5 × 10 | 66 | 50 | Mertek, kalıp kirişi, karkas |\n| 5 × 15 | 44 | 33 | Kalıp kirişi, döşeme altı |\n| 4 × 20 | 41 | 31 | Kalıp, iskele |\n| 5 × 20 | 33 | 25 | İskele, kalıp kirişi, rampa |\n| Diğer ölçüler | — | — | Her ebatta özel imalat |\n\nAdet, 1 ÷ (en × kalınlık × boy, metre cinsinden) ile bulunur ve aşağı yuvarlanmıştır. Boylar çoğunlukla 3, 4 ve 6 metredir; kalas istenen boyda kesilir. Kendi ölçünüz için [Kereste Metreküp Hesaplama](/kereste-metrekup-hesaplama/) aracını kullanın.",
 		'faq'    => array(
 			array( 'Kalas fiyatı ne kadar?', 'Fiyat ağaç türüne, ölçüye ve miktara göre değişir. Fikir vermesi için: inşaatlık çam kereste Ekim 2026 itibarıyla metreküpü 10.000–15.000 TL + KDV. Kesin fiyat için ölçü ve adet bildirin.' ),
 			array( 'Kalas ne zaman teslim edilir?', $ik_delivery ),

@@ -15,10 +15,10 @@
  * gizli bir sayfasi vardir: "Sayfa bul" kutusundan acilir.
  */
 
-$phone_label    = '+90 212 648 1090';
-$phone_url      = 'tel:+902126481090';
-$whatsapp_label = '+90 532 374 98 32';
-$whatsapp_url   = 'https://wa.me/905323749832';
+$phone_label    = '+90 212 648 19 19';
+$phone_url      = 'tel:+902126481919';
+$whatsapp_label = '+90 549 648 19 19';
+$whatsapp_url   = 'https://wa.me/905496481919';
 $email          = 'info@kocist.com.tr';
 $address        = "Kestanelik Mahallesi Eski Edirne Asfaltı Cad. 2125/1\nÇatalca, İstanbul";
 
@@ -191,7 +191,8 @@ $manifest_data = array(
 		'name'        => 'İstanbul Keresteci',
 		'legal_name'  => 'Koçist Grup Dış Ticaret ve Sanayi Ltd. Şti.',
 		'description' => 'İstanbul Çatalca’da çam, köknar, kayın ve meşe kereste; tomruk, OSB, kontrplak ve plywood plaka. İstenen ölçüde kesip adrese teslim.',
-		'phone'       => '+90 212 648 10 90',
+		'phone'       => '+90 212 648 19 19',
+		'mobile'      => '+90 549 648 19 19',
 		'email'       => 'info@kocist.com.tr',
 		'street'      => 'Kestanelik Mahallesi Eski Edirne Asfaltı Cad. 2125/1',
 		'district'    => 'Çatalca',

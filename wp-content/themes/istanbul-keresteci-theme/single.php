@@ -35,12 +35,12 @@ while ( have_posts() ) :
 					</ol>
 				</nav>
 				<h1 class="ik-pagehead__title ik-article__title" <?php ik_post_edit_attr( $current, 'title' ); ?>><?php the_title(); ?></h1>
-				<?php // Guncelleme tarihi yayin gununden farkliysa gorunur (dateModified ile ayni tarih). ?>
+				<?php // Son guncelleme her zaman gorunur: yazinin gercek degisiklik tarihi, yapilandirilmis verideki dateModified ile ayni kaynak (post_modified). ?>
 				<?php $updated = ik_date( $current, 'modified' ); ?>
 				<p class="ik-article__date">
 					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>" <?php nwcs_post_attr( (int) $current->ID, 'Yayın tarihi' ); ?>><?php echo esc_html( ik_date( $current ) ); ?></time>
-					<?php if ( '' !== $updated && ik_date( $current ) !== $updated ) : ?>
-						<span class="ik-article__updated">· Güncellendi: <time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( $updated ); ?></time></span>
+					<?php if ( '' !== $updated ) : ?>
+						<span class="ik-article__updated">· Son güncelleme: <time datetime="<?php echo esc_attr( get_the_modified_date( 'c' ) ); ?>"><?php echo esc_html( $updated ); ?></time></span>
 					<?php endif; ?>
 				</p>
 			</div>
@@ -55,6 +55,19 @@ while ( have_posts() ) :
 					<div class="ik-prose ik-prose--page" <?php ik_post_edit_attr( $current, 'body' ); ?>>
 						<?php the_content(); ?>
 					</div>
+
+					<?php // Yazidan ilgili urun sayfalarina: urun sayfasindaki rehber listesinin tersi (ik_product_guide_map). ?>
+					<?php $related = ik_post_products( $current->post_name ); ?>
+					<?php if ( $related ) : ?>
+						<nav class="ik-article__products" aria-labelledby="ik-article-products-title">
+							<h2 class="ik-product__subtitle" id="ik-article-products-title">İlgili ürünler</h2>
+							<ul class="ik-product__guides">
+								<?php foreach ( $related as $item ) : ?>
+									<li><a href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a></li>
+								<?php endforeach; ?>
+							</ul>
+						</nav>
+					<?php endif; ?>
 				</div>
 
 				<aside class="ik-article__aside">

@@ -2500,6 +2500,51 @@ görünüyordu.
 - Ölçüm (canlı, enjekte edilmiş CSS): 1920 px'de metin bandın iç genişliğini (1536 px)
   doldurur, 3 satır. Telefonda bant zaten dar, değişmez.
 
+## İstanbul Keresteci: ürün şeması adı, ilgili ürünler, ilçe bağlantıları, güncelleme tarihi (istanbul-keresteci-theme 1.1.8, 1 Aralık 2026)
+
+Raşit Bey'in onayladığı plan: istanbulkeresteci.com İstanbul kereste aramalarında
+kocist.com.tr'nin hemen ardından çıksın. Yalnızca tema; ortak eklentiye
+(network-content-studio) dokunulmadı, kocist.com.tr ve diğer siteler etkilenmez.
+
+- **Ürün şeması adı:** `ik_seo_product_pages` artık `name` olarak ürünün düz adını
+  ("Kalas") verir; konum yolunun son adımı ve Service adı/türü bu addan gelir. Panelin
+  arama başlığı yalnızca `<title>`: `title` olarak olduğu gibi gider. Eklenti `title`'ı
+  aynen yazdığı için kısa bir arama başlığına site adı ikinci kez eklenmez (eskiden
+  `title` boş gidince `nwcs_seo_title_with_site` 60 karakterin altında " – İstanbul
+  Keresteci" ekliyordu).
+- **Eski telefonlar:** manifest varsayılanları ve `content/blog-posts.php` metinleri
+  0212 648 19 19 / 0549 648 19 19 oldu (SEO firma bilgisine cep hattı da eklendi).
+  Canlı değerler panelde kayıtlı olduğu için görünen bir şey değişmez. Yazının gizli
+  panel sayfasında eski varsayılan metin birebir kayıtlıysa `ik_post_override` onu da
+  "değiştirilmemiş" sayar; yoksa eski numaralı metin yazının önüne geçerdi.
+- **İlgili ürünler:** ürün → rehber eşlemesi `ik_product_guide_map()`'e taşındı; blog
+  yazısının altında tersi "İlgili ürünler" olarak listelenir (`ik_post_products`,
+  `single.php`). Eşlemeye fiyat, meşe, ahşap inşaatlık ve kalıp kerestesi yazıları
+  eklendi; bu yazılar ürün sayfalarından da bağlantı alır.
+- **İlçe bağlantıları:** ilçe sayfaları panelde değil yönetimde açılıyor; alt bilgi
+  satırları en fazla 8 olduğu için sonradan açılan 4 ilçe alt bilgiye girmiyordu.
+  `ik_footer_links()` panel satırlarının ardına panelde olmayan yayındaki
+  `/<ilçe>-kereste/` ve `/catalca-kereste-deposu/` sayfalarını sayfa başlığıyla ekler.
+- **Hesaplama yazısı ana sayfada:** "Keresteye dair" bölümünde
+  /kereste-metrekup-hesaplama/ yayındaysa hep ilk kart; kalan ikisi en yeni yazılar.
+- **Son güncelleme:** blog yazısında her zaman, ürün sayfasında ürün alt sayfası
+  varsa görünür. Tarih gerçek `post_modified`; yazıda Article `dateModified`, ürün
+  sayfasında WebPage `dateModified` (`inc/seo-extra.php`) aynı kaynaktan. Panelde
+  yalnızca gizli sayfa alanı kaydedilince WordPress sayfasının tarihi değişmez; tarih
+  uydurulmaz, elle de ileri alınmaz.
+
+## kavakkeresteci: rehberler Aralık turu (2026-12-01)
+
+Hedef: Koçist'ten hemen sonra 1. sıra (kocist.com.tr önde kalır). 1 Aralık ölçümünde
+olmadığımız sorgular için dört rehber genişletildi (her biri uzman alt ajan taslağı,
+ardından denetçi kontrolü): kavak kereste fiyatları (Aralık 2026, m³ aralığından
+hesaplanmış adet tablosu), paletlik/sandıklık/ambalajlık kereste (tek sayfa, slug
+aynı), palet takozu (takoz rehberine), kereste metreküp hesaplama (hazır tablolar;
+hesap makinesi yok, önceki karar). Fiyat kaynağı kocist.com.tr kavak kategorisi
+(8.500–12.500 TL/m³ KDV hariç, 1 Aralık'ta kontrol edildi). Sevk süresi yazılmadı
+(sitede 3–5 iş günü, kocist'te stokluda aynı gün; sahibine soruldu).
+KK_REHBER_VERSION 3. Kurulum, sayfa metni yeni sürümle zaten aynıysa sayfayı
+sahiplenir (yalnızca ilk kurulumda değil).
 ## Grup şeması: parentOrganization @id, ana firmada alt markalar; eski ürün adresi yedeği (NWCS 0.34.12, 1 Aralık 2026)
 
 Raşit Bey'in onayı (ahsapkasa SEO planı P1 madde 4, 6, 8): ahsapkasa.com ve diğer grup
