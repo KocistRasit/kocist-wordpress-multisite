@@ -2478,3 +2478,36 @@ görünüyordu.
   ve kurumsal sayfa başlıkları 58ch'de kaldı.
 - Ölçüm (canlı, enjekte edilmiş CSS): 1920 px'de metin bandın iç genişliğini (1536 px)
   doldurur, 3 satır. Telefonda bant zaten dar, değişmez.
+
+## İthal Keresteci teknik SEO: SSS başlıkları, ürün SSS'i, hizmet bölgesi, örnek görsel notu (kereste-base 0.1.2, NWCS 0.34.12, 1 Aralık 2026)
+
+ithalkeresteci.com SEO/GEO planının teknik maddeleri (1–4). Kavak Keresteci aynı ana
+temayı kullandığı için değişiklikler ikisine de uygulanır; varsayılanlar boş olduğundan
+kavakta görünen bir şey değişmez.
+
+- **SSS soruları başlık:** önceden `<summary>` içinde `<span>` idi (canlıda sayfada hiç H3
+  yoktu). Artık SSS sayfasında H2 (sayfa başlığı H1'in hemen altı, düzey atlamaz), ana
+  sayfa bölümünde H3 (bölüm başlığı H2). HTML `<summary>` bir başlık öğesi alabilir;
+  görünüm aynı yardımcı sınıflarla korunur, CSS yeniden derlenmedi. Bilinen sınır: bazı
+  ekran okuyucu/tarayıcı ikilileri `summary` içindeki başlığı düğme adı olarak okur,
+  başlık listesinde göstermez; açılır kapanır davranış ve klavye erişimi değişmedi.
+- **Cevabı boş soru sayfada da gizli** (önceden sayfada görünüp FAQPage'de yoktu).
+- **Ürüne özel SSS:** ürün bileşeni `faq` (`title`, `items`), varsayılan boş. Eklenti
+  fiyatsız ürünü `Service` olarak işaretlediği için ürün sayfasına soru yazmıyordu;
+  tema `nwcs_seo_graph` süzgeciyle sayfa düğümünü `WebPage` + `FAQPage` yapar
+  (İstanbul Palet Çivi'deki yolun aynısı). Yalnızca sayfada görünen satırlar.
+- **Hizmet bölgesi (`areaServed`):** firma bilgisine isteğe bağlı alan. Eklenti bölge
+  uydurmaz; doluysa LocalBusiness ve Service düğümlerine yazılır. ithal varsayılanı
+  sitede yazan "İstanbul teslim"den İstanbul. Varsayılan yalnızca firma bilgisi hiç
+  kaydedilmemiş sitede görünür; canlıda panelden girilmeli.
+- **Örnek görsel notu hatası:** `nwcs_field()` boş kaydı manifest varsayılanıyla
+  doldurduğu için not panelde silinse de "Örnek görsel" görünmeye devam ediyordu. Hero
+  ham kaydı okur (`kr_whatsapp_url` ile aynı kural). İstanbul Palet Çivi'nin hero notunda
+  aynı desen var; kapsam dışı bırakıldı.
+- **Değiştirilmeyenler:** `priceRange` yazılmıyor (fiyat yayınlanmaz kararı). Koordinat,
+  çalışma günleri ve posta kodu firmadan doğrulanmadığı için varsayılan girilmedi.
+  Telefon: canlı sitede 0212 648 19 19 / 0549 648 19 19 görünüyor; Toplu Güncelleme
+  ithal'i "diğer sekiz site" grubunda (0212 648 10 90 / 0532 374 98 32) sayıyor.
+  Hangisinin doğru olduğu firma kararı; karar verilmeden Toplu Güncelleme ithal'de
+  çalıştırılırsa numaralar değişir.
+

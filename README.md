@@ -929,6 +929,14 @@ wp-content/themes/kavakkeresteci-theme/  çocuk tema: renk (style.css) + içerik
   Kaynak sitenin 604 adresi yerine 9.
 - Fotoğraflar firmanın kendi sitesinden (`resources/kereste/`); ortalarında firmanın
   filigranı var, filigransız asılları gelince panelden değiştirilir.
+- **Sık sorulanlar** gerçek başlıktır: SSS sayfasında sorular H2 (H1'in hemen altı),
+  ana sayfa bölümünde H3. Açılır kapanır davranış `<details>`; soru `<summary>` içinde.
+  Cevabı boş soru gösterilmez (FAQPage ile aynı kural).
+- **Ürüne özel SSS**: her ürün sayfasında "Sık Sorulan Sorular (yalnızca bu ürün)"
+  bileşeni (varsayılan boş). Doluysa şartnamenin altında bölüm olarak görünür ve sayfa
+  düğümü `WebPage` + `FAQPage` olur (`kr_product_faq_graph`).
+- Hero notu ("Örnek görsel") panelde silinip kaydedilince gizlenir; hiç kaydedilmemişse
+  varsayılan görünür.
 
 Kurulum: `install.sh` içindeki `SITES` listesinde; tek başına
 `wp eval-file /scripts/seed-ithalkeresteci.php --url=http://localhost:8080/ithalkeresteci/`
@@ -967,6 +975,8 @@ Kendiliğinden üretilenler:
 | Paylaşım önizlemesi (Open Graph, X); görseli olmayan sayfada site görseli | her sayfa |
 | Yapılandırılmış veri (JSON-LD): firma, web sitesi, sayfa, konum yolu | her sayfa |
 | Grup ilişkisi (`parentOrganization`): kardeş siteler aynı grubun parçası | firma bilgisinde grup girilmişse |
+| Hizmet bölgesi (`areaServed`): firma ve fiyatsız ürünün `Service` düğümü | firma bilgisinde "Hizmet bölgesi" girilmişse |
+| Konum (`geo`) ve çalışma saatleri (`openingHours`) | firma bilgisinde enlem/boylam ve saatler girilmişse |
 | Ürün verisi, şartname satırları dahil (fiyat/puan uydurulmaz) | `seo_source.type = Product` sayfalar |
 | Soru-cevap verisi (`FAQPage`) | `seo_source.type = FAQPage` sayfalar |
 | Blog yazısı verisi | yazılar |
