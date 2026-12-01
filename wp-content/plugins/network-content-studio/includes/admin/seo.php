@@ -1074,7 +1074,7 @@ function nwcs_render_seo_site( int $blog_id, array $site ): void {
 						if ( ! $report['public'] ) {
 							echo 'Site arama motorlarına kapalı; gönderim yapılmaz.';
 						} elseif ( empty( $nwcs_indexnow['time'] ) ) {
-							echo 'Değişen adresler Bing ve Yandex\'e saatte bir bildirilir. Henüz gönderim yok.';
+							echo 'Değişen adresler Bing ve Yandex\'e saatte bir, panelden kaydedilen sayfalar bir dakika içinde bildirilir. Henüz gönderim yok.';
 						} else {
 							$nwcs_indexnow_code = (int) ( $nwcs_indexnow['code'] ?? 0 );
 							$nwcs_indexnow_ok   = in_array( $nwcs_indexnow_code, array( 200, 202 ), true );
