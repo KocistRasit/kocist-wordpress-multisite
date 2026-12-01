@@ -339,6 +339,10 @@ $manifest_data = array(
 		// Blog yazilarinin semasinda yazar (kisi); panelden degistirilebilir.
 		'author_name'      => 'Raşit Koç',
 		'author_url'       => 'https://kocist.com.tr/rasit-koc/',
+		// Alt markalar (subOrganization): Kocist'in kendi alan adli markasi.
+		'sub_brands'       => array(
+			array( 'name' => 'Ahşap Kasa', 'url' => 'https://ahsapkasa.com/' ),
+		),
 	),
 	// Urun Havuzu'ndaki urun formunda "Ürün Tabloları" bolumu bu sitede
 	// gosterilen urunler icin acilir (bkz. kocist_product_tables()).

@@ -2550,3 +2550,11 @@ kullanılmadı (kategori sayfasının arama başlığı değişmesin).
 **ahsapkasa alt bilgi başlıkları h2 değil**
 "Sayfalar" ve "İletişim" artık `<p>`: her sayfada ana içerikten önce iki boş H2
 başlık hiyerarşisini bozuyordu. Görünüm aynı.
+
+**Grup şeması: kendine bağlanma ve sameAs'te grup adresi yok**
+Grup adresi sitenin kendi alan adını gösteriyorsa (www/http farkı gözetilmeden)
+parentOrganization basılmaz. sameAs'teki grup sitesi adresi atlanır: sameAs
+"aynı varlık" der, grup ana kurumdur. ahsapkasa tema varsayılanı artık "Ahşap
+Kasa" adlı, grubu Koçist olan alt marka; Koçist varsayılanında alt marka Ahşap
+Kasa. Varsayılanlar yalnız panel alanı boşken kullanılır; canlıdaki kayıtlı
+değerler panelden düzeltilir.

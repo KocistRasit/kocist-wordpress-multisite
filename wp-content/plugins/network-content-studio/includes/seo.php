@@ -1211,7 +1211,7 @@ function nwcs_seo_graph( array $context ): array {
 	// Google iki dugumu tek varlik olarak birlestirir.
 	// Grup adresi sitenin kendisini gosteriyorsa (Kocist'in kendi paneli)
 	// dugum kendine baglanmasin: yazilmaz.
-	if ( '' !== $org['parent_name'] && nwcs_seo_org_id_for_url( $org['parent_url'] ) !== $org_id ) {
+	if ( '' !== $org['parent_name'] && ( '' === $org['parent_url'] || nwcs_seo_bare_host( $org['parent_url'] ) !== nwcs_seo_bare_host( $home ) ) ) {
 		$business['parentOrganization'] = array_filter(
 			array(
 				'@type' => 'Organization',
