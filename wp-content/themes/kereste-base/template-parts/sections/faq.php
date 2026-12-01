@@ -16,5 +16,8 @@ defined( 'ABSPATH' ) || exit;
 		</a>
 	</div>
 
-	<?php get_template_part( 'template-parts/faq-list', null, array( 'limit' => max( 1, (int) nwcs_field( 'home', 'faq', 'count' ) ) ) ); ?>
+	<?php get_template_part( 'template-parts/faq-list', null, array(
+		'limit'   => max( 1, (int) nwcs_field( 'home', 'faq', 'count' ) ),
+		'heading' => 'h3', // Bolum basligi H2; sorular onun alti.
+	) ); ?>
 </section>
