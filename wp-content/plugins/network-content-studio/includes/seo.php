@@ -1080,7 +1080,41 @@ function nwcs_seo_org_data(): array {
 		)
 	);
 
+	// Alt markalar / grup siteleri (ana firmada): her satir ad + adres. Adresi
+	// olmayan ya da bu sitenin kendisini gosteren satir yazilmaz (kendi
+	// @id'siyle cakisir); ayni adres bir kez yazilir.
+	$bare              = static fn( string $url ): string => mb_strtolower( trailingslashit( (string) preg_replace( '#^https?://#i', '', $url ) ) );
+	$own               = $bare( home_url( '/' ) );
+	$org['sub_brands'] = array();
+
+	foreach ( nwcs_rows( NWCS_SEO_SITE_PAGE, 'org', 'sub_brands' ) as $row ) {
+		$url = esc_url_raw( (string) ( is_array( $row ) ? ( $row['url'] ?? '' ) : '' ) );
+
+		if ( '' === (string) wp_parse_url( $url, PHP_URL_HOST ) || $bare( $url ) === $own ) {
+			continue;
+		}
+
+		$url = trailingslashit( $url );
+
+		$org['sub_brands'][ $url ] = array(
+			'name' => nwcs_seo_clean( (string) ( $row['name'] ?? '' ) ),
+			'url'  => $url,
+		);
+	}
+
+	$org['sub_brands'] = array_values( $org['sub_brands'] );
+
 	return $org;
+}
+
+/**
+ * Bir grup sitesinin Organization @id'si: sitenin kok adresi + #organization.
+ * Her site kendi dugumune home_url('/') . '#organization' yazar; ana firma ve
+ * alt markalar ayni bicimle birbirine @id ile baglanir (www'suz kanonik
+ * adres girilmeli: https://kocist.com.tr/#organization).
+ */
+function nwcs_seo_org_id_for_url( string $url ): string {
+	return '' !== $url ? trailingslashit( $url ) . '#organization' : '';
 }
 
 /**
@@ -1161,13 +1195,32 @@ function nwcs_seo_graph( array $context ): array {
 
 	// Grup iliskisi: kardes siteler sameAs degil (ayni kurum degiller), ortak
 	// ust kurumla baglanir. Yapay zeka motorlari siteleri tek grup olarak tanir.
+	// @id, ana firmanin kendi sitesinde bastigi Organization dugumuyle ayni:
+	// Google iki dugumu tek varlik olarak birlestirir.
 	if ( '' !== $org['parent_name'] ) {
 		$business['parentOrganization'] = array_filter(
 			array(
 				'@type' => 'Organization',
+				'@id'   => nwcs_seo_org_id_for_url( $org['parent_url'] ),
 				'name'  => $org['parent_name'],
-				'url'   => $org['parent_url'],
+				'url'   => '' !== $org['parent_url'] ? trailingslashit( $org['parent_url'] ) : '',
 			)
+		);
+	}
+
+	// Ana firmada alt markalar (ters yon): her biri kendi sitesindeki
+	// Organization dugumune @id ile baglanir. Bos liste hicbir sey yazmaz.
+	if ( $org['sub_brands'] ) {
+		$business['subOrganization'] = array_map(
+			static fn( array $brand ): array => array_filter(
+				array(
+					'@type' => 'Organization',
+					'@id'   => nwcs_seo_org_id_for_url( $brand['url'] ),
+					'name'  => $brand['name'],
+					'url'   => $brand['url'],
+				)
+			),
+			$org['sub_brands']
 		);
 	}
 
@@ -2120,6 +2173,13 @@ function nwcs_seo_llms_text(): string {
 			'' !== $org['mobile'] && $org['mobile'] !== $org['phone'] ? 'Cep ve WhatsApp: ' . $org['mobile'] : '',
 			'' !== $org['email'] ? 'E-posta: ' . $org['email'] : '',
 			'' !== $org['parent_name'] ? 'Bağlı olduğu grup: ' . $org['parent_name'] . ( '' !== $org['parent_url'] ? ' (' . $org['parent_url'] . ')' : '' ) : '',
+			$org['sub_brands'] ? 'Grup markaları: ' . implode(
+				', ',
+				array_map(
+					static fn( array $brand ): string => '' !== $brand['name'] ? $brand['name'] . ' (' . $brand['url'] . ')' : $brand['url'],
+					$org['sub_brands']
+				)
+			) : '',
 		)
 	);
 

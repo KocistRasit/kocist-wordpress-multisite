@@ -2499,3 +2499,31 @@ görünüyordu.
   ve kurumsal sayfa başlıkları 58ch'de kaldı.
 - Ölçüm (canlı, enjekte edilmiş CSS): 1920 px'de metin bandın iç genişliğini (1536 px)
   doldurur, 3 satır. Telefonda bant zaten dar, değişmez.
+
+## Grup şeması: parentOrganization @id, ana firmada alt markalar; eski ürün adresi yedeği (NWCS 0.34.12, 1 Aralık 2026)
+
+Raşit Bey'in onayı (ahsapkasa SEO planı P1 madde 4, 6, 8): ahsapkasa.com ve diğer grup
+siteleri Koçist'in varlığına şemada `@id` ile bağlansın; Koçist kendi tarafında alt
+markaları göstersin. Koçist kanonik adresi www'suz: `https://kocist.com.tr/#organization`.
+
+- **parentOrganization:** "Grubun web adresi" doluysa düğüme
+  `@id` = `trailingslashit(parent_url) . '#organization'` yazılır; `url` sona eğik çizgiyle.
+  Bu, ana firmanın kendi sitesinde bastığı Organization `@id`'siyle aynıdır
+  (`home_url('/') . '#organization'`). Alan ipucu www'suz yazımı ister; www'lu adres
+  ayrı bir varlık kimliği üretir.
+- **Alt markalar / grup siteleri** (`org.sub_brands`, satır: ad + adres): yalnızca ana
+  firmanın sitesinde doldurulur. Doluysa Organization düğümüne `subOrganization`
+  dizisi (her biri `@type` Organization, `@id` adres + `#organization`, `name`, `url`),
+  llms.txt'ye "Grup markaları: …" satırı yazılır. Boşsa hiçbir şey yazılmaz. Adresi
+  olmayan ve sitenin kendisini gösteren satır atlanır; aynı adres bir kez yazılır.
+  Koçist bölüm düğümleri (`#isletme-<bölüm>`, `department`) ayrı kimlik ve ayrı
+  özellik; çakışmaz. SEO puanındaki "Grup bağlantısı" maddesi alt markaları da sayar.
+- **Eski ürün adresi yedeği:** Denetimde `/urun/demonte-sandik/1` "200 ile kategori
+  içeriği" olarak raporlanmıştı; kod incelemesinde böyle bir yol yok (adres WordPress'te
+  404 olur, yönlendirme listesi `/urun/demonte-sandik/*` kuralıyla 301 verir). Rapor
+  WebFetch'in aynı alan adındaki 301'i sessizce izlemesinden kaynaklanıyor
+  (`/hakkimizda` da `/kurumsal/` içeriğiyle geliyor). Yine de listede kuralı olmayan
+  eski biçim için yedek eklendi: 404 olacak `/urun/<adres>/<n>/`,
+  `/urunlerimiz/<adres>/` ve `/urunlerimiz/<adres>/<n>/` istekleri, `<adres>` bu
+  sitede açılan bir ürünse (ya da taşınan ürünün eski adresiyse) ürüne 301 gider.
+  Liste her zaman önce gelir; var olan sayfa (404 olmayan istek) etkilenmez.

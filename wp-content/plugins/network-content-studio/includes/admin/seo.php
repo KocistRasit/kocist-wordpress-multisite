@@ -573,9 +573,9 @@ function nwcs_seo_score( int $blog_id ): array {
 	$add( 'llms', 'geo', 'llms.txt yayında', 5, $public ? 1 : 0, $public ? 'Yayında' : 'Site kapalı olduğu için yayında değil',
 		'llms.txt yalnızca arama motorlarına açık sitede yayınlanır; önce siteyi arama motorlarına açın.' );
 
-	$relation = '' !== $org['parent_name'] || $org['same_as'];
+	$relation = '' !== $org['parent_name'] || $org['same_as'] || $org['sub_brands'];
 	$add( 'relation', 'geo', 'Grup bağlantısı ya da firmanın diğer hesapları', 5, $relation ? 1 : 0,
-		'' !== $org['parent_name'] ? $org['parent_name'] : ( $org['same_as'] ? count( $org['same_as'] ) . ' adres' : 'Yok' ),
+		'' !== $org['parent_name'] ? $org['parent_name'] : ( $org['sub_brands'] ? count( $org['sub_brands'] ) . ' alt marka' : ( $org['same_as'] ? count( $org['same_as'] ) . ' adres' : 'Yok' ) ),
 		'“Bağlı olduğu grup” alanını ya da firmanın sosyal medya, Google İşletme gibi kendi adreslerini girin.' );
 
 	$add( 'coordinates', 'geo', 'Harita konumu (enlem ve boylam)', 5, $coordinates ? 1 : 0, $coordinates ? 'Girilmiş' : 'Girilmemiş',
