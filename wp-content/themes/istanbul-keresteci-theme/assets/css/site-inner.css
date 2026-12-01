@@ -96,7 +96,7 @@
 Theme Name: İstanbul Keresteci
 Description: istanbulkeresteci.com için kereste deposu teması. Metinler ve görseller Network Content Studio panelinden yönetilir.
 Author: Koçist Grup
-Version: 1.1.3
+Version: 1.1.8
 Requires PHP: 8.1
 Text Domain: istanbul-keresteci
 */
@@ -1754,6 +1754,8 @@ a.ik-contact__value:hover { text-decoration: underline; text-decoration-color: v
 .ik-product__related a { color: var(--kabuk); font-weight: 600; margin-left: 0.25rem; }
 .ik-product__guides { list-style: disc; padding-left: 1.25rem; }
 .ik-product__guides a { color: var(--kabuk); }
+/* Blog yazisindaki "Ilgili urunler" (single.php) ve urun sayfasindaki "Son guncelleme" */
+.ik-product__updated { margin-top: 2rem; color: var(--koyu-metin); font-size: 0.9375rem; }
 /* Urun sayfasi: kisa cevap, olcu tablosu, SSS (content/product-extras.php) */
 .ik-product__answer { padding: 0.9rem 1rem; border-left: 3px solid var(--kabuk); background: color-mix(in srgb, var(--kabuk) 7%, transparent); font-weight: 500; }
 .ik-product__body a { color: var(--kabuk); }

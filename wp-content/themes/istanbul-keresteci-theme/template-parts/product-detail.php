@@ -141,6 +141,12 @@ get_template_part(
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
+				<?php // Urun alt sayfasinin gercek degisiklik tarihi; yapilandirilmis verideki dateModified ayni tarih (inc/seo-extra.php). ?>
+				<?php $page_post = ik_product_page_post( $product ); ?>
+				<?php $updated = $page_post ? ik_date( $page_post, 'modified' ) : ''; ?>
+				<?php if ( '' !== $updated ) : ?>
+					<p class="ik-product__updated">Son güncelleme: <time datetime="<?php echo esc_attr( get_the_modified_date( 'c', $page_post ) ); ?>"><?php echo esc_html( $updated ); ?></time></p>
+				<?php endif; ?>
 			</div>
 			<?php if ( $specs ) : ?>
 				<div class="ik-product__specs">
