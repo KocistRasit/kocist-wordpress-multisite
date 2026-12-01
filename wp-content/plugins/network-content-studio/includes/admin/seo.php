@@ -1044,6 +1044,11 @@ function nwcs_render_seo_site( int $blog_id, array $site ): void {
 			</section>
 
 			<section class="nwcs-pool__card">
+				<h2 class="nwcs-pool__title">Yapay zekâ özeti (llms.txt)</h2>
+				<?php nwcs_seo_render_form( $blog_id, $manifest, NWCS_SEO_SITE_PAGE, 'llms', $values, $media ); ?>
+			</section>
+
+			<section class="nwcs-pool__card">
 				<h2 class="nwcs-pool__title">Varsayılanlar</h2>
 				<?php nwcs_seo_render_form( $blog_id, $manifest, NWCS_SEO_SITE_PAGE, 'defaults', $values, $media ); ?>
 			</section>

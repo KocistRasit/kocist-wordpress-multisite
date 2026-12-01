@@ -2146,7 +2146,9 @@ function nwcs_seo_llms_text(): string {
 			'' !== $org['phone'] ? 'Telefon: ' . $org['phone'] : '',
 			'' !== $org['mobile'] && $org['mobile'] !== $org['phone'] ? 'Cep ve WhatsApp: ' . $org['mobile'] : '',
 			'' !== $org['email'] ? 'E-posta: ' . $org['email'] : '',
-			'' !== $org['parent_name'] ? 'Bağlı olduğu grup: ' . $org['parent_name'] . ( '' !== $org['parent_url'] ? ' (' . $org['parent_url'] . ')' : '' ) : '',
+			'' !== $org['opening_hours'] ? 'Çalışma saatleri: ' . $org['opening_hours'] : '',
+			$org['area_served'] ? 'Hizmet bölgesi: ' . implode( ', ', $org['area_served'] ) : '',
+			'' !== $org['parent_name'] ? 'Bağlı olduğu grup: ' . ( '' !== $org['parent_url'] ? '[' . $org['parent_name'] . '](' . $org['parent_url'] . ')' : $org['parent_name'] ) : '',
 		)
 	);
 
@@ -2158,12 +2160,36 @@ function nwcs_seo_llms_text(): string {
 		$lines[] = '';
 	}
 
+	// Hizli bilgiler: firmanin panelden girdigi beyanlar (SEO ve GEO ->
+	// Yapay zeka ozeti). Koda yazilmaz; bossa bolum cikmaz.
+	$quick = array_values(
+		array_filter(
+			array_map(
+				static fn( $row ): string => nwcs_seo_clean( (string) ( $row['text'] ?? '' ) ),
+				nwcs_rows( NWCS_SEO_SITE_PAGE, 'llms', 'quick_facts' )
+			)
+		)
+	);
+
+	if ( $quick ) {
+		$lines[] = '## Hızlı bilgiler';
+		$lines[] = '';
+
+		foreach ( $quick as $fact ) {
+			$lines[] = '- ' . $fact;
+		}
+
+		$lines[] = '';
+	}
+
 	$lines[] = '## Sayfalar';
 	$lines[] = '';
 
 	foreach ( nwcs_seo_pages() as $key => $page ) {
 		$resolved = nwcs_seo_page_resolved( $key );
-		$line     = sprintf( '- [%s](%s)', $resolved['name'], home_url( $page['path'] ) );
+		// Ana sayfanin adi slogan olabilir (hero basligi); listede site adi.
+		$name     = 'home' === $key ? nwcs_seo_site_name() : $resolved['name'];
+		$line     = sprintf( '- [%s](%s)', $name, home_url( $page['path'] ) );
 
 		if ( '' !== $resolved['description'] ) {
 			$line .= ': ' . $resolved['description'];
@@ -2246,7 +2272,73 @@ function nwcs_seo_llms_text(): string {
 		$lines[] = sprintf( '- [Firmanın diğer adresi](%s)', $url );
 	}
 
+	$updated = nwcs_seo_last_updated();
+
+	if ( $updated ) {
+		$lines[] = '- Son güncelleme: ' . gmdate( 'Y-m-d', $updated );
+	}
+
 	return implode( "\n", $lines ) . "\n";
+}
+
+/**
+ * Sitenin son icerik degisikligi (Unix zamani): panel kaydi (nwcs_content)
+ * ya da en son degisen yayindaki yazi/sayfa. Bilinmiyorsa 0 (tarih
+ * uydurulmaz; llms dosyalari o zaman satiri yazmaz).
+ */
+function nwcs_seo_last_updated(): int {
+	$times = array( (int) get_option( 'nwcs_content_updated', 0 ) );
+	$posts = get_posts(
+		array(
+			'post_type'      => array( 'post', 'page' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'orderby'        => 'modified',
+			'order'          => 'DESC',
+			'no_found_rows'  => true,
+		)
+	);
+
+	if ( $posts ) {
+		$times[] = (int) strtotime( $posts[0]->post_modified_gmt . ' UTC' );
+	}
+
+	return max( $times );
+}
+
+/*
+ * Panel kaydinin zamani: Icerik Studyosu kaydi sayfanin post_modified
+ * tarihine dokunmadigi icin ayri tutulur (llms "Son guncelleme").
+ */
+add_action( 'update_option_nwcs_content', 'nwcs_seo_mark_content_updated' );
+add_action( 'add_option_nwcs_content', 'nwcs_seo_mark_content_updated' );
+function nwcs_seo_mark_content_updated(): void {
+	update_option( 'nwcs_content_updated', time(), false );
+}
+
+/*
+ * robots.txt: yapay zeka arama ve asistan botlarina acik izin ve llms.txt
+ * adresi. '*' kurali zaten izin veriyor; blok karari belgeler ve ileride
+ * '*' kuralina eklenecek bir Disallow'un bu botlari etkilememesini saglar.
+ * Arama motorlarina kapali sitede ve manifestsiz sitede yazilmaz.
+ */
+add_filter( 'robots_txt', 'nwcs_seo_robots_ai', 15, 2 );
+function nwcs_seo_robots_ai( $output, $public ) {
+	if ( ! $public || empty( nwcs_manifest()['pages'] ) ) {
+		return $output;
+	}
+
+	$bots = array( 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'Bingbot' );
+	$path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+	$path = '' === $path ? '/' : trailingslashit( $path );
+
+	$block  = "\n# Yapay zeka arama ve asistan botlari: izinli\n";
+	$block .= implode( "\n", array_map( static fn( string $bot ): string => 'User-agent: ' . $bot, $bots ) ) . "\n";
+	$block .= 'Allow: ' . $path . "\n";
+	$block .= 'Disallow: ' . $path . "wp-admin/\n";
+	$block .= "\n# llms.txt: " . home_url( '/llms.txt' ) . "\n";
+
+	return rtrim( (string) $output ) . "\n" . $block;
 }
 
 /**

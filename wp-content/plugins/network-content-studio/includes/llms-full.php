@@ -5,6 +5,9 @@
  * Icerik: llms.txt'deki her sey, ardindan
  * - bu sitede sayfasi olan urunlerin uzun aciklamalari (ayni metni paylasan
  *   renk ve olculer tek baslik altinda, her birinin adresi ve fiyatiyla),
+ * - manifestteki urun sayfalarinin (seo_source.type = Product) tam metni:
+ *   giris, uzun aciklama (seo_source.body), sartname ve sayfadaki sorular
+ *   (seo_source.questions),
  * - yayindaki blog yazilarinin tam metni.
  *
  * Yeni bilgi uretilmez: metinler urun havuzundan ve yazilardan oldugu gibi,
@@ -39,7 +42,7 @@ function nwcs_llms_full_maybe_serve( WP $wp ): void {
  */
 function nwcs_llms_full_text(): string {
 	$lines = array( rtrim( nwcs_seo_llms_text() ) );
-	$lines = array_merge( $lines, nwcs_llms_full_product_lines(), nwcs_llms_full_post_lines() );
+	$lines = array_merge( $lines, nwcs_llms_full_product_lines(), nwcs_llms_full_manifest_product_lines(), nwcs_llms_full_post_lines() );
 
 	return implode( "\n", $lines ) . "\n";
 }
@@ -93,6 +96,77 @@ function nwcs_llms_full_product_lines(): array {
 		$lines[] = '';
 		$lines[] = $group['text'];
 		$lines[] = '';
+	}
+
+	return $lines;
+}
+
+/**
+ * Manifest urun sayfalari (urun havuzunda olmayan, temanin kendi urunleri:
+ * ithal ve kavak keresteci). Metinler sayfanin alanlarindan oldugu gibi;
+ * havuz urunuyle ayni adres iki kez yazilmaz.
+ *
+ * @return string[]
+ */
+function nwcs_llms_full_manifest_product_lines(): array {
+	$seen = array();
+
+	if ( function_exists( 'nwcs_site_products' ) && function_exists( 'nwcs_product_has_page' ) ) {
+		foreach ( nwcs_site_products() as $product ) {
+			if ( nwcs_product_has_page( $product ) ) {
+				$seen[ untrailingslashit( (string) $product['url'] ) ] = true;
+			}
+		}
+	}
+
+	$lines = array();
+
+	foreach ( nwcs_seo_pages() as $key => $page ) {
+		$source = (array) ( $page['seo_source'] ?? array() );
+
+		if ( 'Product' !== ( $source['type'] ?? '' ) ) {
+			continue;
+		}
+
+		$url = home_url( (string) $page['path'] );
+
+		if ( isset( $seen[ untrailingslashit( $url ) ] ) ) {
+			continue;
+		}
+
+		$resolved = nwcs_seo_page_resolved( $key );
+		$body     = empty( $source['body'] ) ? '' : trim( wp_strip_all_tags( (string) nwcs_seo_path_value( $key, $source['body'] ) ) );
+		$specs    = nwcs_seo_product_specs( $key );
+		$faq      = nwcs_seo_faq( $key );
+
+		if ( ! $lines ) {
+			$lines = array( '', '## Ürün sayfaları', '' );
+		}
+
+		$lines[] = sprintf( '### [%s](%s)', $resolved['name'], $url );
+		$lines[] = '';
+
+		foreach ( array( $resolved['description'], $body ) as $text ) {
+			if ( '' !== $text ) {
+				$lines[] = preg_replace( '/\[([^\]]+)\]\((?:https?:\/\/|\/)[^)\s]*\)/u', '$1', $text );
+				$lines[] = '';
+			}
+		}
+
+		if ( $specs ) {
+			$lines[] = 'Teknik bilgiler: ' . implode( '; ', array_map( static fn( array $s ): string => $s['name'] . ': ' . $s['value'], $specs ) );
+			$lines[] = '';
+		}
+
+		if ( $faq ) {
+			$lines[] = 'Sık sorulan sorular:';
+
+			foreach ( $faq as $item ) {
+				$lines[] = '- ' . $item['question'] . ' ' . $item['answer'];
+			}
+
+			$lines[] = '';
+		}
 	}
 
 	return $lines;

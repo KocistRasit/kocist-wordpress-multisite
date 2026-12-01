@@ -258,6 +258,21 @@ function nwcs_seo_site_page( array $defaults ): array {
 					'job_title' => $field( 'author_job_title', 'Görevi', 'text', 'Örn. Kurucu, Genel Müdür' ),
 				),
 			),
+			'llms'     => array(
+				'label'  => 'Yapay Zekâ Özeti (llms.txt)',
+				'fields' => array(
+					'quick_facts' => array(
+						'label'   => 'Hızlı bilgiler',
+						'type'    => 'repeater',
+						'max'     => 15,
+						'hint'    => 'llms.txt\'de "Hızlı bilgiler" başlığı altında, sayfa listesinden önce yazılır. Her satır tek bilgi: hizmet, teslim bölgesi, teslim süresi, ödeme, teklif için gereken bilgi. Yalnızca firmanın doğruladığı bilgiler; boşsa bölüm çıkmaz.',
+						'fields'  => array(
+							'text' => array( 'label' => 'Bilgi', 'type' => 'text' ),
+						),
+						'default' => $defaults['quick_facts'] ?? array(),
+					),
+				),
+			),
 			'defaults' => array(
 				'label'  => 'Varsayılanlar',
 				'fields' => array(

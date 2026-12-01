@@ -67,6 +67,9 @@ return static function ( array $s ): array {
 				'image'       => 'card.image',
 				'type'        => 'Product',
 				'properties'  => 'specs.rows',
+				// llms-full.txt: uzun metin ve urunun kendi sorulari.
+				'body'        => 'detail.body',
+				'questions'   => 'faq.items',
 			),
 			'components' => array(
 				'card'   => array(
