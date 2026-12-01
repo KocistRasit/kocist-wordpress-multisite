@@ -2545,3 +2545,25 @@ hesap makinesi yok, önceki karar). Fiyat kaynağı kocist.com.tr kavak kategori
 (sitede 3–5 iş günü, kocist'te stokluda aynı gün; sahibine soruldu).
 KK_REHBER_VERSION 3. Kurulum, sayfa metni yeni sürümle zaten aynıysa sayfayı
 sahiplenir (yalnızca ilk kurulumda değil).
+
+## Koçist: yarışan sayfalarda tek ana sayfa (2026-12-01, onay listesi madde 17)
+
+Raşit onayı: her konu için tek ana sayfa, normalde kategori. Kategori tek ürün
+listeliyor ve ürün sayfası aynı başlığı taşıyorsa ikisi aynı aramada yarışıyordu.
+Bu dört ürün sayfası açık kalır (silinmez, noindex yok), canonical kategoriyi
+gösterir ve site haritalarından çıkar:
+
+| Ürün sayfası | Ana sayfa |
+| --- | --- |
+| /urun/euro-palet/ | /kategoriler/ambalaj/euro-palet/ |
+| /urun/ispm-15-isil-islemli-ahsap-palet/ | /kategoriler/ambalaj/ispm-15-isil-islemli-palet/ |
+| /urun/ahsap-cam-tasima-sehpasi/ | /kategoriler/ambalaj/cam-tasima-sehpasi/ |
+| /urun/ahsap-cita-cam-ladin-2x4-cm/ | /kategoriler/kereste/ahsap-cita/ |
+
+- **Mekanizma eklentide, liste temada.** Ek sayfa (`nwcs_seo_extra_pages`) isteğe
+  bağlı `canonical` adresi taşıyabilir (`nwcs_seo_page_canonical`): yalnızca aynı
+  sitenin başka bir adresi kabul edilir. Böyle bir sayfa XML ve görsel site
+  haritalarına girmez. Liste `kocist_catalog_duplicate_map()`; kategori sitede
+  yoksa canonical yazılmaz.
+- Birden çok ürün listeleyen kategoriler (ör. Ahşap Takoz) gerçek kopya sayılmadı;
+  canonical verilmedi. Blog yazıları canonical almaz, ana sayfaya bağlantı verir.
