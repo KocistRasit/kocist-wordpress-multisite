@@ -2511,3 +2511,58 @@ kavakta görünen bir şey değişmez.
   Hangisinin doğru olduğu firma kararı; karar verilmeden Toplu Güncelleme ithal'de
   çalıştırılırsa numaralar değişir.
 
+
+## İthal Keresteci GEO ve ölçüm: IndexNow, GA4, llms, rehber altyapısı (kereste-base 0.1.4, NWCS 0.34.17, 1 Aralık 2026)
+
+SEO/GEO planının içerik ajanlarından gelen kod talepleri (05 ölçüm, 02 ürün/Hakkımızda,
+03 rehberler, 04 yerel/otorite). Hepsi varsayılan boş ya da kimlik/alan dolunca
+devreye girer; kavakkeresteci'de görünür tek fark makale sayfalarındaki "Son güncelleme"
+satırı ve uzun metin biçimi (başlık, liste, tablo stilleri).
+
+- **IndexNow panel kayıtları:** İçerik Stüdyosu kaydı yalnızca `nwcs_content`
+  seçeneğini yazıyor, `post_modified`'e dokunmuyordu; panelden güncellenen sayfalar
+  bildirilmiyordu. Seçenek kancası (`update_option_nwcs_content`, kaydın yapıldığı
+  sitenin bağlamında) değişen sayfa anahtarlarını `nwcs_indexnow_pending`'e yazar, bir
+  dakika sonra tek seferlik gönderim kurar. Kanca seçilmesinin nedeni: dört kayıt yolu
+  (İçerik Stüdyosu, SEO sekmesi, Toplu Güncelleme, MCP) aynı seçeneği yazıyor; tek
+  noktadan hepsi kapsanır. `global` ya da firma bilgisi değişince bütün sayfalar gider.
+- **GA4 + çerez onayı:** ölçüm kimliği panelde (SEO ve GEO → Varsayılanlar), koda
+  yazılmaz. Kimlik yoksa, ortam `production` değilse, düzenleyici oturum açıksa hiçbir
+  şey basılmaz. Consent Mode v2 varsayılanı her şey `denied`; ayrıca gtag.js ziyaretçi
+  "Kabul et" demeden **yüklenmez** (KVKK açısından en sıkı yol: onaysız istek yok).
+  Olaylar: `click_phone`, `click_whatsapp`, `click_email`, `open_quote_form`
+  (`site.js`, tek dinleyici; konum header/footer/pencere/sayfa) ve teklif formu
+  başarısında bir kez `generate_lead` (aynı `?teklif=` anahtarı yenilemede sayılmaz).
+  Kişisel veri gönderilmez. Çerez politikası bağlantısı yalnızca `/cerez-politikasi/`
+  sayfası varsa çıkar.
+- **llms.txt:** çalışma saatleri, hizmet bölgesi, grup satırı Markdown bağlantısı, ana
+  sayfa satırında slogan yerine site adı, panelden "Hızlı bilgiler" (SEO ve GEO →
+  Yapay zekâ özeti; firma beyanı olduğu için koda yazılmadı), "Rehberler" listesi ve
+  "Son güncelleme" (panel kaydı zamanı `nwcs_content_updated` ya da en son değişen
+  sayfa; bilinmiyorsa yazılmaz). **llms-full.txt:** manifest ürün sayfalarının tam
+  metni (`seo_source.body`/`questions`) ve rehber sayfalarının tam metni.
+- **robots.txt:** yapay zekâ arama/asistan botlarına açık izin bloğu ve llms.txt
+  adresi. Davranışı değiştirmez (`*` zaten izinli); kararı belgeler. Görsel site
+  haritası satırı yalnızca Koçist'te (`nwcs_image_sitemap_enabled`), ithal'de olmaması
+  beklenen durum.
+- **Metin biçimi (`kr_rich_text`):** ürün gövdesi ve Hakkımızda paragraflarında
+  `## `/`### ` ara başlık, `- ` liste, `[yazı](/adres/)` ve `[yazı](https://…)`
+  bağlantı. Panel kayıtta HTML'i attığı için kocist/istanbul-keresteci'deki yazım
+  seçildi; metin kaçırılır, çıktı `wp_kses`'ten geçer.
+- **Hakkımızda ek alanları:** `story.p3`, `facts` (Rakamlarla), `team`, `docs`; hepsi
+  boş varsayılan, boş bölüm görünmez. `founder`/`employee` şeması eklenmedi: kişi
+  bilgisi gelmeden boş kalır; kuruluş yılı zaten SEO firma bilgisinde (`foundingDate`).
+- **Rehberler:** kavakkeresteci yolu (WordPress sayfası, `kr_seo_page_is_article`).
+  `/rehber/` üst sayfasının çocuklarında: dizin listesi ve "Diğer rehberler";
+  kavak'ın rehberleri kök adreste durduğu için orada liste çıkmaz. "Sık sorulan
+  sorular" H2'si altındaki H3 soru-cevaplar FAQPage olur (eklentinin
+  `nwcs_seo_page_faq` süzgeci makale dalında çalışmadığı için `nwcs_seo_graph`);
+  `[FİRMA ONAYI` içeren satır atlanır. BreadcrumbList artık manifest dışı üst
+  WordPress sayfalarını da içerir (Anasayfa › Rehber › başlık). Tablolar
+  `the_content`'te kaydırma kutusuna alınır.
+- **`[kr_m3_hesap]`:** 03b'deki hesaplayıcı; betik ayrı dosya, yalnızca kısa kodun
+  olduğu sayfada `defer`. Satır içi `onsubmit` yerine JS dinleyicisi; form JS
+  yüklenince görünür (yoksa yalnızca formül metni).
+- **Dokunulmayanlar:** telefon grubu ve resmî unvan (firma kararı bekleniyor),
+  kocist-theme ve diğer temalar (başka ekip). Menüye "Rehber" eklenmesi panel işi
+  (varsayılan menü değişmedi: yeni kurulumda /rehber/ sayfası yok).

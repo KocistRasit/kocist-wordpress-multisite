@@ -937,6 +937,16 @@ wp-content/themes/kavakkeresteci-theme/  çocuk tema: renk (style.css) + içerik
   düğümü `WebPage` + `FAQPage` olur (`kr_product_faq_graph`).
 - Hero notu ("Örnek görsel") panelde silinip kaydedilince gizlenir; hiç kaydedilmemişse
   varsayılan görünür.
+- **Metin biçimi**: ürün açıklaması ve Hakkımızda paragraflarında `## Başlık`, `- madde`,
+  `[yazı](/adres/)` ve `[yazı](https://site/)` (`kr_rich_text`). Hakkımızda'da isteğe
+  bağlı "Rakamlarla", "Ekip", "Belgeler"; ürün sayfasında "İlgili rehberler".
+- **Rehberler**: `/rehber/` altına WordPress sayfası olarak açılır; 150+ kelimelik sayfa
+  Article şeması, "Son güncelleme" satırı, okuma stili (başlık/liste/tablo) alır. "Sık
+  sorulan sorular" H2'si altındaki H3'ler FAQPage olur. `/rehber/` sayfası alt sayfalarını
+  listeler; alt sayfalarda "Diğer rehberler". m³ hesaplayıcı: sayfa metnine `[kr_m3_hesap]`.
+- **Ölçüm**: SEO ve GEO → Varsayılanlar → GA4 ölçüm kimliği girilince (yalnızca canlıda)
+  çerez şeridi ve GA4; olaylar `click_phone`, `click_whatsapp`, `click_email`,
+  `open_quote_form`, `generate_lead`. Onaysız gtag.js yüklenmez.
 
 Kurulum: `install.sh` içindeki `SITES` listesinde; tek başına
 `wp eval-file /scripts/seed-ithalkeresteci.php --url=http://localhost:8080/ithalkeresteci/`
@@ -981,6 +991,9 @@ Kendiliğinden üretilenler:
 | Soru-cevap verisi (`FAQPage`) | `seo_source.type = FAQPage` sayfalar |
 | Blog yazısı verisi | yazılar |
 | `/llms.txt`: yapay zekâ için sitenin özeti, ürün ölçüleri ve sık sorulanlar dahil | her site |
+| llms.txt "Hızlı bilgiler" (SEO ve GEO → Yapay zekâ özeti), rehberler, son güncelleme | doluysa |
+| robots.txt yapay zekâ botlarına açık izin bloğu + llms.txt adresi | arama motorlarına açık site |
+| IndexNow: panelden kaydedilen sayfalar bir dakika içinde | canlı, açık site |
 | Arşivlerde (yazar, tarih, arama, kategori, etiket) `noindex` | her site |
 | Site haritasından kullanıcı listesi ve kategori/etiket arşivlerinin çıkarılması | her site |
 
