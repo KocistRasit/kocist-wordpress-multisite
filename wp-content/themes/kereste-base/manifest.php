@@ -100,6 +100,23 @@ return static function ( array $s ): array {
 						),
 					),
 				),
+				// Urune ozel sorular: varsayilan bos. Yalnizca sorusu ve cevabi
+				// dolu satirlar sayfada ve FAQPage verisinde gorunur.
+				'faq'    => array(
+					'label'  => 'Sık Sorulan Sorular (yalnızca bu ürün)',
+					'fields' => array(
+						'title' => $text( 'Bölüm Başlığı', $p['name'] . ' hakkında sık sorulanlar' ),
+						'items' => $rows(
+							'Soru ve Cevaplar',
+							8,
+							array(
+								'question' => array( 'label' => 'Soru', 'type' => 'text' ),
+								'answer'   => array( 'label' => 'Cevap', 'type' => 'textarea' ),
+							),
+							$p['faq'] ?? array()
+						),
+					),
+				),
 			),
 		);
 	}

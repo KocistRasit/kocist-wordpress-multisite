@@ -100,6 +100,15 @@ $whatsapp = kr_whatsapp_url();
 		<?php endif; ?>
 	</div>
 
+	<?php if ( kr_faq_items( $key, 'faq', 'items' ) ) : ?>
+		<section class="mx-auto max-w-[56rem] px-5 pt-20 md:px-8 md:pt-24" aria-labelledby="urun-sss">
+			<h2 id="urun-sss" class="text-[2.25rem] md:text-[2.75rem]" <?php nwcs_edit_attr( $key, 'faq', 'title' ); ?>><?php echo esc_html( nwcs_field( $key, 'faq', 'title' ) ); ?></h2>
+			<div class="mt-8">
+				<?php get_template_part( 'template-parts/faq-list', null, array( 'page' => $key, 'component' => 'faq', 'field' => 'items', 'heading' => 'h3' ) ); ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<?php if ( $others ) : ?>
 		<section class="mx-auto max-w-[78rem] px-5 pt-20 md:px-8 md:pt-28" aria-labelledby="diger">
 			<h2 id="diger" class="text-[2.25rem] md:text-[2.75rem]" <?php nwcs_edit_attr( 'products', 'shared', 'related_title' ); ?>><?php echo esc_html( nwcs_field( 'products', 'shared', 'related_title' ) ); ?></h2>

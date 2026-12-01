@@ -428,6 +428,78 @@ function kr_product_gallery( string $key ): array {
 }
 
 /**
+ * Gorunecek soru-cevap satirlari: yalnizca sorusu VE cevabi dolu olanlar
+ * (sayfa ve FAQPage verisi ayni kurali kullanir). 'row' satirin paneldeki
+ * sirasi; onizlemede tiklaninca dogru satir acilsin diye.
+ *
+ * @return array<int, array{question:string, answer:string, row:int}>
+ */
+function kr_faq_items( string $page, string $component, string $field ): array {
+	$items = array();
+
+	foreach ( nwcs_rows( $page, $component, $field ) as $index => $row ) {
+		$question = trim( (string) ( $row['question'] ?? '' ) );
+		$answer   = trim( (string) ( $row['answer'] ?? '' ) );
+
+		if ( '' !== $question && '' !== $answer ) {
+			$items[] = array(
+				'question' => $question,
+				'answer'   => $answer,
+				'row'      => (int) $index,
+			);
+		}
+	}
+
+	return $items;
+}
+
+/*
+ * Urun sayfasinin kendi sorulari (manifest: urun_*.faq.items). Eklenti
+ * fiyatsiz urunu Service olarak isaretler ve urun sayfasina soru yazmaz;
+ * sayfada soru varsa sayfa dugumu SSS sayfasindaki gibi WebPage + FAQPage
+ * olur (ayni @graph, ayri JSON-LD blogu yok). Soru yoksa hicbir sey degismez.
+ * Ayni yol: istanbulpaletcivi-theme pc_catalog_faq_graph.
+ */
+add_filter( 'nwcs_seo_graph', 'kr_product_faq_graph', 10, 2 );
+function kr_product_faq_graph( array $graph, array $context ): array {
+	$key = (string) ( $context['page_key'] ?? '' );
+
+	if ( '' === $key || ! isset( kr_products()[ $key ] ) ) {
+		return $graph;
+	}
+
+	$faq = kr_faq_items( $key, 'faq', 'items' );
+
+	if ( ! $faq ) {
+		return $graph;
+	}
+
+	foreach ( $graph as $i => $node ) {
+		$types = (array) ( $node['@type'] ?? array() );
+
+		if ( ! str_ends_with( (string) ( $node['@id'] ?? '' ), '#webpage' ) || in_array( 'FAQPage', $types, true ) ) {
+			continue;
+		}
+
+		$graph[ $i ]['@type']      = array_values( array_unique( array_merge( $types, array( 'FAQPage' ) ) ) );
+		$graph[ $i ]['mainEntity'] = array_map(
+			static fn( array $qa ): array => array(
+				'@type'          => 'Question',
+				'name'           => trim( wp_strip_all_tags( $qa['question'] ) ),
+				'acceptedAnswer' => array(
+					'@type' => 'Answer',
+					'text'  => trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $qa['answer'] ) ) ),
+				),
+			),
+			$faq
+		);
+		break;
+	}
+
+	return $graph;
+}
+
+/**
  * Teklif dugmesinin JavaScript'siz calisan yedegi: iletisim sayfasindaki
  * form, urunu adresten okuyup secili getirir.
  */

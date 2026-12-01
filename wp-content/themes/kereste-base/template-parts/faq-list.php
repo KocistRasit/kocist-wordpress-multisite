@@ -23,16 +23,7 @@ $field     = (string) ( $args['field'] ?? 'rows' );
 $heading   = in_array( $args['heading'] ?? 'h3', array( 'h2', 'h3', 'h4' ), true ) ? $args['heading'] : 'h3';
 $limit     = (int) ( $args['limit'] ?? 0 );
 
-$items = array();
-
-foreach ( nwcs_rows( $page, $component, $field ) as $index => $row ) {
-	$question = trim( (string) ( $row['question'] ?? '' ) );
-	$answer   = trim( (string) ( $row['answer'] ?? '' ) );
-
-	if ( '' !== $question && '' !== $answer ) {
-		$items[] = array( 'question' => $question, 'answer' => $answer, 'row' => (int) $index );
-	}
-}
+$items = kr_faq_items( $page, $component, $field );
 
 if ( $limit > 0 ) {
 	$items = array_slice( $items, 0, $limit );
