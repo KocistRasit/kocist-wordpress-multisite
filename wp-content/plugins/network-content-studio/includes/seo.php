@@ -1060,12 +1060,17 @@ function nwcs_seo_org_data(): array {
 		$org['founding_date'] = '';
 	}
 
+	// Grup sitesinin adresi sameAs'e yazilmaz: sameAs "ayni varlik" der, grup
+	// ana kurum (parentOrganization). Ikisi birden olursa Google iki firmayi
+	// birlestirir (Ahsap Kasa paneli eskiden sameAs'te kocist.com.tr tasiyordu).
+	$parent_host    = '' !== $org['parent_url'] ? nwcs_seo_bare_host( $org['parent_url'] ) : '';
 	$org['same_as'] = array_values(
 		array_filter(
 			array_map(
 				static fn( $row ): string => esc_url_raw( (string) ( $row['url'] ?? '' ) ),
 				nwcs_rows( NWCS_SEO_SITE_PAGE, 'org', 'same_as' )
-			)
+			),
+			static fn( string $url ): bool => '' !== $url && ( '' === $parent_host || nwcs_seo_bare_host( $url ) !== $parent_host )
 		)
 	);
 
@@ -1112,6 +1117,13 @@ function nwcs_seo_org_data(): array {
  * Her site kendi dugumune home_url('/') . '#organization' yazar; ana firma ve
  * alt markalar ayni bicimle birbirine @id ile baglanir (www'suz kanonik
  * adres girilmeli: https://kocist.com.tr/#organization).
+ */
+function nwcs_seo_bare_host( string $url ): string {
+	return preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+}
+
+/**
+ * Bir sitenin Organization dugum kimligi (adres + #organization).
  */
 function nwcs_seo_org_id_for_url( string $url ): string {
 	return '' !== $url ? trailingslashit( $url ) . '#organization' : '';
@@ -1197,7 +1209,9 @@ function nwcs_seo_graph( array $context ): array {
 	// ust kurumla baglanir. Yapay zeka motorlari siteleri tek grup olarak tanir.
 	// @id, ana firmanin kendi sitesinde bastigi Organization dugumuyle ayni:
 	// Google iki dugumu tek varlik olarak birlestirir.
-	if ( '' !== $org['parent_name'] ) {
+	// Grup adresi sitenin kendisini gosteriyorsa (Kocist'in kendi paneli)
+	// dugum kendine baglanmasin: yazilmaz.
+	if ( '' !== $org['parent_name'] && nwcs_seo_org_id_for_url( $org['parent_url'] ) !== $org_id ) {
 		$business['parentOrganization'] = array_filter(
 			array(
 				'@type' => 'Organization',

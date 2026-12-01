@@ -27,20 +27,22 @@ return array(
 	// SEO ve GEO sekmesindeki firma bilgisinin ilk degerleri: sitenin kendi
 	// iletisim ve alt bilgi alanlarindaki bilgiler. Konum bilinmedigi icin bos.
 	'seo_site_defaults' => array(
-		'name'        => 'Koçist Orman Ürünleri',
+		// Bu site Kocist'in alt markasi (Ahsap Kasa): ad marka adi, ana kurum
+		// parentOrganization ile baglanir. Resmi unvan panelde dogrulanmali.
+		'name'        => 'Ahşap Kasa',
 		'legal_name'  => 'Koçist Orman Ürünleri İnş. ve İnş. Yap. Malz. San. Tic. Ltd. Şti.',
-		'description' => 'Koçist Orman Ürünleri, İstanbul Çatalca’da 50 yıllık tecrübeyle istenen ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet ve ahşap ambalaj üretir; demonte paketler hâlinde sevk eder.',
+		'description' => 'Ahşap Kasa, Koçist Orman Ürünleri’nin özel ölçü ahşap kasa markasıdır: ürünün ölçüsüne göre kapalı ve kafes tip ahşap kasa üretir, demonte paketler hâlinde sevk eder.',
+		'parent_name' => 'Koçist Orman Ürünleri',
+		'parent_url'  => 'https://kocist.com.tr/',
 		'phone'       => '+90 212 648 10 90',
 		'email'       => 'info@kocist.com.tr',
 		'street'      => 'Kestanelik Mahallesi Eski Edirne Asfaltı Cad. 2125/1',
 		'district'    => 'Çatalca',
 		'city'        => 'İstanbul',
 		'country'     => 'TR',
-		// Bu site Koçist'in kendisi: kocist.com.tr ayni kurumun adresi. Kardes
-		// siteler (istanbulpaletci vb.) ayni kurum degil; sameAs'e yazilmaz.
-		'same_as'     => array(
-			array( 'url' => 'https://kocist.com.tr' ),
-		),
+		// sameAs yalniz Ahsap Kasa'nin kendi profilleri; kocist.com.tr ana kurum
+		// (parentOrganization), ayni varlik degil.
+		'same_as'     => array(),
 	),
 
 	'pages'             => array(
