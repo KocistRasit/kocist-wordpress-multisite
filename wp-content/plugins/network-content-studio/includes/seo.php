@@ -1414,6 +1414,21 @@ function nwcs_seo_breadcrumbs( array $context ): array {
 		}
 	}
 
+	// Manifestte olmayan ust WordPress sayfalari (orn. /rehber/ altindaki
+	// rehber sayfasinin ustu "Rehber"): adres yolundan ayni kuralla.
+	if ( in_array( $context['kind'], array( 'page', 'article' ), true ) && is_singular( 'page' ) ) {
+		foreach ( get_post_ancestors( get_queried_object_id() ) as $parent_id ) {
+			$path = $path_of( (string) get_permalink( $parent_id ) );
+
+			if ( 'publish' === get_post_status( $parent_id ) && $path !== $home && ! isset( $ancestors[ strlen( $path ) ] ) && str_starts_with( $anchor . '/', $path . '/' ) ) {
+				$ancestors[ strlen( $path ) ] = array(
+					'name' => nwcs_seo_clean( get_the_title( $parent_id ) ),
+					'url'  => (string) get_permalink( $parent_id ),
+				);
+			}
+		}
+	}
+
 	ksort( $ancestors );
 
 	return array_merge(
