@@ -1,6 +1,7 @@
 /**
  * Kereste m3 hesaplayicisi ([kr_m3_hesap], template-parts/m3-calculator.php).
- * Virgullu ondalik kabul eder; "1 m3'te tam adet" kayan nokta hatasina karsi
+ * Virgullu ondalik ve binlik noktali ("1.000,5") yazimi kabul eder. "1 m3'te
+ * tam adet" asagi yuvarlanir; kayan nokta hatasina karsi
  * Math.floor(1 / parca + 1e-9) ile (1 / 0,02 = 49,999... cikabilir).
  */
 ( function () {
@@ -24,9 +25,33 @@
 		} );
 
 		function num( el ) {
-			var v = parseFloat( String( el.value ).replace( /\s/g, '' ).replace( ',', '.' ) );
+			var s = String( el.value ).replace( /\s/g, '' );
+			// "1.000,5" gibi Turkce yazim: virgul varsa noktalar binlik ayiricidir.
+			if ( -1 !== s.indexOf( ',' ) ) {
+				s = s.replace( /\./g, '' ).replace( ',', '.' );
+			}
+			var v = parseFloat( s );
 			return isFinite( v ) && v > 0 ? v : 0;
 		}
+
+		// Kesit birimi degisince (cm <-> mm) yazili kalinlik ve genislik
+		// cevrilir; "5 x 10" cm, mm secilince "50 x 100" olur.
+		var lastDiv = Number( unit.value );
+
+		function scale( scope, factor ) {
+			scope.querySelectorAll( '[data-t], [data-w]' ).forEach( function ( el ) {
+				var v = num( el );
+				if ( v > 0 ) {
+					el.value = String( Math.round( v * factor * 1000 ) / 1000 ).replace( '.', ',' );
+				}
+			} );
+		}
+
+		unit.addEventListener( 'change', function () {
+			var div = Number( unit.value );
+			scale( rows, div / lastDiv );
+			lastDiv = div;
+		} );
 
 		function calc() {
 			var div = Number( unit.value );
@@ -52,7 +77,10 @@
 		}
 
 		function addRow() {
-			rows.appendChild( tpl.content.cloneNode( true ) );
+			var row = tpl.content.cloneNode( true );
+			// Sablon degerleri cm; mm seciliyse cevrilir.
+			scale( row, lastDiv / 100 );
+			rows.appendChild( row );
 			calc();
 		}
 

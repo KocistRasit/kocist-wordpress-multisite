@@ -136,6 +136,9 @@ function nwcs_llms_full_manifest_product_lines(): array {
 
 		$resolved = nwcs_seo_page_resolved( $key );
 		$body     = empty( $source['body'] ) ? '' : trim( wp_strip_all_tags( (string) nwcs_seo_path_value( $key, $source['body'] ) ) );
+		// Govdedeki "## " / "### " ara basliklari urun basliginin (###) altina
+		// iner; Markdown hiyerarsisi bozulmaz.
+		$body = (string) preg_replace_callback( '/^[ \t]*(#{2,3})[ \t]+/mu', static fn( array $m ): string => str_repeat( '#', strlen( $m[1] ) + 2 ) . ' ', $body );
 		$specs    = nwcs_seo_product_specs( $key );
 		$faq      = nwcs_seo_faq( $key );
 
@@ -193,8 +196,12 @@ function nwcs_llms_full_article_page_lines(): array {
 
 		$lines[] = sprintf( '### [%s](%s)', nwcs_seo_clean( get_the_title( $page ) ), get_permalink( $page ) );
 		$lines[] = '';
-		$lines[] = 'Son güncelleme: ' . get_the_modified_date( 'Y-m-d', $page );
-		$lines[] = '';
+		// Metin kendi tarih satirini tasiyorsa (kavakkeresteci rehberleri) ikinci kez yazilmaz.
+		if ( false === mb_stripos( $text, 'Son güncelleme' ) ) {
+			$lines[] = 'Son güncelleme: ' . get_the_modified_date( 'Y-m-d', $page );
+			$lines[] = '';
+		}
+
 		$lines[] = $text;
 		$lines[] = '';
 	}
@@ -246,6 +253,14 @@ function nwcs_llms_full_post_lines(): array {
  * Yazinin sayfada gorunen govdesi (the_content). Tema metni donguyken
  * uyguladigi icin yazi gecici olarak donguye alinir (nwcs_seo_post_text gibi).
  */
+/**
+ * llms-full.txt icin metin uretiliyor mu? Temalar kisa kod arayuzlerini
+ * (hesaplayici, form) bu sirada duz metinle degistirebilir.
+ */
+function nwcs_llms_full_rendering(): bool {
+	return ! empty( $GLOBALS['nwcs_llms_full_rendering'] );
+}
+
 function nwcs_llms_full_post_html( WP_Post $post ): string {
 	global $wp_query;
 
@@ -259,7 +274,9 @@ function nwcs_llms_full_post_html( WP_Post $post ): string {
 		$wp_query->in_the_loop = true;
 	}
 
-	$html = (string) apply_filters( 'the_content', $post->post_content );
+	$GLOBALS['nwcs_llms_full_rendering'] = true;
+	$html                                = (string) apply_filters( 'the_content', $post->post_content );
+	$GLOBALS['nwcs_llms_full_rendering'] = false;
 
 	if ( $wp_query instanceof WP_Query ) {
 		$wp_query->in_the_loop = $saved_loop;

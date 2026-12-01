@@ -1043,6 +1043,20 @@ function nwcs_seo_ga4_id(): string {
 }
 
 /**
+ * Cerez politikasi adresi (panel: Varsayilanlar). Yalnizca site ici yol
+ * ("/..." ama "//" degil) ya da https adresi; digerleri bos.
+ */
+function nwcs_seo_cookie_policy_url(): string {
+	$url = trim( (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'defaults', 'cookie_policy_url' ) );
+
+	if ( preg_match( '~^/(?!/)~', $url ) ) {
+		return home_url( $url );
+	}
+
+	return preg_match( '~^https://[^\s]+$~i', $url ) ? $url : '';
+}
+
+/**
  * Firma bilgisi: panelde girilen degerler; bos olanlar yazilmaz.
  */
 function nwcs_seo_org_data(): array {
@@ -2259,7 +2273,9 @@ function nwcs_seo_llms_text(): string {
 	}
 
 	// Makale niteligindeki duz WordPress sayfalari (rehberler).
-	$articles = nwcs_seo_article_pages();
+	// Tema kendi rehber listesini yaziyorsa (nwcs_seo_llms_article_pages ile
+	// cikardigi sayfalar) burada ikinci kez listelenmez.
+	$articles = (array) apply_filters( 'nwcs_seo_llms_article_pages', nwcs_seo_article_pages() );
 
 	if ( $articles ) {
 		$lines[] = '';
@@ -2322,6 +2338,36 @@ function nwcs_seo_article_pages(): array {
 		return array();
 	}
 
+	// Her llms istegi 100 sayfayi tam metniyle okumasin: kimlikler onbellekte,
+	// sayfa ya da panel kaydinda silinir (nwcs_seo_flush_article_pages).
+	$cached = get_transient( 'nwcs_seo_article_pages' );
+
+	if ( is_array( $cached ) ) {
+		return array_values( array_filter( array_map( 'get_post', array_map( 'intval', $cached ) ), static fn( $page ): bool => $page instanceof WP_Post && 'publish' === $page->post_status ) );
+	}
+
+	$found = nwcs_seo_find_article_pages();
+	set_transient( 'nwcs_seo_article_pages', wp_list_pluck( $found, 'ID' ), 12 * HOUR_IN_SECONDS );
+
+	return $found;
+}
+
+/**
+ * Onbellegi siler: sayfa kaydi, silme ve panel kaydi.
+ */
+add_action( 'save_post_page', 'nwcs_seo_flush_article_pages' );
+add_action( 'deleted_post', 'nwcs_seo_flush_article_pages' );
+add_action( 'update_option_nwcs_content', 'nwcs_seo_flush_article_pages' );
+function nwcs_seo_flush_article_pages(): void {
+	delete_transient( 'nwcs_seo_article_pages' );
+}
+
+/**
+ * nwcs_seo_article_pages()'in onbelleksiz hali.
+ *
+ * @return WP_Post[]
+ */
+function nwcs_seo_find_article_pages(): array {
 	$pages = get_posts(
 		array(
 			'post_type'      => 'page',
@@ -2381,28 +2427,19 @@ function nwcs_seo_mark_content_updated(): void {
 }
 
 /*
- * robots.txt: yapay zeka arama ve asistan botlarina acik izin ve llms.txt
- * adresi. '*' kurali zaten izin veriyor; blok karari belgeler ve ileride
- * '*' kuralina eklenecek bir Disallow'un bu botlari etkilememesini saglar.
- * Arama motorlarina kapali sitede ve manifestsiz sitede yazilmaz.
+ * robots.txt: yalnizca llms.txt adresini bildiren bir yorum satiri. Bota ozel
+ * User-agent grubu yazilmaz: kendi adiyla eslesen grubu olan bot '*' grubunu
+ * yok sayar (RFC 9309), bu da ileride '*'a eklenecek kurallari o botlar icin
+ * sessizce devre disi birakir. Yorum satiri hicbir botun davranisini
+ * degistirmez. Arama motorlarina kapali sitede ve manifestsiz sitede yazilmaz.
  */
-add_filter( 'robots_txt', 'nwcs_seo_robots_ai', 15, 2 );
-function nwcs_seo_robots_ai( $output, $public ) {
+add_filter( 'robots_txt', 'nwcs_seo_robots_llms', 15, 2 );
+function nwcs_seo_robots_llms( $output, $public ) {
 	if ( ! $public || empty( nwcs_manifest()['pages'] ) ) {
 		return $output;
 	}
 
-	$bots = array( 'OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'Bingbot' );
-	$path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-	$path = '' === $path ? '/' : trailingslashit( $path );
-
-	$block  = "\n# Yapay zeka arama ve asistan botlari: izinli\n";
-	$block .= implode( "\n", array_map( static fn( string $bot ): string => 'User-agent: ' . $bot, $bots ) ) . "\n";
-	$block .= 'Allow: ' . $path . "\n";
-	$block .= 'Disallow: ' . $path . "wp-admin/\n";
-	$block .= "\n# llms.txt: " . home_url( '/llms.txt' ) . "\n";
-
-	return rtrim( (string) $output ) . "\n" . $block;
+	return rtrim( (string) $output ) . "\n\n# llms.txt: " . home_url( '/llms.txt' ) . "\n";
 }
 
 /**

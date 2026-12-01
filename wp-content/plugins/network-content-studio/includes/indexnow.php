@@ -130,7 +130,9 @@ function nwcs_indexnow_on_content_change( $old, $new ): void {
 	$old = is_array( $old ) ? $old : array();
 	$new = is_array( $new ) ? $new : array();
 
-	if ( ! get_option( 'blog_public' ) ) {
+	// Gonderim kapaliyken (staging, arama motorlarina kapali site) bekleyen
+	// liste birikmesin.
+	if ( ! nwcs_indexnow_enabled() ) {
 		return;
 	}
 
@@ -167,8 +169,17 @@ function nwcs_indexnow_pending_urls( array $keys ): array {
 		return array();
 	}
 
-	$all  = (bool) array_intersect( $keys, array( 'global', NWCS_SEO_SITE_PAGE ) );
+	$all = (bool) array_intersect( $keys, array( 'global', NWCS_SEO_SITE_PAGE ) );
+
+	// Butun adreslerin yeniden gonderimi en cok saatte bir; arada yalnizca
+	// ana sayfa ve dogrudan degisen sayfalar.
 	$urls = $all ? array( home_url( '/' ) ) : array();
+
+	if ( $all && get_transient( 'nwcs_indexnow_full_sent' ) ) {
+		$all = false;
+	} elseif ( $all ) {
+		set_transient( 'nwcs_indexnow_full_sent', 1, HOUR_IN_SECONDS );
+	}
 
 	foreach ( nwcs_seo_pages() as $key => $page ) {
 		if ( $all || in_array( (string) $key, $keys, true ) ) {

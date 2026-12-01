@@ -2537,8 +2537,8 @@ kavakta görünen bir şey değişmez.
 
 SEO/GEO planının içerik ajanlarından gelen kod talepleri (05 ölçüm, 02 ürün/Hakkımızda,
 03 rehberler, 04 yerel/otorite). Hepsi varsayılan boş ya da kimlik/alan dolunca
-devreye girer; kavakkeresteci'de görünür tek fark makale sayfalarındaki "Son güncelleme"
-satırı ve uzun metin biçimi (başlık, liste, tablo stilleri).
+devreye girer. [Düzeltme, aynı gün denetim sonrası: kavak ve ağ etkileri aşağıdaki
+"denetim düzeltmeleri" bölümünde tam listelendi; buradaki "tek fark" ifadesi eksikti.]
 
 - **IndexNow panel kayıtları:** İçerik Stüdyosu kaydı yalnızca `nwcs_content`
   seçeneğini yazıyor, `post_modified`'e dokunmuyordu; panelden güncellenen sayfalar
@@ -2554,16 +2554,16 @@ satırı ve uzun metin biçimi (başlık, liste, tablo stilleri).
   Olaylar: `click_phone`, `click_whatsapp`, `click_email`, `open_quote_form`
   (`site.js`, tek dinleyici; konum header/footer/pencere/sayfa) ve teklif formu
   başarısında bir kez `generate_lead` (aynı `?teklif=` anahtarı yenilemede sayılmaz).
-  Kişisel veri gönderilmez. Çerez politikası bağlantısı yalnızca `/cerez-politikasi/`
-  sayfası varsa çıkar.
+  Kişisel veri gönderilmez. Çerez politikası bağlantısı panel alanından gelir (bkz.
+  denetim düzeltmeleri).
 - **llms.txt:** çalışma saatleri, hizmet bölgesi, grup satırı Markdown bağlantısı, ana
   sayfa satırında slogan yerine site adı, panelden "Hızlı bilgiler" (SEO ve GEO →
   Yapay zekâ özeti; firma beyanı olduğu için koda yazılmadı), "Rehberler" listesi ve
   "Son güncelleme" (panel kaydı zamanı `nwcs_content_updated` ya da en son değişen
   sayfa; bilinmiyorsa yazılmaz). **llms-full.txt:** manifest ürün sayfalarının tam
   metni (`seo_source.body`/`questions`) ve rehber sayfalarının tam metni.
-- **robots.txt:** yapay zekâ arama/asistan botlarına açık izin bloğu ve llms.txt
-  adresi. Davranışı değiştirmez (`*` zaten izinli); kararı belgeler. Görsel site
+- **robots.txt:** [Geri alındı, bkz. denetim düzeltmeleri.] Yapay zekâ botlarına ayrı
+  grup yazılıyordu; "davranışı değiştirmez" gerekçesi yanlıştı. Görsel site
   haritası satırı yalnızca Koçist'te (`nwcs_image_sitemap_enabled`), ithal'de olmaması
   beklenen durum.
 - **Metin biçimi (`kr_rich_text`):** ürün gövdesi ve Hakkımızda paragraflarında
@@ -2587,6 +2587,50 @@ satırı ve uzun metin biçimi (başlık, liste, tablo stilleri).
 - **Dokunulmayanlar:** telefon grubu ve resmî unvan (firma kararı bekleniyor),
   kocist-theme ve diğer temalar (başka ekip). Menüye "Rehber" eklenmesi panel işi
   (varsayılan menü değişmedi: yeni kurulumda /rehber/ sayfası yok).
+
+## İthal Keresteci denetim düzeltmeleri (kereste-base 0.1.5, NWCS 0.34.18, 1 Aralık 2026)
+
+Bağımsız denetimin (06) "kod" bulguları. `main` (kavak rehberleri, İstanbul Keresteci
+1.1.8) bu dala birleştirildi; dağıtım yalnızca birleşmiş daldan yapılmalı, yoksa
+`.cpanel.yml` tema klasörünü değiştirdiği için main'deki iş silinir.
+
+- **robots.txt:** bota özel `User-agent` grubu kaldırıldı. RFC 9309'a göre kendi adıyla
+  eşleşen grubu olan bot `*` grubunu yok sayar; blok GPTBot, Bingbot vb. için `*`'a
+  ileride eklenecek her kuralı sessizce devre dışı bırakıyordu ve bütün ağ sitelerinde
+  (manifestli 10 site) çalışıyordu. Eğitim botlarına izin kararı da markalar adına
+  verilmiş oluyordu. Artık yalnızca `# llms.txt: <adres>` yorum satırı yazılır
+  (`nwcs_seo_robots_llms`); hiçbir botun davranışı değişmez.
+- **kavak çiftlenmeleri:** kavak rehber sayfaları kendi tarih satırını metne yazıyor
+  (`inc/rehber.php`, `item['updated']`). `page.php` metinde "Son güncelleme" geçiyorsa
+  ikinci satırı basmaz. Kavak llms.txt'ye kendi "## Rehber" bölümünü tamponla ekliyor;
+  eklentinin "Rehberler" listesi yeni `nwcs_seo_llms_article_pages` süzgecinden geçer ve
+  kereste-base `kk_rehber_items()` varsa o sayfaları çıkarır (`/rehber/` dizini kalır).
+  Kavak temasına dokunulmadı.
+- **Kavak ve ağ için gerçek etki listesi:** kavak rehberlerinde Article düğümü zaten
+  vardı; yeni olanlar: FAQPage birleştirme kavak'ın süzgeci FAQPage yazdıysa atlanır;
+  `/rehber/` dizini llms.txt "Rehberler"de ve rehberlerin tam metni llms-full.txt'de;
+  BreadcrumbList'te manifest dışı üst sayfalar (bütün ağ siteleri; kavak'ın rehberleri
+  kök adreste olduğu için orada değişmez); `the_content` tablo kaydırma kutusu (kereste
+  temaları); kavak ve kereste-base'de iki `.reading` stil seti (göz kontrolü gerekli).
+  IndexNow panel kaydı ve llms "Son güncelleme" bütün ağ sitelerinde.
+- **`kr_rich_text`:** başlık yalnızca bloğun kendi satırı; `s` bayrağı yüzünden
+  "## Başlık\nParagraf" bütünüyle `<h2>` oluyordu. Kalan satırlar paragraf/liste.
+- **llms-full.txt:** ürün gövdesindeki `## `/`### ` satırları `#### `/`##### ` olur
+  (ürün başlığı `###`). Rehber metninde `[kr_m3_hesap]` arayüzü yerine tek satır formül
+  (`nwcs_llms_full_rendering()` bayrağı).
+- **Çerez onayı geri alınabilir (KVKK):** alt bilgide "Çerez tercihleri" düğmesi seçimi
+  siler, onayı `denied` yapar, `_ga` çerezlerini siler, şeridi yeniden açar. Çerez
+  politikası adresi panel alanı (SEO ve GEO → Varsayılanlar → `cookie_policy_url`;
+  yalnızca `/yol/` ya da `https://`); boşsa bağlantı yok. `/cerez-politikasi/` tahmini
+  kaldırıldı. GA4 kimliği politika sayfası yayına girmeden girilmemeli.
+- **Küçükler:** IndexNow panel kancası `nwcs_indexnow_enabled()`'a bakar (staging'de
+  liste birikmez); `global`/firma bilgisi değişince bütün adresler en çok saatte bir
+  gider. `nwcs_seo_article_pages()` kimlikleri 12 saat önbellekte, sayfa/panel kaydında
+  silinir. `kr_page_summary` tarih satırını atlar, "Kısa cevap:" önekini atar. m³
+  hesaplayıcı "1.000,5" yazımını okur (03b ile aynı `num()`), cm↔mm değişince kesitler
+  çevrilir; 1 m³'te adet aşağı yuvarlanır. Ürün, iletişim ve ana sayfa düğmelerine
+  `data-konum` (urun, iletisim, ana_sayfa).
+- **Dokunulmayanlar:** telefon (K-2) ve "50 yıl" (K-3) firma kararı bekliyor.
 
 ## İstanbul Keresteci: ürün şeması adı, ilgili ürünler, ilçe bağlantıları, güncelleme tarihi (istanbul-keresteci-theme 1.1.8, 1 Aralık 2026)
 

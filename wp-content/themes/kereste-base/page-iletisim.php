@@ -26,7 +26,7 @@ $whatsapp = kr_whatsapp_url();
 			<?php get_template_part( 'template-parts/quote-form', null, array( 'prefix' => 'sayfa', 'heading' => 'h2' ) ); ?>
 		</section>
 
-		<section aria-labelledby="bilgiler" class="bg-stone p-6 sm:p-8">
+		<section aria-labelledby="bilgiler" class="bg-stone p-6 sm:p-8" data-konum="iletisim">
 			<h2 id="bilgiler" class="sr-only">İletişim bilgileri</h2>
 			<dl class="grid gap-6">
 				<?php foreach ( $rows as $row ) :

@@ -60,7 +60,7 @@ $whatsapp = kr_whatsapp_url();
 					<h1 class="mt-3 text-[2.5rem] md:text-[3.25rem]" <?php nwcs_edit_attr( $key, 'card', 'name' ); ?>><?php echo esc_html( $product['name'] ); ?></h1>
 					<p class="mt-4 text-lg leading-relaxed text-muted" <?php nwcs_edit_attr( $key, 'detail', 'lead' ); ?>><?php echo esc_html( nwcs_field( $key, 'detail', 'lead' ) ); ?></p>
 
-					<div class="mt-7 flex flex-wrap gap-3">
+					<div class="mt-7 flex flex-wrap gap-3" data-konum="urun">
 						<a href="<?php echo esc_url( kr_quote_fallback_url( $product['name'] ) ); ?>" data-kr-quote data-kr-product-name="<?php echo esc_attr( $product['name'] ); ?>"
 							class="btn btn--lg btn--mark max-sm:w-full" <?php nwcs_edit_attr( 'products', 'shared', 'quote_label' ); ?>>
 							<?php echo esc_html( nwcs_field( 'products', 'shared', 'quote_label' ) ); ?>

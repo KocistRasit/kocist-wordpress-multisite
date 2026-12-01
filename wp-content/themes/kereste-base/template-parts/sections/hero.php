@@ -43,7 +43,7 @@ $srcset   = $image['id'] ? (string) wp_get_attachment_image_srcset( $image['id']
 			<p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-paper/85 md:text-xl" <?php nwcs_edit_attr( 'home', 'hero', 'lead' ); ?>>
 				<?php echo esc_html( nwcs_field( 'home', 'hero', 'lead' ) ); ?>
 			</p>
-			<div class="mt-8 flex flex-wrap gap-3">
+			<div class="mt-8 flex flex-wrap gap-3" data-konum="ana_sayfa">
 				<a href="<?php echo esc_url( kr_quote_fallback_url() ); ?>" data-kr-quote class="btn btn--lg btn--mark max-sm:w-full"
 					<?php nwcs_edit_attr( 'global', 'header', 'cta_label' ); ?>>
 					<?php echo esc_html( nwcs_field( 'global', 'header', 'cta_label' ) ); ?>

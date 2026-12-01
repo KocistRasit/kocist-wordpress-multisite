@@ -81,6 +81,16 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 		<p class="mt-12 border-t border-paper/12 pt-6 text-sm text-paper/50" <?php nwcs_edit_attr( 'global', 'footer', 'copyright' ); ?>>
 			© <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( nwcs_field( 'global', 'footer', 'copyright' ) ); ?>
 		</p>
+		<?php if ( '' !== kr_analytics_id() ) : ?>
+			<?php // Onay her an geri alinabilsin (KVKK): seridi yeniden acar. ?>
+			<p class="mt-2 text-sm text-paper/50">
+				<?php $policy = kr_cookie_policy_url(); ?>
+				<?php if ( $policy ) : ?>
+					<a href="<?php echo esc_url( $policy ); ?>" class="text-paper/70 hover:text-paper">Çerez politikası</a> ·
+				<?php endif; ?>
+				<button type="button" class="cursor-pointer text-paper/70 underline underline-offset-2 hover:text-paper" data-kr-cerez-ayar>Çerez tercihleri</button>
+			</p>
+		<?php endif; ?>
 	</div>
 </footer>
 

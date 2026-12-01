@@ -806,9 +806,10 @@ window.dataLayer = window.dataLayer || [];
 function gtag(){ window.dataLayer.push( arguments ); }
 gtag( 'consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' } );
 window.krAnalyticsStart = function () {
+	gtag( 'consent', 'update', { analytics_storage: 'granted' } );
+	// Geri alinip yeniden kabul edilirse yalnizca onay guncellenir.
 	if ( window.krAnalyticsStarted ) { return; }
 	window.krAnalyticsStarted = true;
-	gtag( 'consent', 'update', { analytics_storage: 'granted' } );
 	gtag( 'js', new Date() );
 	gtag( 'config', <?php echo wp_json_encode( $id ); ?> );
 	var s = document.createElement( 'script' );
@@ -822,9 +823,18 @@ try { if ( 'kabul' === localStorage.getItem( 'kr-cerez' ) ) { window.krAnalytics
 }
 
 /**
+ * Cerez politikasi adresi: panelde (SEO firma bilgisi > Varsayilanlar)
+ * girilen adres; bossa baglanti verilmez.
+ */
+function kr_cookie_policy_url(): string {
+	return function_exists( 'nwcs_seo_cookie_policy_url' ) ? nwcs_seo_cookie_policy_url() : '';
+}
+
+/**
  * Cerez tercihi seridi: yalnizca olcum kodu basildiginda ve secim
- * yapilmamissa gorunur. Cerez politikasi sayfasi (/cerez-politikasi/)
- * varsa baglanti verilir.
+ * yapilmamissa gorunur; alt bilgideki "Çerez tercihleri" dugmesi secimi
+ * siler ve seridi yeniden acar. Panelde cerez politikasi adresi varsa
+ * baglanti verilir.
  */
 add_action( 'wp_footer', 'kr_cookie_bar', 5 );
 function kr_cookie_bar(): void {
@@ -832,8 +842,7 @@ function kr_cookie_bar(): void {
 		return;
 	}
 
-	$policy = get_page_by_path( 'cerez-politikasi' );
-	$policy = ( $policy instanceof WP_Post && 'publish' === $policy->post_status ) ? get_permalink( $policy ) : '';
+	$policy = kr_cookie_policy_url();
 	?>
 <div data-kr-cerez-bar class="kr-cerez" role="region" aria-label="Çerez tercihi" hidden>
 	<p class="kr-cerez__text">
@@ -852,8 +861,27 @@ function kr_cookie_bar(): void {
 	var bar = document.querySelector( '[data-kr-cerez-bar]' );
 	var choice = '';
 	try { choice = localStorage.getItem( 'kr-cerez' ) || ''; } catch ( e ) {}
-	if ( ! bar || choice ) { return; }
-	bar.hidden = false;
+	if ( ! bar ) { return; }
+	// Tercihi geri alma: secim silinir, onay geri cekilir, Google Analytics
+	// cerezleri silinir ve serit yeniden acilir.
+	document.addEventListener( 'click', function ( event ) {
+		if ( ! event.target.closest( '[data-kr-cerez-ayar]' ) ) { return; }
+		try { localStorage.removeItem( 'kr-cerez' ); } catch ( e ) {}
+		if ( window.krAnalyticsStarted && window.gtag ) { window.gtag( 'consent', 'update', { analytics_storage: 'denied' } ); }
+		var host = location.hostname.split( '.' );
+		document.cookie.split( ';' ).forEach( function ( part ) {
+			var name = part.split( '=' )[ 0 ].trim();
+			if ( 0 !== name.indexOf( '_ga' ) ) { return; }
+			for ( var i = 0; i < host.length - 1; i++ ) {
+				document.cookie = name + '=; Max-Age=0; path=/; domain=.' + host.slice( i ).join( '.' );
+			}
+			document.cookie = name + '=; Max-Age=0; path=/';
+		} );
+		bar.hidden = false;
+		var first = bar.querySelector( '[data-kr-cerez]' );
+		if ( first ) { first.focus(); }
+	} );
+	if ( ! choice ) { bar.hidden = false; }
 	bar.addEventListener( 'click', function ( event ) {
 		var btn = event.target.closest( '[data-kr-cerez]' );
 		if ( ! btn ) { return; }
@@ -947,8 +975,28 @@ function kr_strip_inline( string $text ): string {
 }
 
 /**
- * Bos satirla ayrilmis bloklar: "## " / "### " baslik, "- " satirlari liste,
- * digerleri paragraf (satir sonu <br>). $top: "## " blogunun etiketi
+ * kr_rich_text yardimcisi: basliksiz satir grubu; hepsi "- " ile basliyorsa
+ * liste, degilse tek paragraf (satir sonlari <br />). Bos grup: bos metin.
+ *
+ * @param string[] $lines
+ */
+function kr_rich_lines( array $lines ): string {
+	$lines = array_values( array_filter( array_map( 'trim', $lines ), static fn( string $line ): bool => '' !== $line ) );
+
+	if ( ! $lines ) {
+		return '';
+	}
+
+	if ( count( array_filter( $lines, static fn( $line ) => preg_match( '/^[-–•]\s+/u', $line ) ) ) === count( $lines ) ) {
+		return '<ul>' . implode( '', array_map( static fn( $line ) => '<li>' . kr_inline_html( (string) preg_replace( '/^[-–•]\s+/u', '', $line ) ) . '</li>', $lines ) ) . '</ul>';
+	}
+
+	return '<p>' . implode( '<br />', array_map( 'kr_inline_html', $lines ) ) . '</p>';
+}
+
+/**
+ * Bos satirla ayrilmis bloklar: "## " / "### " ile baslayan satir baslik
+ * (yalnizca o satir), "- " satirlari liste, digerleri paragraf (satir sonu <br>). $top: "## " blogunun etiketi
  * (h2; sayfada H2'nin altindaki alanlarda h3).
  */
 function kr_rich_text( string $value, string $top = 'h2' ): string {
@@ -957,26 +1005,23 @@ function kr_rich_text( string $value, string $top = 'h2' ): string {
 	$html = '';
 
 	foreach ( preg_split( '/\R\s*\R/u', trim( $value ) ) ?: array() as $block ) {
-		$block = trim( $block );
+		// Baslik yalnizca kendi satiridir: "## Baslik" ardindan bos satir
+		// birakilmadan yazilan metin basliga katilmaz, paragraf/liste olur.
+		$rest = array();
 
-		if ( '' === $block ) {
-			continue;
+		foreach ( preg_split( '/\R/u', trim( $block ) ) ?: array() as $line ) {
+			if ( preg_match( '/^\s*(#{2,3})\s+(\S.*)$/u', $line, $m ) ) {
+				$html .= kr_rich_lines( $rest );
+				$rest  = array();
+				$tag   = '##' === $m[1] ? $top : $sub;
+				$html .= sprintf( '<%1$s>%2$s</%1$s>', $tag, kr_inline_html( trim( $m[2] ) ) );
+				continue;
+			}
+
+			$rest[] = $line;
 		}
 
-		if ( preg_match( '/^(#{2,3})\s+(.+)$/su', $block, $m ) ) {
-			$tag   = '##' === $m[1] ? $top : $sub;
-			$html .= sprintf( '<%1$s>%2$s</%1$s>', $tag, kr_inline_html( preg_replace( '/\s+/u', ' ', $m[2] ) ) );
-			continue;
-		}
-
-		$lines = preg_split( '/\R/u', $block );
-
-		if ( count( array_filter( $lines, static fn( $line ) => preg_match( '/^\s*[-–•]\s+/u', $line ) ) ) === count( $lines ) ) {
-			$html .= '<ul>' . implode( '', array_map( static fn( $line ) => '<li>' . kr_inline_html( (string) preg_replace( '/^\s*[-–•]\s+/u', '', $line ) ) . '</li>', $lines ) ) . '</ul>';
-			continue;
-		}
-
-		$html .= '<p>' . implode( '<br />', array_map( 'kr_inline_html', $lines ) ) . '</p>';
+		$html .= kr_rich_lines( $rest );
 	}
 
 	return wp_kses(
@@ -1046,17 +1091,44 @@ function kr_child_pages( int $parent ): array {
 
 /**
  * Sayfanin kisa ozeti: elle yazilan ozet ya da ilk paragraf (180 karakter).
+ * Tarih satiri ("Son güncelleme: ...") ozet sayilmaz; "Kısa cevap:" gibi
+ * paragraf etiketi atilir.
  */
 function kr_page_summary( WP_Post $page ): string {
 	$text = '' !== trim( $page->post_excerpt ) ? $page->post_excerpt : '';
 
-	if ( '' === $text && preg_match( '~<p[^>]*>(.*?)</p>~is', (string) $page->post_content, $m ) ) {
-		$text = $m[1];
+	if ( '' === $text && preg_match_all( '~<p[^>]*>(.*?)</p>~is', (string) $page->post_content, $m ) ) {
+		foreach ( $m[1] as $paragraph ) {
+			$plain = trim( wp_strip_all_tags( strip_shortcodes( $paragraph ) ) );
+
+			if ( '' !== $plain && 0 !== mb_stripos( $plain, 'Son güncelleme' ) ) {
+				$text = $paragraph;
+				break;
+			}
+		}
 	}
 
 	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) );
+	$text = (string) preg_replace( '/^(Kısa cevap|Kısaca|Özet)\s*:\s*/iu', '', $text );
 
 	return mb_strlen( $text ) > 180 ? rtrim( mb_substr( $text, 0, 177 ) ) . '…' : $text;
+}
+
+/*
+ * llms.txt "Rehberler": kavakkeresteci rehberlerini kendi mekanizmasi
+ * (inc/rehber.php, "## Rehber" bolumu) zaten listeliyor; eklentinin listesi
+ * ayni sayfalari ikinci kez yazmasin. Kavak'ta listede olmayan sayfalar
+ * (ornegin /rehber/ dizini) kalir.
+ */
+add_filter( 'nwcs_seo_llms_article_pages', 'kr_llms_article_pages' );
+function kr_llms_article_pages( array $pages ): array {
+	if ( ! function_exists( 'kk_rehber_items' ) ) {
+		return $pages;
+	}
+
+	$own = array_map( static fn( array $item ): string => (string) ( $item['slug'] ?? '' ), kk_rehber_items() );
+
+	return array_values( array_filter( $pages, static fn( $page ): bool => $page instanceof WP_Post && ! in_array( $page->post_name, $own, true ) ) );
 }
 
 /**
@@ -1156,6 +1228,11 @@ function kr_wrap_tables( string $content ): string {
  */
 add_shortcode( 'kr_m3_hesap', 'kr_m3_shortcode' );
 function kr_m3_shortcode(): string {
+	// llms-full.txt: arayuz metni (etiketler, tablo basliklari) yerine formul.
+	if ( function_exists( 'nwcs_llms_full_rendering' ) && nwcs_llms_full_rendering() ) {
+		return '<p>Hesap formülü: kalınlık (m) × genişlik (m) × boy (m) × adet = m³.</p>';
+	}
+
 	ob_start();
 	get_template_part( 'template-parts/m3-calculator' );
 
