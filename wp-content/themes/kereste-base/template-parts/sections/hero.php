@@ -7,7 +7,7 @@
  *
  * Fotograf notu (image_note) doluysa fotografin kosesinde gorunur; yapay
  * zekayla uretilen ornek gorsel "Ornek gorsel" olarak isaretlenir, gercek
- * fotograf yuklenince not silinir.
+ * fotograf yuklenince not panelden silinir (bos kayit notu gizler).
  *
  * Mobilde etiket gizlenir: urun kartlari hemen asagida.
  */
@@ -15,7 +15,11 @@
 defined( 'ABSPATH' ) || exit;
 
 $image    = nwcs_image( 'home', 'hero', 'image', '2048x2048' );
-$note     = trim( (string) nwcs_field( 'home', 'hero', 'image_note' ) );
+// Not panelde silinip kaydedildiyse gizlenir. nwcs_field() bos degeri
+// manifest varsayilaniyla ("Ornek gorsel") doldurdugu icin ham deger okunur;
+// hic kaydedilmediyse varsayilan (kr_whatsapp_url ile ayni kural).
+$raw_note = function_exists( 'nwcs_raw' ) ? nwcs_raw( 'home', 'hero', 'image_note' ) : null;
+$note     = trim( (string) ( null === $raw_note ? nwcs_field( 'home', 'hero', 'image_note' ) : $raw_note ) );
 $products = kr_products();
 $srcset   = $image['id'] ? (string) wp_get_attachment_image_srcset( $image['id'], '2048x2048' ) : '';
 ?>
