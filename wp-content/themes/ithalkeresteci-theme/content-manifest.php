@@ -104,6 +104,8 @@ return $build(
 			'city'        => 'İstanbul',
 			'postal_code' => '',
 			'country'     => 'TR',
+			// Sitede yazan teslim bolgesi ("İstanbul teslim"); Firma Bilgisi -> Hizmet bölgesi.
+			'area_served' => 'İstanbul',
 			// Kardes siteler sameAs degil; grup iliskisi parentOrganization ile.
 			'same_as'     => array(),
 			'parent_name' => 'Koçist Orman Ürünleri',

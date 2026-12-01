@@ -1036,7 +1036,7 @@ function nwcs_seo_post_text( WP_Post $post ): string {
  * Firma bilgisi: panelde girilen degerler; bos olanlar yazilmaz.
  */
 function nwcs_seo_org_data(): array {
-	$keys = array( 'name', 'legal_name', 'founding_date', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'parent_name', 'parent_url' );
+	$keys = array( 'name', 'legal_name', 'founding_date', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'area_served', 'parent_name', 'parent_url' );
 	$org  = array();
 
 	foreach ( $keys as $key ) {
@@ -1059,6 +1059,9 @@ function nwcs_seo_org_data(): array {
 	if ( ! preg_match( '/^\d{4}(-\d{2}-\d{2})?$/', $org['founding_date'] ) ) {
 		$org['founding_date'] = '';
 	}
+
+	// Hizmet bolgesi (areaServed): panelde virgulle; bossa yazilmaz.
+	$org['area_served'] = array_values( array_unique( array_filter( array_map( 'trim', explode( ',', $org['area_served'] ) ) ) ) );
 
 	$org['same_as'] = array_values(
 		array_filter(
@@ -1112,6 +1115,7 @@ function nwcs_seo_graph( array $context ): array {
 			'url'         => $home,
 			'telephone'   => $org['phone'],
 			'email'       => $org['email'],
+			'areaServed'  => nwcs_seo_area_served( $org['area_served'] ),
 			'sameAs'      => $org['same_as'],
 		)
 	);
@@ -1559,6 +1563,17 @@ function nwcs_seo_spec_brand( array $specs ): string {
 }
 
 /**
+ * Hizmet bolgesi listesi (areaServed): tek bolge duz metin, birden cok
+ * bolge dizi. Bos liste bos dizi doner ve array_filter ile yazilmaz.
+ *
+ * @param string[] $areas
+ * @return string|string[]
+ */
+function nwcs_seo_area_served( array $areas ) {
+	return 1 === count( $areas ) ? $areas[0] : $areas;
+}
+
+/**
  * Teklifle satilan urunun hizmet dugumu. Fiyat, puan ve yorum yazilmaz.
  */
 function nwcs_seo_quote_service( array $context, string $org_id, string $page_id ): array {
@@ -1572,8 +1587,10 @@ function nwcs_seo_quote_service( array $context, string $org_id, string $page_id
 			'image'            => $context['image']['url'] ?? '',
 			'url'              => $context['url'],
 			'provider'         => array( '@id' => $org_id ),
-			// Hizmet bolgesi yazilmaz: sitelerin teslimat sayfalari farkli
-			// bolgeler soyluyor (Koçist: Istanbul ve Trakya); uydurulmaz.
+			// Hizmet bolgesi yalnizca site sahibi SEO sekmesinde girdiyse
+			// (Firma Bilgisi -> Hizmet bolgesi); sitelerin teslimat bolgeleri
+			// farkli (Koçist: Istanbul ve Trakya), eklenti uydurmaz.
+			'areaServed'       => nwcs_seo_area_served( nwcs_seo_org_data()['area_served'] ),
 			'mainEntityOfPage' => array( '@id' => $page_id ),
 			'subjectOf'        => nwcs_seo_product_video( $context ),
 		)
