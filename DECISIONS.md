@@ -2532,3 +2532,16 @@ kocist.com.tr'nin hemen ardından çıksın. Yalnızca tema; ortak eklentiye
   sayfasında WebPage `dateModified` (`inc/seo-extra.php`) aynı kaynaktan. Panelde
   yalnızca gizli sayfa alanı kaydedilince WordPress sayfasının tarihi değişmez; tarih
   uydurulmaz, elle de ileri alınmaz.
+
+## kavakkeresteci: rehberler Aralık turu (2026-12-01)
+
+Hedef: Koçist'ten hemen sonra 1. sıra (kocist.com.tr önde kalır). 1 Aralık ölçümünde
+olmadığımız sorgular için dört rehber genişletildi (her biri uzman alt ajan taslağı,
+ardından denetçi kontrolü): kavak kereste fiyatları (Aralık 2026, m³ aralığından
+hesaplanmış adet tablosu), paletlik/sandıklık/ambalajlık kereste (tek sayfa, slug
+aynı), palet takozu (takoz rehberine), kereste metreküp hesaplama (hazır tablolar;
+hesap makinesi yok, önceki karar). Fiyat kaynağı kocist.com.tr kavak kategorisi
+(8.500–12.500 TL/m³ KDV hariç, 1 Aralık'ta kontrol edildi). Sevk süresi yazılmadı
+(sitede 3–5 iş günü, kocist'te stokluda aynı gün; sahibine soruldu).
+KK_REHBER_VERSION 3. Kurulum, sayfa metni yeni sürümle zaten aynıysa sayfayı
+sahiplenir (yalnızca ilk kurulumda değil).
