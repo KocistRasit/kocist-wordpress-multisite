@@ -42,7 +42,7 @@ function nwcs_llms_full_maybe_serve( WP $wp ): void {
  */
 function nwcs_llms_full_text(): string {
 	$lines = array( rtrim( nwcs_seo_llms_text() ) );
-	$lines = array_merge( $lines, nwcs_llms_full_product_lines(), nwcs_llms_full_manifest_product_lines(), nwcs_llms_full_post_lines() );
+	$lines = array_merge( $lines, nwcs_llms_full_product_lines(), nwcs_llms_full_manifest_product_lines(), nwcs_llms_full_article_page_lines(), nwcs_llms_full_post_lines() );
 
 	return implode( "\n", $lines ) . "\n";
 }
@@ -167,6 +167,36 @@ function nwcs_llms_full_manifest_product_lines(): array {
 
 			$lines[] = '';
 		}
+	}
+
+	return $lines;
+}
+
+/**
+ * Rehber sayfalarinin (makale niteligindeki WordPress sayfalari) tam metni.
+ *
+ * @return string[]
+ */
+function nwcs_llms_full_article_page_lines(): array {
+	$lines = array();
+
+	foreach ( nwcs_seo_article_pages() as $page ) {
+		$text = trim( nwcs_product_feed_long_text( nwcs_llms_full_post_html( $page ) ) );
+
+		if ( '' === $text ) {
+			continue;
+		}
+
+		if ( ! $lines ) {
+			$lines = array( '', '## Rehberler (tam metin)', '' );
+		}
+
+		$lines[] = sprintf( '### [%s](%s)', nwcs_seo_clean( get_the_title( $page ) ), get_permalink( $page ) );
+		$lines[] = '';
+		$lines[] = 'Son güncelleme: ' . get_the_modified_date( 'Y-m-d', $page );
+		$lines[] = '';
+		$lines[] = $text;
+		$lines[] = '';
 	}
 
 	return $lines;

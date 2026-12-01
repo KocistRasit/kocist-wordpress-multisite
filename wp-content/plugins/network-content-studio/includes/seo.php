@@ -2243,6 +2243,20 @@ function nwcs_seo_llms_text(): string {
 		$lines = array_merge( $lines, nwcs_cat_faq_llms_lines() );
 	}
 
+	// Makale niteligindeki duz WordPress sayfalari (rehberler).
+	$articles = nwcs_seo_article_pages();
+
+	if ( $articles ) {
+		$lines[] = '';
+		$lines[] = '## Rehberler';
+		$lines[] = '';
+
+		foreach ( $articles as $page ) {
+			$excerpt = nwcs_seo_clean( nwcs_seo_post_text( $page ), 140 );
+			$lines[] = sprintf( '- [%s](%s)%s', nwcs_seo_clean( get_the_title( $page ) ), get_permalink( $page ), '' !== $excerpt ? ': ' . $excerpt : '' );
+		}
+	}
+
 	$posts = get_posts(
 		array(
 			'post_type'      => 'post',
@@ -2279,6 +2293,41 @@ function nwcs_seo_llms_text(): string {
 	}
 
 	return implode( "\n", $lines ) . "\n";
+}
+
+/**
+ * Manifestte olmayan, temanin makale saydigi (nwcs_seo_page_is_article)
+ * yayindaki WordPress sayfalari: rehberler. Arama motorlarindan cikarilan
+ * sayfalar ve manifest adresleri haric; menu sirasi, sonra baslik.
+ *
+ * @return WP_Post[]
+ */
+function nwcs_seo_article_pages(): array {
+	if ( ! has_filter( 'nwcs_seo_page_is_article' ) ) {
+		return array();
+	}
+
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+			'post__not_in'   => array_map( 'intval', nwcs_seo_excluded_page_ids() ),
+			'no_found_rows'  => true,
+		)
+	);
+
+	return array_values(
+		array_filter(
+			$pages,
+			static function ( WP_Post $page ): bool {
+				$path = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $page ), PHP_URL_PATH ) );
+
+				return '' === nwcs_seo_page_for_path( $path ) && (bool) apply_filters( 'nwcs_seo_page_is_article', false, $page, array() );
+			}
+		)
+	);
 }
 
 /**
