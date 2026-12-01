@@ -767,3 +767,142 @@ function kr_favicon(): void {
  */
 add_filter( 'wp_speculation_rules_configuration', '__return_null' );
 remove_action( 'wp_head', 'rsd_link' );
+
+/* ====================================================================== *
+ * Olcum: Google Analytics 4 ve cerez onayi
+ *
+ * Olcum kimligi panelden (SEO ve GEO -> Varsayilanlar -> GA4 olcum kimligi);
+ * koda yazilmaz. Kimlik yoksa, canli (production) ortam degilse ya da
+ * duzenleme yetkili kullanici oturum aciksa hicbir etiket ve cerez seridi
+ * basilmaz. Google Consent Mode v2: varsayilan her sey 'denied'; gtag.js
+ * ziyaretci seritte "Kabul et" demeden yuklenmez (onaysiz istek gitmez).
+ * Secim tarayicida ('kr-cerez': kabul | red) tutulur. Olaylar: site.js
+ * (click_phone, click_whatsapp, click_email, open_quote_form) ve teklif
+ * formunun basari ekrani (generate_lead).
+ * ====================================================================== */
+
+function kr_analytics_id(): string {
+	if ( ! function_exists( 'nwcs_seo_ga4_id' ) || 'production' !== wp_get_environment_type() ) {
+		return '';
+	}
+
+	if ( is_user_logged_in() && current_user_can( 'edit_posts' ) ) {
+		return '';
+	}
+
+	return nwcs_seo_ga4_id();
+}
+
+add_action( 'wp_head', 'kr_analytics_head', 2 );
+function kr_analytics_head(): void {
+	$id = kr_analytics_id();
+
+	if ( '' === $id ) {
+		return;
+	}
+	?>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ window.dataLayer.push( arguments ); }
+gtag( 'consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' } );
+window.krAnalyticsStart = function () {
+	if ( window.krAnalyticsStarted ) { return; }
+	window.krAnalyticsStarted = true;
+	gtag( 'consent', 'update', { analytics_storage: 'granted' } );
+	gtag( 'js', new Date() );
+	gtag( 'config', <?php echo wp_json_encode( $id ); ?> );
+	var s = document.createElement( 'script' );
+	s.async = true;
+	s.src = 'https://www.googletagmanager.com/gtag/js?id=' + <?php echo wp_json_encode( rawurlencode( $id ) ); ?>;
+	document.head.appendChild( s );
+};
+try { if ( 'kabul' === localStorage.getItem( 'kr-cerez' ) ) { window.krAnalyticsStart(); } } catch ( e ) {}
+</script>
+	<?php
+}
+
+/**
+ * Cerez tercihi seridi: yalnizca olcum kodu basildiginda ve secim
+ * yapilmamissa gorunur. Cerez politikasi sayfasi (/cerez-politikasi/)
+ * varsa baglanti verilir.
+ */
+add_action( 'wp_footer', 'kr_cookie_bar', 5 );
+function kr_cookie_bar(): void {
+	if ( '' === kr_analytics_id() ) {
+		return;
+	}
+
+	$policy = get_page_by_path( 'cerez-politikasi' );
+	$policy = ( $policy instanceof WP_Post && 'publish' === $policy->post_status ) ? get_permalink( $policy ) : '';
+	?>
+<div data-kr-cerez-bar class="kr-cerez" role="region" aria-label="Çerez tercihi" hidden>
+	<p class="kr-cerez__text">
+		Ziyaret istatistikleri için Google Analytics çerezlerini yalnızca onayınızla kullanıyoruz.
+		<?php if ( $policy ) : ?>
+			<a href="<?php echo esc_url( $policy ); ?>">Çerez politikası</a>
+		<?php endif; ?>
+	</p>
+	<div class="kr-cerez__actions">
+		<button type="button" class="btn btn--sm btn--outline" data-kr-cerez="red">Reddet</button>
+		<button type="button" class="btn btn--sm btn--mark" data-kr-cerez="kabul">Kabul et</button>
+	</div>
+</div>
+<script>
+( function () {
+	var bar = document.querySelector( '[data-kr-cerez-bar]' );
+	var choice = '';
+	try { choice = localStorage.getItem( 'kr-cerez' ) || ''; } catch ( e ) {}
+	if ( ! bar || choice ) { return; }
+	bar.hidden = false;
+	bar.addEventListener( 'click', function ( event ) {
+		var btn = event.target.closest( '[data-kr-cerez]' );
+		if ( ! btn ) { return; }
+		var value = btn.getAttribute( 'data-kr-cerez' );
+		try { localStorage.setItem( 'kr-cerez', value ); } catch ( e ) {}
+		bar.hidden = true;
+		if ( 'kabul' === value && window.krAnalyticsStart ) { window.krAnalyticsStart(); }
+	} );
+}() );
+</script>
+	<?php
+}
+
+/**
+ * Seridin gorunumu (Tailwind derlemesi disinda; yalnizca serit basildiginda).
+ */
+add_action( 'wp_enqueue_scripts', 'kr_cookie_bar_style', 20 );
+function kr_cookie_bar_style(): void {
+	if ( '' === kr_analytics_id() ) {
+		return;
+	}
+
+	wp_add_inline_style(
+		'kr-tailwind',
+		'.kr-cerez{position:fixed;inset-inline:1rem;bottom:1rem;z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;max-width:44rem;margin-inline:auto;padding:1rem 1.25rem;background:var(--color-paper);color:var(--color-ink);border-top:4px solid var(--color-mark);box-shadow:0 10px 30px rgb(0 0 0/.18)}'
+		. '.kr-cerez[hidden]{display:none}.kr-cerez__text{flex:1 1 18rem;margin:0;font-size:.9375rem;line-height:1.5}.kr-cerez__actions{display:flex;gap:.5rem}'
+	);
+}
+
+/**
+ * Teklif formu basari ekraninda bir kez 'generate_lead'. Ayni gonderim
+ * (?teklif= anahtari) sayfa yenilenince tekrar sayilmaz. Kisisel veri
+ * gonderilmez; yalnizca secilen urun adi.
+ */
+function kr_analytics_lead( array $state ): void {
+	if ( '' === kr_analytics_id() || empty( $state['success'] ) ) {
+		return;
+	}
+
+	$token = isset( $_GET['teklif'] ) ? sanitize_key( wp_unslash( $_GET['teklif'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	?>
+<script>
+( function () {
+	var key = 'kr-lead-' + <?php echo wp_json_encode( $token ); ?>;
+	try { if ( sessionStorage.getItem( key ) ) { return; } sessionStorage.setItem( key, '1' ); } catch ( e ) {}
+	if ( 'function' === typeof window.gtag ) {
+		window.gtag( 'event', 'generate_lead', { form: 'teklif', product: <?php echo wp_json_encode( (string) ( $state['values']['product'] ?? '' ) ); ?> } );
+	}
+}() );
+</script>
+	<?php
+}

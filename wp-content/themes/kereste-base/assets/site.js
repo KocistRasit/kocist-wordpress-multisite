@@ -220,4 +220,53 @@
 			}
 		} );
 	} );
+	/* ---------------- Olcum olaylari (GA4) ----------------
+	 * Yalnizca sitede olcum kodu varsa (panelde GA4 kimligi girildiyse,
+	 * functions.php kr_analytics_head) window.gtag tanimlidir; yoksa hicbir
+	 * sey yapilmaz. Onay verilmeden gtag.js yuklenmez: olaylar sirada bekler,
+	 * onaysiz hicbir veri gitmez. Kisisel veri (numara, ad) gonderilmez.
+	 */
+	document.addEventListener( 'click', function ( event ) {
+		if ( 'function' !== typeof window.gtag || ! event.target.closest ) {
+			return;
+		}
+
+		var where = function ( el ) {
+			var marked = el.closest( '[data-konum]' );
+
+			if ( marked ) {
+				return marked.getAttribute( 'data-konum' );
+			}
+
+			return el.closest( 'header' ) ? 'ust_menu' : el.closest( 'footer' ) ? 'alt_bilgi' : el.closest( 'dialog' ) ? 'teklif_penceresi' : 'sayfa';
+		};
+
+		var quote = event.target.closest( '[data-kr-quote]' );
+
+		if ( quote ) {
+			window.gtag( 'event', 'open_quote_form', { product: quote.getAttribute( 'data-kr-product-name' ) || '', location: where( quote ) } );
+			return;
+		}
+
+		var link = event.target.closest( 'a[href]' );
+
+		if ( ! link ) {
+			return;
+		}
+
+		var href = link.getAttribute( 'href' ) || '';
+		var name = '';
+
+		if ( 0 === href.indexOf( 'tel:' ) ) {
+			name = 'click_phone';
+		} else if ( /wa\.me\/|whatsapp\.com/i.test( href ) ) {
+			name = 'click_whatsapp';
+		} else if ( 0 === href.indexOf( 'mailto:' ) ) {
+			name = 'click_email';
+		}
+
+		if ( name ) {
+			window.gtag( 'event', name, { location: where( link ) } );
+		}
+	} );
 }() );

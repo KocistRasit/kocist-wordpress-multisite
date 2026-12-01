@@ -262,6 +262,7 @@ function nwcs_seo_site_page( array $defaults ): array {
 				'label'  => 'Varsayılanlar',
 				'fields' => array(
 					'share_image' => $field( 'share_image', 'Varsayılan paylaşım görseli', 'image', 'Kendi görseli olmayan sayfalar paylaşılınca bu görünür. En iyi boyut 1200 × 630.' ),
+					'ga4_id'      => $field( 'ga4_id', 'Google Analytics 4 ölçüm kimliği', 'text', 'G- ile başlar, örn. G-AB12CD34EF. Boşsa sitede hiçbir ölçüm kodu ve çerez şeridi yüklenmez. Kod, ziyaretçi çerez şeridinde "Kabul et" demeden yüklenmez. Şimdilik kereste temaları (İthal ve Kavak Keresteci) kullanır.' ),
 				),
 			),
 		),

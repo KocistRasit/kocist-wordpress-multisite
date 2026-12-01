@@ -1033,6 +1033,16 @@ function nwcs_seo_post_text( WP_Post $post ): string {
  * ====================================================================== */
 
 /**
+ * Sitenin GA4 olcum kimligi (SEO ve GEO -> Varsayilanlar). Gecersiz ya da
+ * bossa bos doner; tema o zaman hicbir olcum kodu basmaz.
+ */
+function nwcs_seo_ga4_id(): string {
+	$id = strtoupper( trim( (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'defaults', 'ga4_id' ) ) );
+
+	return preg_match( '/^G-[A-Z0-9]{4,20}$/', $id ) ? $id : '';
+}
+
+/**
  * Firma bilgisi: panelde girilen degerler; bos olanlar yazilmaz.
  */
 function nwcs_seo_org_data(): array {

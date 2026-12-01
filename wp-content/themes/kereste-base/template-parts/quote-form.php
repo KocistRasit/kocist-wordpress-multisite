@@ -49,6 +49,7 @@ $field = static function ( string $key, string $title, string $type, bool $requi
 ?>
 <?php if ( $state['success'] ) : ?>
 
+	<?php kr_analytics_lead( $state ); ?>
 	<div role="status">
 		<<?php echo $heading; // phpcs:ignore ?> class="text-3xl" <?php nwcs_edit_attr( 'contact', 'form', 'success_title' ); ?>>
 			<?php echo esc_html( nwcs_field( 'contact', 'form', 'success_title' ) ); ?>
