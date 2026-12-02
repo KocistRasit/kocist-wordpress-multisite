@@ -2583,3 +2583,39 @@ fiyatını alsın.
   `nwcs_product_feed_pool_price` süzgeciyle kapatılabilir.
 - Sitenin görünümü, şema ve site haritası değişmedi. Yerel Docker/PHP olmadığından
   sözdizimi yerelde denetlenemedi; canlıda deploy sonrası adet ve fiyat doğrulanacak.
+
+## Koçist: euro ölçü palet + ISPM-15 tek ana sayfa, pergola eki, EPAL yok (Koçist 0.9.9, NWCS 0.34.14, 2 Aralık 2026)
+
+Raşit onayı (yol haritası madde 3 ve 4, onay listesi madde 17'nin devamı). Kategori
+adı, giriş metni ve sorular havuzda (ağ yönetimi); kategori ve ürün sayfaları tema
+kodundan çizildiği için ekler temada (`inc/main-pages.php`).
+
+- **Tek ana sayfa:** `/kategoriler/ambalaj/euro-palet/` (kısa adres kalır). H1 ve
+  arama başlığı "Euro Ölçü Palet ve ISPM-15 Isıl İşlemli Palet"; menüde ve yan
+  listede kategori adı "Euro Palet" kalır. Şu üç adres 301 ile ana sayfaya gider
+  (`kocist_merge_rules`, `template_redirect` 0, sorgu dizgesi korunur):
+  `/kategoriler/ambalaj/ispm-15-isil-islemli-palet/`, `/urun/euro-palet/`,
+  `/urun/ispm-15-isil-islemli-ahsap-palet/`. Ana sayfa (kategori) sitede yoksa
+  yönlendirme yapılmaz.
+- **Zincir yok:** ISPM-15 kategorisi menüden, yan listeden, site haritasından ve
+  llms.txt'ten çıkar; ürünü ana sayfada listelenir. İki ürünün adresi
+  `nwcs_product_url` süzgeciyle (NWCS 0.34.14) ana sayfadır: kart, ilgili ürünler,
+  arama, teklif sepeti, besleme ve llms.txt doğrudan ana sayfaya bağlanır. Ana
+  sayfada bu kartlar teklif formuna gider (sayfa kendine bağlanmaz). Panelde
+  yazılmış eski adresler `kocist_link` içinde ana sayfaya çevrilir. PR #39'un
+  canonical listesinden bu iki ürün çıktı (artık 301).
+- **Sorular:** `nwcs_cat_faq_public` süzgeci (NWCS 0.34.14). ISPM-15 kategorisinin
+  soruları ana sayfanın sorularının sonuna eklenir; euro palet sorularında zaten
+  cevabı olan üçü (fiyat, özel ölçü, karekod) atlanır. Sayfa, FAQPage ve llms.txt
+  aynı listeyi kullanır.
+- **Pergola:** `/kategoriler/dekorasyon/ahsap-pergola/` sayfasına onaylı giriş,
+  "Teras ve bahçe pergolası", örnek iş (7 x 2,5 m üstü kapalı teras pergolası),
+  "Neden KOÇİST?", 3 soru, arama başlığı ve açıklaması. Fotoğraf seçimi Raşit'te;
+  görsel basılmaz (yalnızca kod yorumu).
+- **EPAL:** KOÇİST'in EPAL lisansı yok. Kategori soruları, H1, giriş metni, arama
+  başlığı/açıklaması ve kategori/ürün sayfalarının JSON-LD'sinde büyük harfli
+  "EPAL" yazılmaz (`kocist_no_epal`: "Euro palet (EUR/EPAL)" → "Euro ölçü palet").
+  Blog yazıları ve ürün adları (ör. "Dökme Epal Çiviler") veritabanı içeriği;
+  koddan değiştirilmedi.
+- Ekler kodda olduğu için paneldeki arama başlığı/açıklaması ve alt metin bu iki
+  sayfada geçersizdir; değiştirmek için `kocist_page_extras()` düzenlenir.

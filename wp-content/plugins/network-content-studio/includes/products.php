@@ -982,7 +982,18 @@ function nwcs_product_url( string $slug, ?int $blog_id = null ): string {
 		return '';
 	}
 
-	return get_home_url( $blog_id ?? get_current_blog_id(), '/urun/' . $slug . '/' );
+	$blog_id = $blog_id ?? get_current_blog_id();
+
+	/**
+	 * Urunun sitedeki adresi. Tema, sayfasi baska bir ana sayfaya kalici
+	 * yonlenen urunun kartlarini, beslemesini ve aramasini dogrudan o ana
+	 * sayfaya baglayabilir (yonlendirme zinciri olusmaz). Varsayilan /urun/<slug>/.
+	 *
+	 * @param string $url
+	 * @param string $slug
+	 * @param int    $blog_id
+	 */
+	return (string) apply_filters( 'nwcs_product_url', get_home_url( $blog_id, '/urun/' . $slug . '/' ), $slug, $blog_id );
 }
 
 /**

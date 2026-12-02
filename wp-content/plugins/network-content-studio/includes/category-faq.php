@@ -279,6 +279,17 @@ function nwcs_cat_faq_public( string $slug, ?int $blog_id = null, int $limit = 0
 		}
 	}
 
+	/**
+	 * Kategorinin bu sitede gorunen sorulari. Tema iki kategoriyi tek ana
+	 * sayfada birlestirdiginde sorulari orada toplayabilir, yonlenen kategorinin
+	 * listesini bosaltabilir (sayfa, FAQPage ve llms.txt ayni listeyi kullanir).
+	 *
+	 * @param array<int, array{question:string, answer:string}> $items
+	 * @param string $slug
+	 * @param int    $blog_id
+	 */
+	$items = array_values( (array) apply_filters( 'nwcs_cat_faq_public', $items, $slug, $blog_id ) );
+
 	return $limit > 0 ? array_slice( $items, 0, $limit ) : $items;
 }
 
