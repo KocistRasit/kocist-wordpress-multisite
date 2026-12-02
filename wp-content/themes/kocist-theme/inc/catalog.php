@@ -1048,10 +1048,68 @@ function kocist_catalog_seo_pages( array $pages ): array {
 			// Urun videosu: Product'a VideoObject olarak eklenir (sayfadaki galeriyle ayni video).
 			'video'        => (array) ( $product['video'] ?? array() ),
 			'trail'        => $product_trails[ $place ],
+			// Tek urunlu kategorinin kopyasi olan urun sayfasi: ana sayfa kategori.
+			'canonical'    => kocist_catalog_duplicate_of( (string) $product['url'] ),
 		);
 	}
 
 	return $pages;
+}
+
+/**
+ * Ayni aramada kategorisiyle yarisan urun sayfalari (Raşit onayi, 01.12.2026,
+ * madde 17). Kategori tek urun listeliyor ve ikisi ayni basligi tasiyor;
+ * urun sayfasi acik kalir, canonical kategoriyi gosterir ve site haritasindan
+ * cikar (eklenti, nwcs_seo_page_canonical). Anahtar urunun bu sitedeki yolu.
+ *
+ * @return array<string, string> urun yolu => ana sayfa (kategori) yolu
+ */
+function kocist_catalog_duplicate_map(): array {
+	return array(
+		'/urun/euro-palet/'                       => '/kategoriler/ambalaj/euro-palet/',
+		'/urun/ispm-15-isil-islemli-ahsap-palet/' => '/kategoriler/ambalaj/ispm-15-isil-islemli-palet/',
+		'/urun/ahsap-cam-tasima-sehpasi/'         => '/kategoriler/ambalaj/cam-tasima-sehpasi/',
+		'/urun/ahsap-cita-cam-ladin-2x4-cm/'      => '/kategoriler/kereste/ahsap-cita/',
+	);
+}
+
+/**
+ * Urun sayfasinin canonical olarak gosterecegi kategori adresi; yoksa bos.
+ * Kategori artik bu sitede yoksa (adresi degisti, kaldirildi) bos doner:
+ * olmayan sayfaya canonical verilmez.
+ */
+function kocist_catalog_duplicate_of( string $url ): string {
+	static $categories = null;
+
+	// Site kokune gore yol (alt dizindeki yerel kopyada /kocist/ oneki atilir).
+	$relative = static function ( string $address ): string {
+		$path = (string) wp_parse_url( $address, PHP_URL_PATH );
+		$home = untrailingslashit( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ) );
+
+		if ( '' !== $home && str_starts_with( $path, $home . '/' ) ) {
+			$path = substr( $path, strlen( $home ) );
+		}
+
+		return trailingslashit( '/' . ltrim( $path, '/' ) );
+	};
+
+	$target = kocist_catalog_duplicate_map()[ $relative( $url ) ] ?? '';
+
+	if ( '' === $target ) {
+		return '';
+	}
+
+	if ( null === $categories ) {
+		$categories = array();
+
+		foreach ( kocist_catalog_groups() as $group ) {
+			foreach ( $group['subs'] as $sub ) {
+				$categories[ $relative( (string) $sub['url'] ) ] = (string) $sub['url'];
+			}
+		}
+	}
+
+	return $categories[ $target ] ?? '';
 }
 
 /**
