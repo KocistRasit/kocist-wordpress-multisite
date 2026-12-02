@@ -25,6 +25,9 @@ $quote_url = kocist_link( '#teklif' );
 // Panelde bu kategori ya da grup icin ayri sayfa varsa (kat-<slug>, grp-<slug>).
 $page_key = $group ? kocist_catalog_page_key( $group['slug'], $sub['slug'] ?? '' ) : '';
 $lead     = $page_key ? trim( (string) nwcs_field( $page_key, 'head', 'lead' ) ) : '';
+// Kategori eki (inc/main-pages.php): kodda yazilan giris metni paneldekinin yerine gecer.
+$sub_slug = (string) ( $args['sub']['slug'] ?? '' );
+$lead     = trim( (string) ( kocist_page_extra( $sub_slug, 'lead' ) ?? $lead ) );
 
 get_header();
 
@@ -83,7 +86,8 @@ if ( ! $group ) :
 	<?php
 else :
 	$products = kocist_catalog_products_in( $group['slug'], $sub['slug'] ?? '' );
-	$title    = $sub['name'] ?? $group['name'];
+	// Ana sayfanin basligi kategori adindan genis olabilir ('heading', inc/main-pages.php).
+	$title    = kocist_no_epal_on( $sub_slug, (string) ( $sub['heading'] ?? $sub['name'] ?? $group['name'] ) );
 	?>
 	<div class="k-pagehead k-pagehead--browse">
 		<div class="k-wrap">
@@ -104,7 +108,7 @@ else :
 			}
 			?>
 			<h1 class="k-pagehead__title" <?php nwcs_edit_attr( $title_edit[0], $title_edit[1], $title_edit[2], $title_edit[3], $title_edit[4] ); ?>><?php echo esc_html( $title ); ?></h1>
-			<p class="k-pagehead__sub" <?php nwcs_edit_attr( $lead_edit[0], $lead_edit[1], $lead_edit[2] ); ?>><?php echo esc_html( $lead ); ?></p>
+			<p class="k-pagehead__sub" <?php nwcs_edit_attr( $lead_edit[0], $lead_edit[1], $lead_edit[2] ); ?>><?php echo esc_html( kocist_no_epal_on( $sub_slug, $lead ) ); ?></p>
 		</div>
 	</div>
 
@@ -179,6 +183,7 @@ else :
 			</aside>
 
 			<div class="k-browse__main">
+			<?php kocist_extra_blocks( $sub_slug, 'before' ); ?>
 			<?php if ( $products ) : ?>
 				<ul class="k-plist" <?php if ( $page_key ) { nwcs_edit_attr( $page_key, 'products', 'pool' ); } ?>>
 					<?php
@@ -205,6 +210,8 @@ else :
 				</div>
 			<?php endif; ?>
 
+			<?php kocist_extra_blocks( $sub_slug, 'after' ); ?>
+
 			<?php
 			/*
 			 * Sorular urunlerin altinda (#sss). Kategori sayfasi: kategorinin
@@ -217,10 +224,13 @@ else :
 			if ( $sub ) {
 				$faq_slug = (string) $sub['slug'];
 				$faq_rows = function_exists( 'nwcs_cat_faq_public' ) ? nwcs_cat_faq_public( $faq_slug ) : array();
+				// Kodda eklenen sorularin baglantisi yalnizca burada (inc/main-pages.php).
+				$faq_rows = kocist_faq_with_links( $faq_slug, $faq_rows );
 				$faq_attr = static function () use ( $faq_slug ): void {
 					nwcs_cat_faq_attr( $faq_slug );
 				};
-				$faq_links = false;
+				// Kodda eklenen sorularda [yazi](/adres/) baglanti olabilir (inc/main-pages.php).
+				$faq_links = (bool) kocist_page_extra( $faq_slug, 'faq' );
 			} else {
 				$faq_rows  = kocist_page_faq_rows( $page_key );
 				$faq_links = true;

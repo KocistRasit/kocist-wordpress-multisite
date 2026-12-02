@@ -166,6 +166,9 @@ function kocist_catalog_groups(): array {
 		);
 	}
 
+	// Tek ana sayfaya katilan kategori agactan cikar; ana sayfaya basligi eklenir (inc/main-pages.php).
+	$groups = kocist_merged_groups( $groups );
+
 	return $groups;
 }
 
@@ -254,7 +257,8 @@ function kocist_catalog_products(): array {
 	foreach ( nwcs_site_products() as $product ) {
 		$place            = function_exists( 'nwcs_product_place' ) ? nwcs_product_place( $product, get_current_blog_id() ) : array( 'parent' => null, 'child' => null );
 		$group            = (string) $place['parent'];
-		$sub              = (string) $place['child'];
+		// Ana sayfaya katilan kategorinin urunu ana sayfada listelenir (inc/main-pages.php).
+		$sub              = kocist_merged_sub( $group, (string) $place['child'] );
 		$product['group'] = isset( $groups[ $group ] ) ? $group : '';
 		$product['sub']   = '' !== $product['group'] && isset( $groups[ $group ]['subs'][ $sub ] ) ? $sub : '';
 		$products[]       = $product;
@@ -366,7 +370,9 @@ function kocist_product_card( array $product, bool $show_kind = false, bool $gro
 	$groups   = kocist_catalog_groups();
 	$group    = $groups[ $product['group'] ?? '' ] ?? null;
 	$sub_item = $group['subs'][ $product['sub'] ?? '' ] ?? null;
-	$has_page = kocist_product_has_page( $product );
+	// Adresi goruntulenen sayfanin kendisi olan urun (ana sayfaya yonlenen urun,
+	// ana sayfada; inc/main-pages.php) kendine baglanmaz: kart teklif formuna gider.
+	$has_page = kocist_product_has_page( $product ) && ! kocist_is_current_url( (string) ( $product['url'] ?? '' ) );
 	$href     = $has_page ? $product['url'] : kocist_quote_url( $product );
 	$kind     = $show_kind ? (string) ( $sub_item['name'] ?? ( $group_fallback ? ( $group['name'] ?? '' ) : '' ) ) : '';
 	?>
@@ -680,6 +686,18 @@ function kocist_catalog_seo_custom( string $group, string $sub = '' ): array {
 
 	$custom['title']       = $clean( nwcs_field( $key, 'seo', 'title', '' ) );
 	$custom['description'] = $clean( nwcs_field( $key, 'seo', 'description', '' ) );
+
+	// Kategori eki (inc/main-pages.php) paneldeki degerin yerine gecer.
+	foreach ( array( 'title' => 'seo_title', 'description' => 'seo_description' ) as $field => $extra ) {
+		$value = trim( (string) kocist_page_extra( $sub, $extra ) );
+
+		if ( '' !== $value ) {
+			$custom[ $field ] = $value;
+		}
+	}
+
+	$custom['title']       = kocist_no_epal_on( $sub, $custom['title'] );
+	$custom['description'] = kocist_no_epal_on( $sub, $custom['description'] );
 	$image                 = (int) nwcs_field( $key, 'seo', 'image', 0 );
 	$custom['image']       = $image > 0 && wp_attachment_is_image( $image ) ? $image : 0;
 
@@ -889,7 +907,8 @@ function kocist_catalog_item_list( string $group, string $sub = '' ): array {
 	$items = array();
 
 	foreach ( kocist_catalog_products_in( $group, $sub ) as $card ) {
-		if ( kocist_product_has_page( $card ) ) {
+		// Ana sayfaya yonlenen urunun adresi kategori sayfasinin kendisi: listeye girmez.
+		if ( kocist_product_has_page( $card ) && ! kocist_is_merged_product( $card ) ) {
 			$items[] = array( 'url' => $card['url'], 'name' => kocist_card_title( $card ) );
 		}
 	}
@@ -991,7 +1010,8 @@ function kocist_catalog_seo_pages( array $pages ): array {
 			$custom = kocist_catalog_seo_custom( $group['slug'], $sub['slug'] );
 			$page   = array(
 				'url'         => $sub['url'],
-				'name'        => $sub['name'],
+				// Sayfadaki basligin aynisi (ana sayfada kategori adindan genis, inc/main-pages.php).
+				'name'        => kocist_no_epal_on( (string) $sub['slug'], (string) ( $sub['heading'] ?? $sub['name'] ) ),
 				'description' => '' !== $custom['description'] ? $custom['description'] : (
 					$count
 						? sprintf( '%s kategorisinde %d ürün. Ölçü ve adede göre fiyat için bize ulaşın.', $sub['name'], $count )
@@ -1014,7 +1034,8 @@ function kocist_catalog_seo_pages( array $pages ): array {
 
 	// Urun detay sayfalari: WordPress sorgusu bunlari yazi listesi sanmasin.
 	foreach ( kocist_catalog_products() as $product ) {
-		if ( ! kocist_product_has_page( $product ) ) {
+		// Ana sayfaya 301 ile yonlenen urun sayfasi bildirilmez (site haritasi, llms.txt).
+		if ( ! kocist_product_has_page( $product ) || kocist_is_merged_product( $product ) ) {
 			continue;
 		}
 
@@ -1065,9 +1086,9 @@ function kocist_catalog_seo_pages( array $pages ): array {
  * @return array<string, string> urun yolu => ana sayfa (kategori) yolu
  */
 function kocist_catalog_duplicate_map(): array {
+	// Euro palet ve ISPM-15 urun sayfalari 02.12.2026'dan beri canonical degil,
+	// 301 ile tek ana sayfaya gider (inc/main-pages.php, kocist_merge_rules).
 	return array(
-		'/urun/euro-palet/'                       => '/kategoriler/ambalaj/euro-palet/',
-		'/urun/ispm-15-isil-islemli-ahsap-palet/' => '/kategoriler/ambalaj/ispm-15-isil-islemli-palet/',
 		'/urun/ahsap-cam-tasima-sehpasi/'         => '/kategoriler/ambalaj/cam-tasima-sehpasi/',
 		'/urun/ahsap-cita-cam-ladin-2x4-cm/'      => '/kategoriler/kereste/ahsap-cita/',
 	);

@@ -43,6 +43,7 @@ if ( ! function_exists( 'nwcs_field' ) ) {
 
 require_once __DIR__ . '/inc/blog.php';
 require_once __DIR__ . '/inc/catalog.php';
+require_once __DIR__ . '/inc/main-pages.php';
 require_once __DIR__ . '/inc/katalog.php';
 require_once __DIR__ . '/inc/quote.php';
 require_once __DIR__ . '/inc/form.php';
@@ -898,6 +899,10 @@ function kocist_link( $url, string $fallback = '' ): string {
 	if ( '' === $url ) {
 		return '#';
 	}
+
+	// Tek ana sayfaya 301 ile yonlenen adres (inc/main-pages.php): baglanti
+	// dogrudan ana sayfaya gider, zincir olmaz.
+	$url = kocist_merged_link( $url );
 
 	if ( str_starts_with( $url, '#' ) && '#' !== $url ) {
 		$targets = kocist_anchor_targets();
