@@ -2567,3 +2567,19 @@ gösterir ve site haritalarından çıkar:
   yoksa canonical yazılmaz.
 - Birden çok ürün listeleyen kategoriler (ör. Ahşap Takoz) gerçek kopya sayılmadı;
   canonical verilmedi. Blog yazıları canonical almaz, ana sayfaya bağlantı verir.
+
+## Ürün beslemesi: site fiyatı gizliyse havuz fiyatı (NWCS 0.34.13, 2 Aralık 2026)
+
+Durum: kocist.com.tr'de fiyatı olan her üründe Koçist'e özel "Fiyatı bu sitede
+değiştir" işareti boş fiyatla konmuş (sitede "Teklif al"); havuzdaki fiyatlar duruyor.
+`urunler.xml` sitedeki fiyatı okuyup fiyatsız ürünü atladığından Ailways'e boş dosya
+gidiyordu (adet 0). Kullanıcı kararı: sitede "Teklif al" kalsın, aktarıcı havuz
+fiyatını alsın.
+
+- `nwcs_site_products()` satırına `pool_price` (havuz fiyatı, tek biçim) eklendi.
+- Besleme fiyatı `nwcs_product_feed_source_price()`: sitede fiyat varsa o (site
+  istisnası farklı tutar yazıyorsa o kazanır); yoksa havuz fiyatı. Fiyatlı-ürün
+  süzgeci ve `fiyat` alanı bunu kullanır. `NWCS_PRODUCT_FEED_POOL_PRICE` /
+  `nwcs_product_feed_pool_price` süzgeciyle kapatılabilir.
+- Sitenin görünümü, şema ve site haritası değişmedi. Yerel Docker/PHP olmadığından
+  sözdizimi yerelde denetlenemedi; canlıda deploy sonrası adet ve fiyat doğrulanacak.

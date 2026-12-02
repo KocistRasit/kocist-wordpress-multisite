@@ -937,6 +937,9 @@ function nwcs_site_products( ?int $blog_id = null ): array {
 			'price'       => $price,
 			'has_price'   => '' !== trim( $price ),
 			'price_label' => '' !== trim( $price ) ? $price : 'Teklif al',
+			// Havuzdaki fiyat, site istisnasindan bagimsiz (urun beslemesi: site
+			// fiyati gizlese de aktariciya havuz fiyati gider).
+			'pool_price'  => nwcs_price_normalize( (string) $product['price'] ),
 			'image'       => $image,
 			'images'      => $images,
 			'url'         => nwcs_product_url( $slug, $blog_id ),
