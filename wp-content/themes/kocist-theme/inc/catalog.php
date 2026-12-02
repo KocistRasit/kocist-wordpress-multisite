@@ -696,8 +696,8 @@ function kocist_catalog_seo_custom( string $group, string $sub = '' ): array {
 		}
 	}
 
-	$custom['title']       = kocist_no_epal( $custom['title'] );
-	$custom['description'] = kocist_no_epal( $custom['description'] );
+	$custom['title']       = kocist_no_epal_on( $sub, $custom['title'] );
+	$custom['description'] = kocist_no_epal_on( $sub, $custom['description'] );
 	$image                 = (int) nwcs_field( $key, 'seo', 'image', 0 );
 	$custom['image']       = $image > 0 && wp_attachment_is_image( $image ) ? $image : 0;
 
@@ -1011,7 +1011,7 @@ function kocist_catalog_seo_pages( array $pages ): array {
 			$page   = array(
 				'url'         => $sub['url'],
 				// Sayfadaki basligin aynisi (ana sayfada kategori adindan genis, inc/main-pages.php).
-				'name'        => kocist_no_epal( (string) ( $sub['heading'] ?? $sub['name'] ) ),
+				'name'        => kocist_no_epal_on( (string) $sub['slug'], (string) ( $sub['heading'] ?? $sub['name'] ) ),
 				'description' => '' !== $custom['description'] ? $custom['description'] : (
 					$count
 						? sprintf( '%s kategorisinde %d ürün. Ölçü ve adede göre fiyat için bize ulaşın.', $sub['name'], $count )

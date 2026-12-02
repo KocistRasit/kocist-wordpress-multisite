@@ -13,9 +13,10 @@
  *    giris metni, arama basligi/aciklamasi, urun listesinin ustune ve altina
  *    metin bolumleri ve ek sorular. Ahsap pergola sayfasina onayli teras
  *    pergolasi bolumu burada.
- * 3. "EPAL" yazilmaz (KOÇİST'in EPAL lisansi yok): kategori sorulari, sayfa
- *    basligi, giris metni, arama aciklamasi ve kategori/urun sayfalarinin
- *    JSON-LD'si "euro ölçü palet" der (kocist_no_epal).
+ * 3. "EPAL" yazilmaz (KOÇİST'in EPAL lisansi yok): tek ana sayfanin sorulari,
+ *    basligi, giris metni, arama basligi/aciklamasi ve JSON-LD'si "euro ölçü
+ *    palet" der (kocist_no_epal_on). Baska sayfalardaki EPAL metni (civi
+ *    urunleri, blog) veritabani icerigidir; dokunulmaz.
  *
  * Kategori adlari, giris metinleri ve sorular havuzda (ag yonetimi, veritabani);
  * bu dosya yalnizca bu sitenin ciktisini duzenler, havuzdaki kayda dokunmaz.
@@ -89,10 +90,13 @@ function kocist_merge_rule_active( array $rule ): bool {
  * @return array<string, string>
  */
 function kocist_merged_paths(): array {
-	static $paths = null;
+	// Site basina saklanir (switch_to_blog ile baska siteye gecilse de dogru liste).
+	static $cache = array();
 
-	if ( null !== $paths ) {
-		return $paths;
+	$blog_id = get_current_blog_id();
+
+	if ( isset( $cache[ $blog_id ] ) ) {
+		return $cache[ $blog_id ];
 	}
 
 	// Havuz kategorileri 'init'ten sonra okunur; daha erken cagrida bos doner, saklanmaz.
@@ -112,7 +116,27 @@ function kocist_merged_paths(): array {
 		}
 	}
 
+	$cache[ $blog_id ] = $paths;
+
 	return $paths;
+}
+
+/**
+ * Kurallardan bu sitede etkin olanlar (ana sayfa kategorisi yerlesik).
+ *
+ * @return array<int, array>
+ */
+function kocist_active_merge_rules(): array {
+	return kocist_merged_paths() ? array_values( array_filter( kocist_merge_rules(), 'kocist_merge_rule_active' ) ) : array();
+}
+
+/**
+ * Alan adi karsilastirmasi: "www." oneki yok sayilir.
+ */
+function kocist_same_host( string $host ): bool {
+	$strip = static fn( string $value ): string => preg_replace( '/^www\./i', '', strtolower( $value ) );
+
+	return $strip( $host ) === $strip( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
 }
 
 /**
@@ -128,7 +152,7 @@ function kocist_merged_target( string $address ): string {
 
 	$host = (string) wp_parse_url( $address, PHP_URL_HOST );
 
-	if ( '' !== $host && $host !== (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) {
+	if ( '' !== $host && ! kocist_same_host( $host ) ) {
 		return '';
 	}
 
@@ -136,7 +160,19 @@ function kocist_merged_target( string $address ): string {
 		return '';
 	}
 
-	return kocist_merged_paths()[ kocist_site_path( $address ) ] ?? '';
+	$paths = kocist_merged_paths();
+	$path  = kocist_site_path( $address );
+
+	if ( isset( $paths[ $path ] ) ) {
+		return $paths[ $path ];
+	}
+
+	// Yonlenen kategorinin sayfalari (/kategoriler/.../page/2/): ana sayfanin ilk sayfasi.
+	if ( preg_match( '~^(/kategoriler/[^/]+/[^/]+/)page/\d+/$~', $path, $match ) && isset( $paths[ $match[1] ] ) ) {
+		return $paths[ $match[1] ];
+	}
+
+	return '';
 }
 
 /*
@@ -169,7 +205,7 @@ function kocist_merged_redirect(): void {
  * sayfaya sayfa basligi ('heading') eklenir. kocist_catalog_groups icinden.
  */
 function kocist_merged_groups( array $groups ): array {
-	foreach ( kocist_merge_rules() as $rule ) {
+	foreach ( kocist_active_merge_rules() as $rule ) {
 		if ( ! isset( $groups[ $rule['group'] ]['subs'][ $rule['into'] ] ) ) {
 			continue;
 		}
@@ -203,7 +239,8 @@ function kocist_merged_groups( array $groups ): array {
  * sayfada listelenir. Kural yoksa kategori aynen doner.
  */
 function kocist_merged_sub( string $group, string $sub ): string {
-	foreach ( kocist_merge_rules() as $rule ) {
+	// Kural etkin degilse (ana sayfa kategorisi sitede yok) urun yerinde kalir.
+	foreach ( kocist_active_merge_rules() as $rule ) {
 		if ( $rule['group'] === $group && $rule['sub'] === $sub ) {
 			return $rule['into'];
 		}
@@ -248,7 +285,7 @@ function kocist_merged_product_url( string $url, string $slug, int $blog_id ): s
 
 /**
  * Panelde yazilmis site ici baglanti (menu, alt bilgi, satir ici baglanti)
- * yonlenen bir adresi gosteriyorsa ana sayfa; capa (#sss) korunur. Degilse
+ * yonlenen bir adresi gosteriyorsa ana sayfa; sorgu ve capa (#sss) korunur. Degilse
  * adres aynen doner. kocist_link icinden.
  */
 function kocist_merged_link( string $url ): string {
@@ -258,10 +295,11 @@ function kocist_merged_link( string $url ): string {
 		return $url;
 	}
 
+	$query    = (string) wp_parse_url( $url, PHP_URL_QUERY );
 	$fragment = (string) wp_parse_url( $url, PHP_URL_FRAGMENT );
 	$address  = str_starts_with( trim( $url ), '/' ) ? $target : home_url( $target );
 
-	return $address . ( '' !== $fragment ? '#' . $fragment : '' );
+	return $address . ( '' !== $query ? '?' . $query : '' ) . ( '' !== $fragment ? '#' . $fragment : '' );
 }
 
 /* ------------------------------------------------------------------ */
@@ -280,11 +318,7 @@ function kocist_merged_faq( array $items, string $slug, int $blog_id ): array {
 		return $items;
 	}
 
-	foreach ( kocist_merge_rules() as $rule ) {
-		if ( ! kocist_merged_paths() ) {
-			break;
-		}
-
+	foreach ( kocist_active_merge_rules() as $rule ) {
 		if ( $slug === $rule['sub'] ) {
 			return array();
 		}
@@ -301,12 +335,19 @@ function kocist_merged_faq( array $items, string $slug, int $blog_id ): array {
 	}
 
 	// Sayfanin ek sorulari; havuzda ayni soru yazildiysa ikinci kez eklenmez.
+	// Cevap duz metin: urun sayfasindaki soru kutusu ve llms.txt de bu listeyi
+	// okur. Baglanti yalnizca kategori sayfasinda (kocist_faq_with_links).
 	$asked = array_flip( array_map( static fn( array $item ): string => sanitize_title( $item['question'] ), $items ) );
 
 	foreach ( (array) ( kocist_page_extras()[ $slug ]['faq'] ?? array() ) as $row ) {
 		if ( ! isset( $asked[ sanitize_title( $row['question'] ) ] ) ) {
-			$items[] = $row;
+			$items[] = array( 'question' => $row['question'], 'answer' => kocist_strip_inline_links( $row['answer'] ) );
 		}
+	}
+
+	// EPAL duzeltmesi yalnizca tek ana sayfanin (ve ona katilan kategorinin) sorularinda.
+	if ( ! kocist_is_main_sub( $slug ) ) {
+		return $items;
 	}
 
 	return array_map(
@@ -318,16 +359,28 @@ function kocist_merged_faq( array $items, string $slug, int $blog_id ): array {
 	);
 }
 
-/*
- * JSON-LD sorulari duz metin: ek sorulardaki [yazi](/adres/) baglantisi
- * semada yalnizca yazi olarak kalir (sayfada baglanti).
+/**
+ * Kategori sayfasindaki soru bolumu icin: kodda eklenen sorularin cevabi
+ * baglantili ([yazi](/adres/)) bicimiyle doner; digerleri aynen.
+ *
+ * @param array<int, array{question:string, answer:string}> $rows
  */
-add_filter( 'nwcs_seo_page_faq', 'kocist_seo_faq_plain', 20 );
-function kocist_seo_faq_plain( array $faq ): array {
-	return array_map(
-		static fn( array $item ): array => array( 'question' => (string) $item['question'], 'answer' => kocist_strip_inline_links( (string) $item['answer'] ) ),
-		$faq
-	);
+function kocist_faq_with_links( string $slug, array $rows ): array {
+	$linked = array();
+
+	foreach ( (array) ( kocist_page_extras()[ $slug ]['faq'] ?? array() ) as $row ) {
+		$linked[ sanitize_title( $row['question'] ) ] = $row['answer'];
+	}
+
+	foreach ( $rows as $index => $row ) {
+		$key = sanitize_title( (string) $row['question'] );
+
+		if ( isset( $linked[ $key ] ) && kocist_strip_inline_links( $linked[ $key ] ) === (string) $row['answer'] ) {
+			$rows[ $index ]['answer'] = $linked[ $key ];
+		}
+	}
+
+	return $rows;
 }
 
 /* ------------------------------------------------------------------ */
@@ -335,9 +388,35 @@ function kocist_seo_faq_plain( array $faq ): array {
 /* ------------------------------------------------------------------ */
 
 /**
+ * Tek ana sayfa mi (etkin bir kuralin 'into' kategorisi)? EPAL duzeltmesi
+ * yalnizca bu sayfada calisir; civi urunleri ve kategorileri gibi baska
+ * sayfalardaki EPAL metni veritabani icerigidir, oldugu gibi kalir.
+ */
+function kocist_is_main_sub( string $sub ): bool {
+	if ( '' === $sub ) {
+		return false;
+	}
+
+	foreach ( kocist_active_merge_rules() as $rule ) {
+		if ( $rule['into'] === $sub ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Ana sayfadaysa kocist_no_epal, degilse metin aynen.
+ */
+function kocist_no_epal_on( string $sub, string $text ): string {
+	return kocist_is_main_sub( $sub ) ? kocist_no_epal( $text ) : $text;
+}
+
+/**
  * KOÇİST'in EPAL lisansi yok: "Euro palet (EUR/EPAL)" -> "Euro ölçü palet",
- * "EPAL palet" -> "euro ölçü palet". Yalnizca buyuk harfli EPAL kisaltmasi
- * degisir; adresler (kucuk harf) ve baska metin aynen kalir.
+ * "EPAL palet" -> "euro ölçü palet". Yalnizca tek ana sayfanin metninde
+ * kullanilir (kocist_no_epal_on); buyuk harfli EPAL kisaltmasi degisir.
  */
 function kocist_no_epal( string $text ): string {
 	if ( ! str_contains( $text, 'EPAL' ) ) {
@@ -346,31 +425,53 @@ function kocist_no_epal( string $text ): string {
 
 	$text = (string) preg_replace( '/\b(Euro|euro|EURO)\s+palet\s*\(\s*(?:EUR\s*\/\s*)?EPAL(?:\s*\/\s*EUR)?\s*\)/u', '$1 ölçü palet', $text );
 	$text = (string) preg_replace( '/\s*\(\s*(?:EUR\s*\/\s*)?EPAL(?:\s*\/\s*EUR)?\s*\)/u', '', $text );
-	$text = (string) preg_replace( '/\bEUR\s*\/\s*EPAL\b/u', 'euro ölçü', $text );
+	$text = (string) preg_replace( '/\b(?:EUR\s*\/\s*)?EPAL\s+(palet)/u', 'euro ölçü $1', $text );
+	$text = (string) preg_replace( '/\bEUR\s*\/\s*EPAL\b/u', 'euro ölçü palet', $text );
+	// Ekli bicim ("EPAL'in"): "euro ölçü paletin".
+	$text = (string) preg_replace( "/\\bEPAL['’](\\p{L}+)/u", 'euro ölçü paletin', $text );
 
-	return (string) preg_replace( '/\bEPAL\b/u', 'euro ölçü', $text );
+	return (string) preg_replace( '/\bEPAL\b/u', 'euro ölçü palet', $text );
 }
 
 /*
- * Kategori ve urun sayfalarinin JSON-LD'si (ad, aciklama, sorular, liste):
- * havuz metninde EPAL gecse de semaya yazilmaz.
+ * Tek ana sayfanin JSON-LD'si (ad, aciklama, sorular): havuz metninde EPAL
+ * gecse de semaya yazilmaz. Adres alanlari ve adres gibi gorunen degerler
+ * (url, @id, gorsel...) degismez. Baska kategori ve urun sayfalarina dokunulmaz.
  */
 add_filter( 'nwcs_seo_graph', 'kocist_seo_graph_no_epal', 99 );
 function kocist_seo_graph_no_epal( array $graph ): array {
-	if ( ! kocist_is_catalog_request() && '' === (string) get_query_var( 'nwcs_product' ) ) {
+	if ( ! kocist_is_catalog_request() ) {
 		return $graph;
 	}
 
-	array_walk_recursive(
-		$graph,
-		static function ( &$value ): void {
-			if ( is_string( $value ) ) {
-				$value = kocist_no_epal( $value );
-			}
-		}
-	);
+	$current = kocist_catalog_current();
 
-	return $graph;
+	if ( ! kocist_is_main_sub( (string) ( $current['sub']['slug'] ?? '' ) ) ) {
+		return $graph;
+	}
+
+	return kocist_no_epal_tree( $graph );
+}
+
+/**
+ * Dizideki metinlere kocist_no_epal; adres anahtarlari ve adres degerleri atlanir.
+ */
+function kocist_no_epal_tree( array $node ): array {
+	$skip = array( 'url', '@id', 'image', 'logo', 'sameAs', 'contentUrl', 'thumbnailUrl', 'embedUrl', 'item', '@type', '@context' );
+
+	foreach ( $node as $key => $value ) {
+		if ( is_string( $key ) && in_array( $key, $skip, true ) ) {
+			continue;
+		}
+
+		if ( is_array( $value ) ) {
+			$node[ $key ] = kocist_no_epal_tree( $value );
+		} elseif ( is_string( $value ) && ! preg_match( '~^(?:[a-z][a-z0-9+.-]*:|/|www\.)~i', $value ) ) {
+			$node[ $key ] = kocist_no_epal( $value );
+		}
+	}
+
+	return $node;
 }
 
 /* ------------------------------------------------------------------ */
@@ -536,7 +637,7 @@ function kocist_extra_blocks( string $sub, string $where ): void {
 		return;
 	}
 
-	$text = static fn( string $value ): string => kocist_inline_html( kocist_no_epal( $value ) );
+	$text = static fn( string $value ): string => kocist_inline_html( kocist_no_epal_on( $sub, $value ) );
 	?>
 	<div class="k-extra k-extra--<?php echo esc_attr( $where ); ?>">
 		<?php foreach ( $blocks as $block ) : ?>

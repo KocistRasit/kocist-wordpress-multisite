@@ -87,7 +87,7 @@ if ( ! $group ) :
 else :
 	$products = kocist_catalog_products_in( $group['slug'], $sub['slug'] ?? '' );
 	// Ana sayfanin basligi kategori adindan genis olabilir ('heading', inc/main-pages.php).
-	$title    = kocist_no_epal( (string) ( $sub['heading'] ?? $sub['name'] ?? $group['name'] ) );
+	$title    = kocist_no_epal_on( $sub_slug, (string) ( $sub['heading'] ?? $sub['name'] ?? $group['name'] ) );
 	?>
 	<div class="k-pagehead k-pagehead--browse">
 		<div class="k-wrap">
@@ -108,7 +108,7 @@ else :
 			}
 			?>
 			<h1 class="k-pagehead__title" <?php nwcs_edit_attr( $title_edit[0], $title_edit[1], $title_edit[2], $title_edit[3], $title_edit[4] ); ?>><?php echo esc_html( $title ); ?></h1>
-			<p class="k-pagehead__sub" <?php nwcs_edit_attr( $lead_edit[0], $lead_edit[1], $lead_edit[2] ); ?>><?php echo esc_html( kocist_no_epal( $lead ) ); ?></p>
+			<p class="k-pagehead__sub" <?php nwcs_edit_attr( $lead_edit[0], $lead_edit[1], $lead_edit[2] ); ?>><?php echo esc_html( kocist_no_epal_on( $sub_slug, $lead ) ); ?></p>
 		</div>
 	</div>
 
@@ -224,6 +224,8 @@ else :
 			if ( $sub ) {
 				$faq_slug = (string) $sub['slug'];
 				$faq_rows = function_exists( 'nwcs_cat_faq_public' ) ? nwcs_cat_faq_public( $faq_slug ) : array();
+				// Kodda eklenen sorularin baglantisi yalnizca burada (inc/main-pages.php).
+				$faq_rows = kocist_faq_with_links( $faq_slug, $faq_rows );
 				$faq_attr = static function () use ( $faq_slug ): void {
 					nwcs_cat_faq_attr( $faq_slug );
 				};

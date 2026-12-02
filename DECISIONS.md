@@ -2612,10 +2612,18 @@ kodundan çizildiği için ekler temada (`inc/main-pages.php`).
   "Teras ve bahçe pergolası", örnek iş (7 x 2,5 m üstü kapalı teras pergolası),
   "Neden KOÇİST?", 3 soru, arama başlığı ve açıklaması. Fotoğraf seçimi Raşit'te;
   görsel basılmaz (yalnızca kod yorumu).
-- **EPAL:** KOÇİST'in EPAL lisansı yok. Kategori soruları, H1, giriş metni, arama
-  başlığı/açıklaması ve kategori/ürün sayfalarının JSON-LD'sinde büyük harfli
-  "EPAL" yazılmaz (`kocist_no_epal`: "Euro palet (EUR/EPAL)" → "Euro ölçü palet").
-  Blog yazıları ve ürün adları (ör. "Dökme Epal Çiviler") veritabanı içeriği;
-  koddan değiştirilmedi.
+- **EPAL:** KOÇİST'in EPAL lisansı yok. Yalnızca tek ana sayfanın (ve ona katılan
+  ISPM-15 kategorisinin) soruları, H1, giriş metni, arama başlığı/açıklaması ve
+  JSON-LD metinlerinde büyük harfli "EPAL" yazılmaz (`kocist_no_epal_on`: "Euro
+  palet (EUR/EPAL)" → "Euro ölçü palet"). JSON-LD'de adres alanları (url, @id,
+  image, logo, sameAs, contentUrl...) ve adres gibi değerler değişmez. Çivi ürünleri
+  ve kategorileri, ürün sayfaları ve blog yazıları veritabanı içeriği; koddan
+  değiştirilmedi (gözden geçirme: genel düzeltme "EPAL çivisi"ni ve adresleri bozuyordu).
+- Kodda eklenen soru cevapları havuz listesine düz metin girer (ürün sayfasındaki
+  soru kutusu, FAQPage, llms.txt); `[yazı](/adres/)` bağlantısı yalnızca kategori
+  sayfasında çizilir (`kocist_faq_with_links`).
+- Yönlendirme `www.` adresini ve `/kategoriler/ambalaj/ispm-15-isil-islemli-palet/page/N/`
+  sayfalarını da kapsar; panel bağlantısında sorgu dizgesi ve çapa korunur. Kural
+  etkin değilse (ana sayfa kategorisi sitede yoksa) ISPM-15 ürünleri yerinde kalır.
 - Ekler kodda olduğu için paneldeki arama başlığı/açıklaması ve alt metin bu iki
   sayfada geçersizdir; değiştirmek için `kocist_page_extras()` düzenlenir.
