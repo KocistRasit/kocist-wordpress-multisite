@@ -70,7 +70,7 @@ function nwcs_bulk_revisions(): array {
 			'Eklemek istedikleriniz' =>
 				'Varış yeri ve eklemek istedikleriniz',
 			'En kısa sürede dönüş yapacağız. Acele bir işse 0 212 648 10 90 numaralı telefondan da ulaşabilirsiniz.' =>
-				'Yükün bilgilerini aldık; ambalaj önerimizle size döneceğiz. Acele bir iş için 0 212 648 10 90’ı arayabilirsiniz.',
+				'Yükün bilgilerini aldık; ambalaj önerimizle size döneceğiz. Acele bir iş için 0 212 648 19 19’u arayabilirsiniz.',
 			'Ürün grubumuz' =>
 				'Ne üretiyoruz',
 			'Bunlarla sınırlı değil elbette.' =>
