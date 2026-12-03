@@ -47,7 +47,7 @@ const NWCS_BULK_THEMES = array(
 const NWCS_BULK_PHONES = array(
 	'kocist-theme'      => array( 'land' => '2126481919', 'mobile' => '5496481919' ),
 	'woodkocist-theme'  => array( 'land' => '2126481919', 'mobile' => '5496481919' ),
-	''                  => array( 'land' => '2126481090', 'mobile' => '5323749832' ),
+	''                  => array( 'land' => '2126481919', 'mobile' => '5323749832' ),
 );
 
 /** Taninan numaralar ve turleri. */
@@ -526,7 +526,7 @@ function nwcs_render_bulk_update(): void {
 			<h2 class="nwcs-pool__title">Tek adres, firma yaşı ve telefonlar</h2>
 			<p class="nwcs-seo__lead">
 				Telefonlar: Koçist ve WOOD KOCIST’te sabit hat 0212 648 19 19, cep ve WhatsApp 0549 648 19 19; diğer sekiz sitede
-				sabit hat 0212 648 10 90, cep ve WhatsApp 0532 374 98 32. Telefon alanlarına sabit hat, WhatsApp ve cep alanlarına
+				sabit hat 0212 648 19 19, cep ve WhatsApp 0532 374 98 32. Telefon alanlarına sabit hat, WhatsApp ve cep alanlarına
 				cep numarası yazılır; metinlerde geçen numaralar da sitenin hattına çevrilir.
 			</p>
 			<p class="nwcs-seo__lead">

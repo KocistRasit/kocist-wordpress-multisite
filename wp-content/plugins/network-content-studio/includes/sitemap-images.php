@@ -92,7 +92,8 @@ function nwcs_image_sitemap_rows(): array {
 	$rows = array();
 
 	foreach ( nwcs_seo_extra_pages() as $page ) {
-		$loc = ! empty( $page['sitemap'] ) ? esc_url_raw( (string) $page['url'] ) : '';
+		// Canonical'i baska sayfayi gosteren kopya sayfa haritaya girmez.
+		$loc = ! empty( $page['sitemap'] ) && '' === nwcs_seo_page_canonical( $page ) ? esc_url_raw( (string) $page['url'] ) : '';
 
 		if ( '' === $loc || empty( $page['image'] ) ) {
 			continue;

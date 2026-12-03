@@ -937,6 +937,9 @@ function nwcs_site_products( ?int $blog_id = null ): array {
 			'price'       => $price,
 			'has_price'   => '' !== trim( $price ),
 			'price_label' => '' !== trim( $price ) ? $price : 'Teklif al',
+			// Havuzdaki fiyat, site istisnasindan bagimsiz (urun beslemesi: site
+			// fiyati gizlese de aktariciya havuz fiyati gider).
+			'pool_price'  => nwcs_price_normalize( (string) $product['price'] ),
 			'image'       => $image,
 			'images'      => $images,
 			'url'         => nwcs_product_url( $slug, $blog_id ),
@@ -979,7 +982,18 @@ function nwcs_product_url( string $slug, ?int $blog_id = null ): string {
 		return '';
 	}
 
-	return get_home_url( $blog_id ?? get_current_blog_id(), '/urun/' . $slug . '/' );
+	$blog_id = $blog_id ?? get_current_blog_id();
+
+	/**
+	 * Urunun sitedeki adresi. Tema, sayfasi baska bir ana sayfaya kalici
+	 * yonlenen urunun kartlarini, beslemesini ve aramasini dogrudan o ana
+	 * sayfaya baglayabilir (yonlendirme zinciri olusmaz). Varsayilan /urun/<slug>/.
+	 *
+	 * @param string $url
+	 * @param string $slug
+	 * @param int    $blog_id
+	 */
+	return (string) apply_filters( 'nwcs_product_url', get_home_url( $blog_id, '/urun/' . $slug . '/' ), $slug, $blog_id );
 }
 
 /**
