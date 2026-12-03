@@ -1809,8 +1809,8 @@ const KOCIST_OPENING_HOURS = array(
  * dugumlerinde (inc/departments.php, ayni sabitten). Burada yalnizca teslimat
  * bolgesi yazilir.
  */
-add_filter( 'nwcs_seo_graph', 'kocist_seo_opening_hours' );
-function kocist_seo_opening_hours( array $graph ): array {
+add_filter( 'nwcs_seo_graph', 'kocist_seo_org_area_served' );
+function kocist_seo_org_area_served( array $graph ): array {
 	foreach ( $graph as $index => $node ) {
 		if ( str_ends_with( (string) ( $node['@id'] ?? '' ), '#organization' ) ) {
 			$graph[ $index ]['areaServed'] = kocist_area_served();

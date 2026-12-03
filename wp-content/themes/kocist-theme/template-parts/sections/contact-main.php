@@ -365,7 +365,7 @@ $form_field  = static function ( string $key ) use ( $form_errors ): void {
 		$unit_links   = array(
 			'ambalaj'    => array( 'Ahşap palet, sandık ve kafes', 'Ambalaj hattı' ),
 			'dekorasyon' => array( 'Ahşap kamelya, çardak ve pergola', 'Kamelya hattı' ),
-			'kereste'    => array( "Çatalca'da kereste çeşitleri", 'Kereste hattı' ),
+			'kereste'    => array( 'Kereste, kalas, çıta ve levha', 'Kereste hattı' ),
 		);
 		?>
 		<?php if ( $kocist_units ) : ?>

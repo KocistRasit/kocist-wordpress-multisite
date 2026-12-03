@@ -477,6 +477,9 @@ a.k-quote-item__name:focus-visible {
 .k-units__addr { color: var(--text); }
 .k-units__tel a { font-weight: 700; color: var(--forest); }
 .k-units__cat { font-weight: 700; color: var(--leaf-dark); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 900px) and (max-width: 1059.98px) {
+	.k-units__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 899.98px) {
 	.k-units__list { grid-template-columns: 1fr; }
 }

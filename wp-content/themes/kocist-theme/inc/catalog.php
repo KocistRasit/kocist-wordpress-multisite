@@ -696,7 +696,11 @@ function kocist_catalog_seo_custom( string $group, string $sub = '' ): array {
 	};
 
 	if ( '' === $key ) {
-		return $apply_extras( $custom );
+		$custom                = $apply_extras( $custom );
+		$custom['title']       = kocist_no_epal_on( $sub, $custom['title'] );
+		$custom['description'] = kocist_no_epal_on( $sub, $custom['description'] );
+
+		return $custom;
 	}
 
 	$custom['title']       = $clean( nwcs_field( $key, 'seo', 'title', '' ) );

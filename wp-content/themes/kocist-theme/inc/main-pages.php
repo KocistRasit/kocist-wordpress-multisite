@@ -311,11 +311,12 @@ function kocist_merged_link( string $url ): string {
  */
 add_filter( 'the_content', 'kocist_merged_content_links', 100 );
 function kocist_merged_content_links( $html ) {
-	if ( ! is_string( $html ) || false === strpos( $html, 'href=' ) ) {
+	// Etkin kural yoksa (ana sayfa kategorisi sitede yok) hic dokunulmaz.
+	if ( ! is_string( $html ) || false === strpos( $html, 'href=' ) || ! kocist_merged_paths() ) {
 		return $html;
 	}
 
-	return (string) preg_replace_callback(
+	$out = preg_replace_callback(
 		'#(?<![\w:-])href=(["\'])([^"\']+)\1#',
 		static function ( array $m ): string {
 			$url = html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' );
@@ -325,6 +326,9 @@ function kocist_merged_content_links( $html ) {
 		},
 		$html
 	);
+
+	// PCRE hatasinda (null) icerik bosalmasin: aynen doner.
+	return null === $out ? $html : $out;
 }
 
 /* ------------------------------------------------------------------ */
@@ -578,21 +582,21 @@ function kocist_page_extras(): array {
 		// Kereste grup sayfasi (/kategoriler/kereste/). Dalga B, 1. parti.
 		'grp-kereste'   => array(
 			'heading'         => 'Çatalca Kereste Satışı',
-			'lead'            => "KOÇİST, Çatalca Kestanelik'teki kendi tesisinde kereste satar: inşaatlık ve çatılık kereste, kavak kereste, ahşap kalas, çıta, lambri, takoz ile OSB, kontrplak ve plywood levha istediğiniz en, boy ve kalınlıkta kesilir. İstanbul'un tamamına ve Trakya'ya kendi araçlarımızla teslim ediyoruz; 1975'ten bu yana ahşap işindeyiz.",
+			'lead'            => "KOÇİST, Çatalca Kestanelik'teki kendi tesisinde kereste satar: inşaatlık ve çatılık kereste, kavak kereste, ahşap kalas, çıta, lambri ve takozun yanında OSB, kontrplak ve plywood levha da bulunur. Keresteyi istediğiniz en, boy ve kalınlıkta keseriz. İstanbul'un tamamına ve Trakya'ya kendi araçlarımızla teslim ediyoruz; 1975'ten bu yana ahşap işindeyiz.",
 			'seo_title'       => "Çatalca Kereste Satışı: İstanbul ve Trakya'ya Teslim | KOÇİST",
 			'seo_description' => "Çatalca'da kereste satışı: inşaatlık ve çatılık kereste, kavak kereste, ahşap kalas, çıta, lambri ve levha. Ölçüye kesim, İstanbul ve Trakya'ya teslim.",
 			'before'          => array(
 				array( 'h2', 'Kereste ürün gruplarımız' ),
 				array(
 					'table',
-					array( 'Ürün grubu', 'Sitedeki ürünlerden örnekler', 'Nerede kullanılır' ),
+					array( 'Ürün grubu', 'Örnek ürünler', 'Nerede kullanılır' ),
 					array(
 						array( '[İnşaatlık ve çatılık kereste](/kategoriler/kereste/insaatlik-catilik-kereste/)', "5x10 ve 10x10 inşaat ve çatı kerestesi, 15'lik kalıplık tahta, inşaatlık kalas, doğramalık ve mobilyalık kereste, ithal kereste", 'Çatı, beton kalıbı, iskele, şantiye işleri, doğrama' ),
 						array( '[Kavak kereste](/kategoriler/kereste/kavak-kereste/)', "Kubbelik, 10'luk ve 15'lik tahta, 10x5 kavak kereste, 10x10 ve 15x15 kavak kalas, ölçüye özel kavak kalas", 'Kalıp ve iskele, ahşap ambalaj, palet, sandık, mobilya iskeleti' ),
 						array( '[Ahşap kalas](/kategoriler/kereste/ahsap-kalas/)', 'Kuru, rendeli çam/ladin kalas', 'İnşaat, çatı, kalıp ve iskele; palet ve ağır ambalaj' ),
 						array( '[Ahşap çıta](/kategoriler/kereste/ahsap-cita/)', '2x4 cm çam/ladin çıta', 'Çıtalama, kaplama altı çerçeve, ambalaj ve sandık takviyesi' ),
 						array( '[Lambri ve döşeme](/kategoriler/kereste/ahsap-rabita/)', '1. sınıf, 2. sınıf, ekstra ve oval lambri, yalı baskı, süpürgelik, L köşe, rabıta, alın tahtası, ahşap deck', 'İç mekân duvar ve tavan kaplaması, zemin, bitiş parçaları' ),
-						array( 'Levha: [OSB](/kategoriler/kereste/osb-plaka-levha/), [kontrplak](/kategoriler/kereste/kontrplak-levha/), [plywood](/kategoriler/kereste/plywood-levha/)', 'OSB levha, kontra plak, VTH, Setply, Perm Birch ve Cocha plywood', 'Kalıp, ambalaj ve sandık, mobilya, zemin ve duvar kaplaması' ),
+						array( 'Levha: [OSB](/kategoriler/kereste/osb-plaka-levha/), [kontrplak](/kategoriler/kereste/kontrplak-levha/), [plywood](/kategoriler/kereste/plywood-levha/)', 'OSB levha, kontrplak, VTH, Setply, Perm Birch ve Cocha plywood', 'Kalıp, ambalaj ve sandık, mobilya, zemin ve duvar kaplaması' ),
 						array( '[Ahşap takoz](/kategoriler/kereste/ahsap-takoz/)', '5x5 takoz, kanallı, üçgen ve palet takozu, semer, mil ve merdane takozu', 'Palet ve ambalaj yapımı, yük ve mil sabitleme' ),
 						array( '[Maden direği](/kategoriler/kereste/maden-diregi-kereste/)', 'Maden direği', 'Maden ocağı tahkimatı' ),
 					),
@@ -606,7 +610,6 @@ function kocist_page_extras(): array {
 					array(
 						'Yıllık 14.400 m³ kereste kapasitesi: TOBB onaylı kapasite raporu, No 77967, 30.10.2026 ([belgeyi görün](/belgelerimiz/#kapasite-raporu)).',
 						"Tesis: Çatalca Kestanelik'teki kendi tesisimiz; 2.256 m² arazi, 720 m² kapalı alan.",
-						'Kereste istediğiniz en, boy ve kalınlıkta kesilir.',
 						"İstanbul'un tamamına ve Trakya'ya kendi araçlarımızla teslim; stoktaki ürünlerde aynı gün teslimat.",
 						'En az 1 adet sipariş; adede göre iskonto.',
 					),
@@ -627,9 +630,9 @@ function kocist_page_extras(): array {
 		),
 		'kavak-kereste' => array(
 			'seo_title' => 'Kavak Kereste ve Kavak Kalas – Çatalca | KOÇİST',
-			'lead'      => "Kavak kereste hafif, kolay işlenen ve düz damarlı bir kerestedir; kalıp ve iskele, ahşap ambalaj, palet, sandık ve mobilya iskeleti işlerinde kullanılır. Çatalca'daki tesisimizden kubbelik, 10'luk ve 15'lik tahta, 10x5 kavak kereste ile 10x10 ve 15x15 kavak kalas veriyoruz. Listede olmayan ölçü özel kesilir.",
+			'lead'      => "Kavak kereste düz damarlı ve ağırlığı düşük bir kerestedir; kalıp ve iskele, palet ve sandık gibi ahşap ambalaj işlerinde ve mobilya iskeletinde kullanılır. Çatalca'daki tesisimizde kubbelik, 10'luk ve 15'lik tahta, 10x5 kavak kereste ile 10x10 ve 15x15 kavak kalas satıyoruz. Listede olmayan ölçüyü özel olarak kesiyoruz.",
 			'after'     => array(
-				array( 'h2', 'Kavak kereste ölçüleri' ),
+				array( 'h2', 'Kavak kereste ebatları' ),
 				array(
 					'ul',
 					array(
@@ -642,14 +645,14 @@ function kocist_page_extras(): array {
 						'[Ölçüye özel kavak kalas](/urun/kavak-kalas-ozel-imalat/)',
 					),
 				),
-				array( 'p', 'Yıllık 14.400 m³ kereste kapasitemiz [kapasite raporumuzda](/belgelerimiz/#kapasite-raporu) belgelidir; stoktaki ürünlerde aynı gün teslimat yapıyoruz.' ),
+				array( 'p', 'Yıllık 14.400 m³ kereste kapasitemiz [TOBB kapasite raporumuzda](/belgelerimiz/#kapasite-raporu) yazılıdır. Stoktaki ürünleri aynı gün teslim ediyoruz.' ),
 				array( 'p', 'Kaç adet gerektiğini [Kereste m³ Hesabı](/kereste-m3-hesabi/) rehberimizle hesaplayabilirsiniz. Çam ve ladin kalas için [Ahşap Kalas](/kategoriler/kereste/ahsap-kalas/) sayfamıza bakın.' ),
-				array( 'cta', 'Kereste hattı', '0538 609 48 62', 'Ölçü ve adedi yazın, teklif gönderelim.' ),
+				array( 'cta', 'Kereste hattı', '0538 609 48 62', 'Ölçüyü ve kaç adet istediğinizi yazın; size teklif gönderelim.' ),
 			),
 		),
 		'ahsap-kalas'   => array(
 			'seo_title' => 'Ahşap Kalas: Çam ve Ladin Kalas – Çatalca | KOÇİST',
-			'lead'      => "Ahşap kalas, inşaat, çatı, kalıp ve iskele işlerinde taşıyıcı olarak kullanılan kalın ve uzun kesimli kerestedir. KOÇİST'te kuru ve rendeli çam/ladin kalasın yanında inşaatlık kalas ile 10x10 ve 15x15 kavak kalas da var. İstediğiniz ölçüde keser, İstanbul ve Trakya'ya kendi araçlarımızla teslim ediyoruz.",
+			'lead'      => "Ahşap kalas, inşaat, çatı, kalıp ve iskele işlerinde taşıyıcı olarak kullanılan kalın ve uzun kesimli kerestedir. KOÇİST'te kuru ve rendeli çam/ladin kalasın yanında inşaatlık kalas ile 10x10 ve 15x15 kavak kalas da var. Ölçüye kesim yapıyor, kendi araçlarımızla İstanbul'a ve Trakya'ya getiriyoruz.",
 			'after'     => array(
 				array( 'h2', 'Diğer kalas ürünlerimiz' ),
 				array(
@@ -663,27 +666,26 @@ function kocist_page_extras(): array {
 					),
 				),
 				array( 'p', 'Kalas sayısını [Kereste m³ Hesabı](/kereste-m3-hesabi/) ile çıkarabilirsiniz. Tüm ölçüler için [İnşaatlık ve Çatılık Kereste](/kategoriler/kereste/insaatlik-catilik-kereste/) ve [Kavak Kereste](/kategoriler/kereste/kavak-kereste/) sayfalarına bakın.' ),
-				array( 'cta', 'Kereste hattı', '0538 609 48 62', 'Ölçü ve adedi yazın, teklif gönderelim.' ),
+				array( 'cta', 'Kereste hattı', '0538 609 48 62', 'Kalas ölçüsünü ve adedini yazın; teklifinizi hazırlayalım.' ),
 			),
 		),
 		// Kamelya ve cardak: 'heading' ve 'seo_title' yok ("Fiyatları" karari bekliyor).
 		'kamelyalar'    => array(
-			'lead'   => "Kamelya, bahçede tek başına duran, üstü kapalı ahşap oturma yapısıdır; güneşten ve yağmurdan korur. KOÇİST, 1975'ten bu yana Çatalca Kestanelik'teki kendi atölyesinde fırınlı malzemeden kamelya üretiyor. 2x2 m'den 6x4,5 m'ye kadar klasik, prestij ve master seri modeller var; özel ölçü de yapılır. İstanbul ve Trakya'ya kendi araçlarımızla teslim edip kuruyoruz.",
+			'lead'   => "Kamelya, bahçede tek başına duran, üstü kapalı ahşap oturma yapısıdır; güneşten ve yağmurdan korur. KOÇİST kamelyalarını Çatalca Kestanelik'teki kendi atölyesinde, fırınlı malzemeden üretir. 2x2 m'den 6x4,5 m'ye kadar klasik, prestij ve master seri modeller var; listede olmayan ölçü de yapılır.",
 			'before' => array(
 				array(
 					'ul',
 					array(
-						'Fırınlı malzeme: kamelyalarımızı fırınlı malzemeden üretiyoruz.',
-						"Kendi atölyemiz: üretim Çatalca Kestanelik'te; özel ölçü kamelya siparişleri de burada hazırlanır.",
-						'Showroomda stok: standart modelleri showroomumuzda görebilirsiniz; stoktaki ürünlerde aynı gün teslimat mümkündür.',
-						"Kendi araçlarımızla teslim, kendi ekibimizle montaj: İstanbul'un tamamı ve Trakya, köyler dahil.",
+						"Showroomda stok: standart modelleri Kestanelik'teki showroomumuzda görüp seçebilirsiniz; stoktaki ürünlerde aynı gün teslimat mümkündür.",
+						"Teslim ve montaj: İstanbul'un tamamına ve Trakya'ya, köyler dahil, kendi araçlarımızla getirip kendi ekibimizle kuruyoruz.",
+						'Ödeme: kredi kartına 4 taksit ya da havale/EFT.',
 					),
 				),
 				array( 'cta', 'Kamelya hattı', '0549 648 19 19', 'Showroom: Kestanelik Mah. Eski Edirne Asfaltı Cad. No:2126, 34540 Çatalca / İstanbul' ),
 			),
 			'after'  => array(
 				array( 'h2', 'Kamelya ölçüleri ve serileri' ),
-				array( 'p', 'Tablodaki ölçüler ürün sayfalarımızdaki zemin ve çatı ölçüleridir; çatı ölçüsü yazılmayan modellerin ayrıntısı ürün sayfasındadır.' ),
+				array( 'p', 'Tablodaki ölçüler ürün sayfalarımızdaki zemin ölçüsü ve çatı izdüşümüdür. Çatı ölçüsü “–” olan modeller için kamelya hattımızı arayın.' ),
 				array(
 					'table',
 					array( 'Model', 'Seri', 'Zemin (cm)', 'Çatı (cm)' ),
@@ -694,6 +696,7 @@ function kocist_page_extras(): array {
 						array( '[Kuşluklu Ahşap Kamelya – Büyük Boy](/urun/kusluklu-kamelya-buyuk-boy/)', 'Prestij', '300 x 300', '350 x 350' ),
 						array( '[Kuşluklu Ahşap Kamelya – Mega Boy](/urun/kusluklu-kamelya-mega-boy/)', 'Prestij', '350 x 350', '400 x 400' ),
 						array( '[Zemin Platformlu Ahşap Kamelya – Büyük Boy](/urun/zeminli-kamelya-buyuk-boy/)', 'Prestij', '300 x 300', '350 x 350' ),
+						array( '[Zemin Platformlu Ahşap Kamelya (KAM-300BAZ)](/urun/zeminli-kamelya/)', 'Prestij', '300 x 300', '–' ),
 						array( '[Salıncaklı, Zemin Platformlu Ahşap Kamelya](/urun/salincakli-zeminli-kamelya/)', 'Prestij', '300 x 200', '350 x 250' ),
 						array( '[Altıgen Formlu Modern Ahşap Kamelya](/urun/altigen-modern-kamelya/)', 'Prestij', 'yaklaşık 300 çap (oturum alanı, zeminsiz)', '–' ),
 						array( '[Yarı Kapalı, Zemin Platformlu Ahşap Kamelya](/urun/yari-kapali-zeminli-kamelya/)', 'Prestij', '600 x 450', '650 x 500' ),
@@ -701,6 +704,7 @@ function kocist_page_extras(): array {
 						array( '[Kuşluklu, Zemin Platformlu Ahşap Kamelya – Büyük Boy](/urun/kusluklu-zeminli-kamelya-buyuk-boy/)', 'Master', '300 x 300', '350 x 350' ),
 						array( '[Yükseltilmiş Zemin Platformlu, Kuşluklu Ahşap Kamelya](/urun/yukseltilmis-zemin-kusluklu-kamelya/)', 'Master', '300 x 300', '350 x 350' ),
 						array( '[Kuşluklu, Zemin Platformlu Ahşap Kamelya – Mega Boy](/urun/kusluklu-zeminli-kamelya-mega-boy/)', 'Master', '350 x 300', '400 x 350' ),
+						array( '[Zemin Platformlu, Kuşluklu Ahşap Kamelya (KAM-350BAZK)](/urun/kusluklu-zeminli-kamelya-350/)', 'Master', '350 x 300', '400 x 350' ),
 						array( '[Çift Katlı, Seyir Köşklü Ahşap Kamelya](/urun/cift-katli-seyir-kosklu-kamelya/)', 'Master', '400 x 300', '–' ),
 						array( '[Ahşap Bahçe Kamelyası 2x2 m](/urun/ahsap-bahce-kamelyasi-2x2-m-cam-rengi-200x200-cm/)', 'Renk seçenekli', '200 x 200', '–' ),
 						array( '[Ahşap Bahçe Kamelyası 2,5x2,5 m](/urun/ahsap-bahce-kamelyasi-250x250-cm-beyaz/)', 'Renk seçenekli', '250 x 250', '300 x 300' ),
@@ -710,7 +714,7 @@ function kocist_page_extras(): array {
 				),
 				array( 'p', 'Listede olmayan bir ölçü gerekiyorsa özel ölçü kamelya üretiyoruz: ölçünüzü ve bahçenizin fotoğrafını gönderin.' ),
 				array( 'h3', 'Kamelya mı, çardak mı?' ),
-				array( 'p', 'Kamelyanın üstünde kaplamalı bir çatı vardır; güneşten ve yağmurdan korur. Çardak daha açık ve hafif bir yapıdır, asıl işi gölge vermektir. Hangisinin bahçenize uyduğunu [Kamelya ile Çardak Arasındaki Fark](/kamelya-cardak-farki/) rehberimizde, modelleri birbiriyle [En İyi Ahşap Kamelya Hangisi?](/en-iyi-ahsap-kamelya-hangisi/) yazımızda karşılaştırdık. Açık bir gölgelik arıyorsanız [ahşap çardak](/kategoriler/dekorasyon/cardaklar/) ve [pergola](/kategoriler/dekorasyon/ahsap-pergola/) sayfalarımıza bakın.' ),
+				array( 'p', 'Kamelyada yağmur geçirmeyen, kaplamalı bir çatı vardır; bahçede yağmurda da oturulabilen bir köşe olur. Çardakta ise amaç çoğunlukla gölgedir, yapı daha hafif ve çevresi açıktır. Hangisinin bahçenize uyduğunu [Kamelya ile Çardak Arasındaki Fark](/kamelya-cardak-farki/) rehberimizde anlattık; kamelya modellerimizi [En İyi Ahşap Kamelya Hangisi?](/en-iyi-ahsap-kamelya-hangisi/) yazımızda karşılaştırdık. Açık bir gölgelik arıyorsanız [ahşap çardak](/kategoriler/dekorasyon/cardaklar/) ve [pergola](/kategoriler/dekorasyon/ahsap-pergola/) sayfalarımıza bakın.' ),
 			),
 			'faq'    => array(
 				array(
@@ -721,7 +725,7 @@ function kocist_page_extras(): array {
 		),
 		'cardaklar'     => array(
 			'before' => array(
-				array( 'p', "Kuşluklu çardak, ana çatısının tepesine oturtulmuş ikinci ve daha küçük bir çatısı (kuşluğu) olan çardaktır. Kuşluk çardağa estetik bir görünüm verir; kışın çardağın çevresi kapatıldığında içerinin hava almasını da sağlar. Kuşluklu ve klasik çardaklarımızı Çatalca'daki kendi atölyemizde, fırınlı malzemeden üretiyoruz." ),
+				array( 'p', "Kuşluklu çardak, ana çatısının tepesine oturtulmuş ikinci ve daha küçük bir çatısı (kuşluğu) olan çardaktır. Kuşluk çardağa estetik bir görünüm verir; kışın çardağın çevresi kapatıldığında içerinin hava almasını da sağlar. Kuşluklu ve kuşluksuz çardaklarımızı Çatalca'daki kendi atölyemizde, fırınlı malzemeden üretiyoruz." ),
 				array( 'cta', 'Kamelya hattı', '0549 648 19 19', 'Showroom: Kestanelik Mah. Eski Edirne Asfaltı Cad. No:2126, 34540 Çatalca / İstanbul' ),
 			),
 			'after'  => array(
@@ -733,20 +737,20 @@ function kocist_page_extras(): array {
 						array( '[Kompakt Ahşap Çardak](/urun/kompakt-ahsap-cardak/)', '200 x 200', '250 x 250' ),
 						array( '[Orta Boy Ahşap Çardak](/urun/orta-boy-ahsap-cardak/)', '250 x 250', '300 x 300' ),
 						array( '[Büyük Boy Ahşap Çardak](/urun/buyuk-boy-ahsap-cardak/)', '300 x 300', '350 x 350' ),
-						array( '[Zemin Platformlu Ahşap Çardak](/urun/zemin-platformlu-ahsap-cardak/)', '350 x 300 (iç hacim)', '400 x 350' ),
+						array( '[Zemin Platformlu Ahşap Çardak](/urun/zemin-platformlu-ahsap-cardak/)', '350 x 300 (iç ölçü)', '400 x 350' ),
 						array( '[Kuşluklu, Çift Girişli Ahşap Çardak](/urun/kusluklu-cift-girisli-ahsap-cardak/)', '400 x 400', '450 x 450' ),
 						array( '[Ahşap Çardak 2x2 m](/urun/ahsap-cardak-2x2-m-cam-rengi-200x200-cm-bahce-cardagi/)', '200 x 200', '–' ),
 					),
 					'Çardak ölçüleri',
 				),
-				array( 'h3', 'Çardak mı, kamelya mı?' ),
-				array( 'p', 'Çardak daha açık ve hafif bir yapıdır, daha çok gölge için kurulur. Kamelyada ise üstte kaplamalı bir çatı bulunur ve yağmurdan da korur. Farkları [Kamelya ile Çardak Arasındaki Fark](/kamelya-cardak-farki/) rehberimizde tablo halinde anlattık; kapalı çatılı modeller için [ahşap kamelya](/kategoriler/dekorasyon/kamelyalar/) sayfamıza bakın.' ),
+				array( 'h3', 'Çardak ile kamelyanın farkı' ),
+				array( 'p', 'Çardağı çoğu kişi bahçede gölgelik olarak kurar: dikmeleri ve çatısı vardır ama yanları açıktır, hava rahat dolaşır. Yağmurda da oturmak istiyorsanız kaplamalı çatısı olan bir kamelya daha uygun olur. Farkları [Kamelya ile Çardak Arasındaki Fark](/kamelya-cardak-farki/) rehberimizde tablo halinde anlattık; kapalı çatılı modeller için [ahşap kamelya](/kategoriler/dekorasyon/kamelyalar/) sayfamıza bakın.' ),
 				array( 'p', 'Ölçü, çatı tipi ve ruhsat konusunu [Ahşap Çardak Seçim Rehberi](/ahsap-cardak-modelleri-ve-fiyatlari/) yazımızda ayrıntılı ele aldık.' ),
 			),
 			'faq'    => array(
 				array(
 					'question' => 'Çardak teklifi için hangi bilgileri göndermeliyim?',
-					'answer'   => 'Çardağı kuracağınız alanın ölçüsünü ve zemin türünü (beton, taş ya da toprak) yazın; kuşluklu model isteyip istemediğinizi de belirtin. Alana uyan ölçüyü birlikte seçiyor, çardağı Çatalca atölyemizde üretip kendi ekibimizle kuruyoruz. Kamelyayla aradaki farkı [Kamelya ile Çardak Arasındaki Fark](/kamelya-cardak-farki/) rehberimizde bulabilirsiniz.',
+					'answer'   => 'Çardağın kurulacağı yerin enini ve boyunu, zeminin beton mu toprak mı olduğunu ve altına ne koyacağınızı (masa, oturma takımı) yazın. Ölçüyü bu bilgiye göre birlikte seçiyoruz. Bir de fotoğraf eklerseniz kurulum yerini önceden görmüş oluruz.',
 				),
 			),
 		),

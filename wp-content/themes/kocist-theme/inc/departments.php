@@ -16,7 +16,7 @@
  * - Bolumun urun sayfasi (/urun/...): yalniz o bolum; teklifle satilan
  *   urunun (Service) saglayicisi bolumdur.
  * - Her sayfada ana firma dugumu (yalnizca Organization) "department" ile
- *   bolumlere baglanir (ad ve web adresli kisa kayit, ayni @id).
+ *   bolumlere baglanir (ad, web adresi, adres ve telefonlu kisa kayit, ayni @id).
  *
  * Bolum sayfalarinda (grup, alt kategori ve bolumun urunleri) ust serit ve
  * sayfa altindaki telefonlar ile WhatsApp bolumun kendi hattidir
@@ -76,7 +76,7 @@ function kocist_departments(): array {
 		),
 		'kereste'    => array(
 			'name'    => 'KOÇİST Kereste, Orman Ürünleri ve İnşaat Malzemeleri',
-			'desc'    => 'Çatalca\'da inşaatlık, emprenyeli ve fırınlanmış kereste, kalas, çıta ve levha satışı.',
+			'desc'    => "Çatalca'da inşaatlık ve çatılık kereste, kavak kereste, kalas, çıta, lambri ve levha satışı; ölçüye kesim.",
 			'url'     => '/kategoriler/kereste/',
 			'phone'   => '+90 538 609 48 62',
 			'phone2'  => '',
@@ -198,6 +198,14 @@ function kocist_department_wa_url( string $url ): string {
 }
 
 /**
+ * Bolumun site ici adresi (Google Isletme Profili'ndeki web sitesi alani);
+ * 'url' yazilmamissa grup sayfasi.
+ */
+function kocist_department_url( string $key, array $dept ): string {
+	return home_url( (string) ( $dept['url'] ?? '/kategoriler/' . $key . '/' ) );
+}
+
+/**
  * Bir bolumun schema.org dugumu.
  */
 function kocist_department_node( string $key, array $dept, string $org_id, string $image ): array {
@@ -209,7 +217,7 @@ function kocist_department_node( string $key, array $dept, string $org_id, strin
 		'@id'                       => $home . '#isletme-' . $key,
 		'name'                      => $dept['name'],
 		'description'               => $dept['desc'],
-		'url'                       => home_url( (string) ( $dept['url'] ?? '/kategoriler/' . $key . '/' ) ),
+		'url'                       => kocist_department_url( $key, $dept ),
 		'telephone'                 => $dept['phone'],
 		'address'                   => $dept['address'],
 		'geo'                       => array(
@@ -293,19 +301,23 @@ function kocist_seo_departments( array $graph, array $context = array() ): array
 	$desc   = trim( (string) ( $graph[ $org_i ]['description'] ?? '' ) );
 
 	if ( ! str_contains( $desc, '1975' ) ) {
+		// Sondaki noktalama korunur ("vb." kisaltmasi, "!" ya da "…").
 		$graph[ $org_i ]['description'] = '' !== $desc
-			? rtrim( $desc, '. ' ) . '. ' . $family
+			? $desc . ( preg_match( '/[.!?…]$/u', $desc ) ? ' ' : '. ' ) . $family
 			: "Çatalca Kestanelik'te ahşap palet, sandık ve kafes üretimi, kereste satışı ile kamelya ve çardak imalatı; " . $family;
 	}
 
 	// Ana firma her sayfada bolumlerine baglanir. Tam dugumun basilmadigi
-	// sayfada da referans cozulur (ad ve web adresi, ayni @id ile).
+	// sayfada da kayit eksiksiz olsun (yerel isletmede adres zorunlu): ad,
+	// web adresi, adres ve telefon; degerler tam dugumle ayni, ayni @id.
 	$graph[ $org_i ]['department'] = array_map(
 		static fn( string $key ): array => array(
-			'@type' => 'LocalBusiness',
-			'@id'   => $home . '#isletme-' . $key,
-			'name'  => $depts[ $key ]['name'],
-			'url'   => home_url( (string) $depts[ $key ]['url'] ),
+			'@type'     => 'LocalBusiness',
+			'@id'       => $home . '#isletme-' . $key,
+			'name'      => $depts[ $key ]['name'],
+			'url'       => kocist_department_url( $key, $depts[ $key ] ),
+			'telephone' => $depts[ $key ]['phone'],
+			'address'   => $depts[ $key ]['address'],
 		),
 		array_keys( $depts )
 	);
