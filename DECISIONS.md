@@ -2759,3 +2759,30 @@ kodundan çizildiği için ekler temada (`inc/main-pages.php`).
   etkin değilse (ana sayfa kategorisi sitede yoksa) ISPM-15 ürünleri yerinde kalır.
 - Ekler kodda olduğu için paneldeki arama başlığı/açıklaması ve alt metin bu iki
   sayfada geçersizdir; değiştirmek için `kocist_page_extras()` düzenlenir.
+
+## İthal Keresteci → Koçist bağlantıları (kereste-base 0.1.6, 3 Aralık 2026)
+
+Kullanıcı isteği: Koçist ana firma; ithalkeresteci.com Koçist'i güçlendirsin.
+
+- **Yer ve sayı:** alt bilgide marka sütununda tek satır ("İthal Keresteci, bir Koçist
+  Orman Ürünleri kuruluşudur"; ana sayfa). Bu satır doluyken kardeş siteler listesindeki
+  aynı alan adlı satır düşer (alt bilgide tek bağlantı; panelde kayıtlı eski liste de
+  kapsanır). Sayfa içinde en çok bir: Hakkımızda → /kurumsal/, her ürün → kocist.com.tr'deki
+  ilgili ürün ya da kategori. Sayfa metni (ürün gövdesi, Hakkımızda paragrafları) zaten
+  kocist.com.tr'ye bağlıyorsa bileşen basılmaz.
+- **Bağlantı türü:** normal (izlenen) bağlantı, `rel="noopener"`, nofollow yok: aynı
+  grubun siteleri arasında editoryal bağlantı. Çapa metinleri sayfaya göre farklı ve
+  cümle içinde; anahtar kelime tekrarı yok.
+- **Panel:** cümle başı / bağlantı metni / cümle sonu / adres. Yalnızca `https://`.
+  Bilerek boşaltılan alan boş kalır (ham değer; `nwcs_field` boşu varsayılanla
+  doldurduğu için). Varsayılanlar ithal'de dolu, kavak'ta boş (kavak'ta görünür değişiklik
+  yok).
+- **Adresler** canlıda 3 Aralık'ta açılıp doğrulandı: /kurumsal/, /urun/ithal-kereste/,
+  /kategoriler/kereste/insaatlik-catilik-kereste/, /kategoriler/kereste/ahsap-kalas/,
+  /kategoriler/kereste/plywood-levha/.
+- **llms.txt / JSON-LD:** grup ilişkisi zaten var (`parentOrganization`, llms "Bağlı olduğu
+  grup: [Koçist Orman Ürünleri](https://kocist.com.tr)"); eklentiye dokunulmadı.
+- **Yönlendirmeler:** `scripts/data/redirects.php` ve `kocist-redirects.txt` incelendi;
+  kocist.com.tr'nin eski adresleri (ithal kereste, kalas, plywood dahil) yine
+  kocist.com.tr'de kalıyor. Koçist'ten ithalkeresteci'ye giden kural yok; ithal'in eski
+  hali kendi adresi olmayan çerçeve olduğundan listesi yok. Değişiklik yapılmadı.

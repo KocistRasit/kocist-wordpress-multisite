@@ -79,9 +79,19 @@ $whatsapp = kr_whatsapp_url();
 	</div>
 
 	<div class="mx-auto grid max-w-[78rem] gap-12 px-5 pt-14 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-		<?php if ( '' !== trim( $body ) ) : ?>
-			<div class="reading text-lg leading-relaxed" <?php nwcs_edit_attr( $key, 'detail', 'body' ); ?>>
-				<?php echo kr_rich_text( $body ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?>
+		<?php
+		// Ana firmanin ilgili sayfasina tek baglanti (govde zaten kocist.com.tr'ye
+		// bagliyorsa basilmaz: sayfa basina en fazla bir).
+		$parent = kr_parent_link( $key, 'parent_link', $body );
+		?>
+		<?php if ( '' !== trim( $body ) || $parent ) : ?>
+			<div>
+				<?php if ( '' !== trim( $body ) ) : ?>
+					<div class="reading text-lg leading-relaxed" <?php nwcs_edit_attr( $key, 'detail', 'body' ); ?>>
+						<?php echo kr_rich_text( $body ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?>
+					</div>
+				<?php endif; ?>
+				<?php kr_the_parent_link( $key, 'parent_link', 'reading mt-5 text-lg leading-relaxed', $body ); ?>
 			</div>
 		<?php endif; ?>
 

@@ -953,6 +953,12 @@ wp-content/themes/kavakkeresteci-theme/  çocuk tema: renk (style.css) + içerik
   `open_quote_form`, `generate_lead`. Onaysız gtag.js yüklenmez. Alt bilgideki "Çerez
   tercihleri" seçimi siler, şeridi yeniden açar. Çerez politikası bağlantısı aynı
   ekrandaki "Çerez politikası adresi" doluysa çıkar.
+- **Ana firma bağlantıları (Koçist)**: alt bilgide "Ana Firma Satırı", Hakkımızda'da ve her
+  üründe "Koçist Bağlantısı" bileşeni (cümle başı, bağlantı metni, cümle sonu, adres).
+  Bağlantı metni ya da adres boşsa satır görünmez; panelde bilerek boşaltılan alan boş
+  kalır. Sayfa metni zaten aynı alan adına bağlıyorsa ikinci bağlantı basılmaz; alt
+  bilgide aynı alan adındaki kardeş site satırı listeden düşer. ithal'de dolu, kavak'ta
+  varsayılan boş.
 
 Kurulum: `install.sh` içindeki `SITES` listesinde; tek başına
 `wp eval-file /scripts/seed-ithalkeresteci.php --url=http://localhost:8080/ithalkeresteci/`

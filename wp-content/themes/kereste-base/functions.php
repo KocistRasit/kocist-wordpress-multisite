@@ -148,6 +148,75 @@ function kr_whatsapp_url(): string {
 }
 
 /**
+ * Ana firma (kocist.com.tr) baglantisi: "parent_link" / "parent" bileseni
+ * (cumle basi, baglanti metni, cumle sonu, adres). Panelde bilerek
+ * bosaltilan alan bos kalir (ham deger); hic kaydedilmemisse varsayilan.
+ * Yalnizca https adresi. Normal (izlenen) baglanti, rel="noopener".
+ *
+ * @param string $skip_if Sayfanin kendi metni; ayni alan adina zaten
+ *                        baglanti iceriyorsa ikinci baglanti basilmaz.
+ * @return array{before:string,label:string,after:string,url:string}|array{}
+ */
+function kr_parent_link( string $page, string $component, string $skip_if = '' ): array {
+	$value = static function ( string $field ) use ( $page, $component ): string {
+		$raw = function_exists( 'nwcs_raw' ) ? nwcs_raw( $page, $component, $field ) : null;
+
+		return trim( (string) ( null === $raw ? nwcs_field( $page, $component, $field ) : $raw ) );
+	};
+
+	$link = array(
+		'before' => $value( 'before' ),
+		'label'  => $value( 'label' ),
+		'after'  => $value( 'after' ),
+		'url'    => $value( 'url' ),
+	);
+
+	if ( '' === $link['label'] || ! preg_match( '~^https://[^\s/]+~i', $link['url'] ) ) {
+		return array();
+	}
+
+	$host = strtolower( (string) wp_parse_url( $link['url'], PHP_URL_HOST ) );
+
+	if ( '' !== $skip_if && '' !== $host && false !== stripos( $skip_if, $host ) ) {
+		return array();
+	}
+
+	return $link;
+}
+
+/**
+ * Cumle parcasiyla baglanti arasindaki bosluk (panel alanlari kirpilir):
+ * basin sonuna bir bosluk; sonun basina noktalama yoksa bir bosluk.
+ */
+function kr_parent_link_join( string $text, bool $before ): string {
+	if ( '' === $text ) {
+		return '';
+	}
+
+	if ( $before ) {
+		return $text . ' ';
+	}
+
+	return preg_match( '/^[.,;:!?)’\']/u', $text ) ? $text : ' ' . $text;
+}
+
+/**
+ * kr_parent_link() satirini basar (bos ise hicbir sey).
+ */
+function kr_the_parent_link( string $page, string $component, string $class, string $skip_if = '' ): void {
+	$link = kr_parent_link( $page, $component, $skip_if );
+
+	if ( ! $link ) {
+		return;
+	}
+	?>
+	<p class="<?php echo esc_attr( $class ); ?>" <?php nwcs_edit_attr( $page, $component ); ?>>
+		<?php echo esc_html( kr_parent_link_join( $link['before'], true ) ); ?><a href="<?php echo esc_url( $link['url'] ); ?>" rel="noopener"><?php echo esc_html( $link['label'] ); ?></a><?php echo esc_html( kr_parent_link_join( $link['after'], false ) ); ?>
+	</p>
+	<?php
+}
+
+/**
  * Koke gore yazilmis yolu site adresine baglar; bos baglanti '#'.
  */
 function kr_link( $url ): string {

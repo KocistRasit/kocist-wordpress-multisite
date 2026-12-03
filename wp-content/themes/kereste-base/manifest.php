@@ -45,6 +45,18 @@ return static function ( array $s ): array {
 		),
 	);
 
+	// Ana firmaya (kocist.com.tr) baglamsal tek baglanti: cumle basi, baglanti
+	// metni, cumle sonu ve adres. Varsayilan cocuk temadan; yoksa bos (gorunmez).
+	$parent_link = static fn( string $label, array $d ): array => array(
+		'label'  => $label,
+		'fields' => array(
+			'before' => array( 'label' => 'Cümlenin başı (bağlantıdan önce)', 'type' => 'text', 'default' => (string) ( $d['before'] ?? '' ) ),
+			'label'  => array( 'label' => 'Bağlantı metni (boşsa satır görünmez)', 'type' => 'text', 'default' => (string) ( $d['label'] ?? '' ) ),
+			'after'  => array( 'label' => 'Cümlenin sonu (bağlantıdan sonra)', 'type' => 'text', 'default' => (string) ( $d['after'] ?? '' ) ),
+			'url'    => array( 'label' => 'Adres (https://…; boşsa satır görünmez)', 'type' => 'url', 'default' => (string) ( $d['url'] ?? '' ) ),
+		),
+	);
+
 	$c = $s['contact'];
 
 	// Siteye gore bulunmayabilecek moduller.
@@ -136,6 +148,8 @@ return static function ( array $s ): array {
 						),
 					),
 				),
+				// Ana firmanin ilgili urun/kategori sayfasina tek baglanti.
+				'parent_link' => $parent_link( 'Koçist Bağlantısı (ana firmadaki ilgili sayfa)', $p['parent_link'] ?? array() ),
 			),
 		);
 	}
@@ -203,6 +217,9 @@ return static function ( array $s ): array {
 						'family_title'   => $text( 'Kardeş Siteler Başlığı', 'Kardeş sitelerimiz' ),
 					),
 				),
+				// Alt bilgide ana firma satiri; doluysa ayni alan adindaki
+				// kardes site satiri listeden duser (tek baglanti).
+				'parent' => $parent_link( 'Alt Bilgi: Ana Firma Satırı', $s['parent_line'] ?? array() ),
 			),
 		),
 
@@ -421,6 +438,7 @@ return static function ( array $s ): array {
 						),
 					),
 				),
+				'parent_link' => $parent_link( 'Koçist Bağlantısı (ana firmanın kurumsal sayfası)', $s['about']['parent_link'] ?? array() ),
 				'values' => array(
 					'label'  => 'İlkeler',
 					'fields' => array(

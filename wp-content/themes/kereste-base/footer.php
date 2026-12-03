@@ -8,6 +8,19 @@ defined( 'ABSPATH' ) || exit;
 
 $menu   = nwcs_rows( 'global', 'header', 'menu' );
 $family = nwcs_rows( 'global', 'footer', 'family' );
+$parent = kr_parent_link( 'global', 'parent' );
+
+// Ana firma satiri doluysa ayni alan adindaki kardes site satiri listeden
+// duser: Kocist'e alt bilgide tek baglanti.
+if ( $parent ) {
+	$host        = static fn( string $url ): string => (string) preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+	$parent_host = $host( $parent['url'] );
+	// Anahtarlar korunur: duzenleme isaretleri dogru satiri gostersin.
+	$family = array_filter(
+		$family,
+		static fn( $site ): bool => $host( (string) ( $site['url'] ?? '' ) ) !== $parent_host
+	);
+}
 $phone  = (string) nwcs_field( 'global', 'header', 'phone_label' );
 $email  = (string) nwcs_field( 'global', 'footer', 'email' );
 
@@ -27,6 +40,7 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 				<p class="mt-5 max-w-[22rem] text-[0.9375rem] leading-relaxed text-paper/70" <?php nwcs_edit_attr( 'global', 'footer', 'tagline' ); ?>>
 					<?php echo esc_html( nwcs_field( 'global', 'footer', 'tagline' ) ); ?>
 				</p>
+				<?php kr_the_parent_link( 'global', 'parent', 'mt-3 max-w-[22rem] text-[0.9375rem] leading-relaxed text-paper/70 [&_a]:font-semibold [&_a]:text-paper/90 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-paper' ); ?>
 			</div>
 
 			<div>
