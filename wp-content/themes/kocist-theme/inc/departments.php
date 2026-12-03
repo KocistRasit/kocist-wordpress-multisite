@@ -13,7 +13,10 @@
  * - Grup ve alt kategori sayfasi (/kategoriler/ambalaj/, /kategoriler/
  *   kereste/ahsap-kalas/ vb.): yalniz o bolum; sayfanin "about" alani
  *   bolume baglanir.
- * - Her sayfada ana firma dugumu "department" ile bolumlere baglanir.
+ * - Bolumun urun sayfasi (/urun/...): yalniz o bolum; teklifle satilan
+ *   urunun (Service) saglayicisi bolumdur.
+ * - Her sayfada ana firma dugumu (yalnizca Organization) "department" ile
+ *   bolumlere baglanir (ad ve web adresli kisa kayit, ayni @id).
  *
  * Bolum sayfalarinda (grup, alt kategori ve bolumun urunleri) ust serit ve
  * sayfa altindaki telefonlar ile WhatsApp bolumun kendi hattidir
@@ -29,10 +32,8 @@ defined( 'ABSPATH' ) || exit;
  * Bolum verileri. Anahtar, grup sayfasinin adresindeki addir.
  */
 function kocist_departments(): array {
-	$hours = array(
-		array( array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ), '08:00', '19:00' ),
-		array( array( 'Sunday' ), '10:00', '19:00' ),
-	);
+	// Saatler tek kaynaktan (functions.php KOCIST_OPENING_HOURS; Google profilleriyle ayni).
+	$hours = KOCIST_OPENING_HOURS;
 
 	$address = static fn( string $no ): array => array(
 		'@type'           => 'PostalAddress',
@@ -46,7 +47,9 @@ function kocist_departments(): array {
 	return array(
 		'ambalaj'    => array(
 			'name'    => 'KOÇİST Ahşap Ambalaj Ürünleri ve Sandık İmalatı Atölyesi',
-			'desc'    => 'Çatalca\'da ahşap palet, Euro palet, ISPM-15 ısıl işlemli palet, ihracat sandığı ve ahşap kafes üretimi.',
+			'desc'    => "Çatalca'da ahşap palet, euro ölçü palet, ısıl işlemli ve HT damgalı (TR-1080-HT) palet, ihracat sandığı ve ahşap kafes üretimi.",
+			// Google Isletme Profili'ndeki web sitesi alani ile ayni.
+			'url'     => '/kategoriler/ambalaj/',
 			'phone'   => '+90 532 374 98 32',
 			// 0212 648 10 90 kullanilmiyor (Raşit, 03.12.2026): ek hat yok.
 			'phone2'  => '',
@@ -60,6 +63,8 @@ function kocist_departments(): array {
 		'dekorasyon' => array(
 			'name'    => 'KOÇİST Kamelya ve Ahşap Dekorasyon',
 			'desc'    => 'Çatalca atölyesinde ahşap kamelya, çardak, pergola, piknik masası ve bahçe mobilyası imalatı ve montajı.',
+			// Kamelya profilinin web sitesi /kamelyalar/'a cekilirse burasi da degisir.
+			'url'     => '/kategoriler/dekorasyon/',
 			'phone'   => '+90 549 648 19 19',
 			'phone2'  => '+90 212 648 19 19',
 			'address' => $address( '2126' ),
@@ -72,6 +77,7 @@ function kocist_departments(): array {
 		'kereste'    => array(
 			'name'    => 'KOÇİST Kereste, Orman Ürünleri ve İnşaat Malzemeleri',
 			'desc'    => 'Çatalca\'da inşaatlık, emprenyeli ve fırınlanmış kereste, kalas, çıta ve levha satışı.',
+			'url'     => '/kategoriler/kereste/',
 			'phone'   => '+90 538 609 48 62',
 			'phone2'  => '',
 			'address' => $address( '2125/1' ),
@@ -203,7 +209,7 @@ function kocist_department_node( string $key, array $dept, string $org_id, strin
 		'@id'                       => $home . '#isletme-' . $key,
 		'name'                      => $dept['name'],
 		'description'               => $dept['desc'],
-		'url'                       => home_url( '/kategoriler/' . $key . '/' ),
+		'url'                       => home_url( (string) ( $dept['url'] ?? '/kategoriler/' . $key . '/' ) ),
 		'telephone'                 => $dept['phone'],
 		'address'                   => $dept['address'],
 		'geo'                       => array(
@@ -222,6 +228,8 @@ function kocist_department_node( string $key, array $dept, string $org_id, strin
 			),
 			$dept['hours']
 		),
+		// Teslimat bolgesi: Istanbul'un tamami ve Trakya (functions.php kocist_area_served).
+		'areaServed'                => kocist_area_served(),
 		'parentOrganization'        => array( '@id' => $org_id ),
 	);
 
@@ -264,9 +272,41 @@ function kocist_seo_departments( array $graph, array $context = array() ): array
 		return $graph;
 	}
 
-	// Ana firma her sayfada bolumlerine baglanir.
+	/*
+	 * Ana firma yalnizca kurulustur (Organization): Google Haritalar kayitlari
+	 * bolumlerdir. Ayni 2125/1 adresinde ikinci bir yerel isletme, konum,
+	 * calisma saati ve Kamelya hatti (contactPoint) ana firmada durmaz.
+	 * Telefon (genel hat 0212 648 19 19) ve sirket adresi kalir. Eklentideki
+	 * ortak kural (seo.php $is_local) diger sitelerde aynen calisir.
+	 */
+	$graph[ $org_i ]['@type'] = 'Organization';
+	unset(
+		$graph[ $org_i ]['openingHours'],
+		$graph[ $org_i ]['openingHoursSpecification'],
+		$graph[ $org_i ]['geo'],
+		$graph[ $org_i ]['contactPoint']
+	);
+
+	// Sirket 2010 tarihli; aile isi 1975'ten bu yana. Yapay zeka cevaplari
+	// "2010'da kuruldu" demesin diye aciklamada yazar.
+	$family = "1975'ten bu yana süren bir aile işi.";
+	$desc   = trim( (string) ( $graph[ $org_i ]['description'] ?? '' ) );
+
+	if ( ! str_contains( $desc, '1975' ) ) {
+		$graph[ $org_i ]['description'] = '' !== $desc
+			? rtrim( $desc, '. ' ) . '. ' . $family
+			: "Çatalca Kestanelik'te ahşap palet, sandık ve kafes üretimi, kereste satışı ile kamelya ve çardak imalatı; " . $family;
+	}
+
+	// Ana firma her sayfada bolumlerine baglanir. Tam dugumun basilmadigi
+	// sayfada da referans cozulur (ad ve web adresi, ayni @id ile).
 	$graph[ $org_i ]['department'] = array_map(
-		static fn( string $key ): array => array( '@id' => $home . '#isletme-' . $key ),
+		static fn( string $key ): array => array(
+			'@type' => 'LocalBusiness',
+			'@id'   => $home . '#isletme-' . $key,
+			'name'  => $depts[ $key ]['name'],
+			'url'   => home_url( (string) $depts[ $key ]['url'] ),
+		),
 		array_keys( $depts )
 	);
 
@@ -277,17 +317,29 @@ function kocist_seo_departments( array $graph, array $context = array() ): array
 		$print = array_keys( $depts );
 	} elseif ( preg_match( '#^kategoriler/(ambalaj|dekorasyon|kereste)(/[^/]+)?$#', $path, $m ) ) {
 		$print = array( $m[1] );
+	} elseif ( str_starts_with( $path, 'urun/' ) && '' !== kocist_current_department() ) {
+		// Bolumun urun sayfasi: haritadan gelen kisi ve sema ayni bolumu gorur.
+		$print = array( kocist_current_department() );
 	}
 
 	foreach ( $print as $key ) {
 		$graph[] = kocist_department_node( $key, $depts[ $key ], $org_id, $image );
 	}
 
-	// Grup sayfasi kendi bolumunu anlatir.
-	if ( 1 === count( $print ) && '' !== $path ) {
+	// Grup ve kategori sayfasi kendi bolumunu anlatir (urun sayfasinda 'about' degismez).
+	if ( 1 === count( $print ) && str_starts_with( $path, 'kategoriler/' ) ) {
 		foreach ( $graph as $index => $node ) {
 			if ( ( $node['@id'] ?? '' ) === (string) ( $context['url'] ?? '' ) . '#webpage' ) {
 				$graph[ $index ]['about'] = array( '@id' => $home . '#isletme-' . $print[0] );
+			}
+		}
+	}
+
+	// Teklifle satilan urunun (Service) saglayicisi kendi bolumu.
+	if ( 1 === count( $print ) && str_starts_with( $path, 'urun/' ) ) {
+		foreach ( $graph as $index => $node ) {
+			if ( 'Service' === ( $node['@type'] ?? '' ) ) {
+				$graph[ $index ]['provider'] = array( '@id' => $home . '#isletme-' . $print[0] );
 			}
 		}
 	}

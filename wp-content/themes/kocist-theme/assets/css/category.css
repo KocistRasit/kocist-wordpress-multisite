@@ -574,3 +574,15 @@
 	.k-shelf__subs a,
 	.k-shelf__all svg { transition-duration: .01ms !important; }
 }
+
+/* Kategori eklerindeki tablo (kocist_extra_blocks 'table'; kart stili .k-ptable, product.css). */
+.k-extra .k-ptable { margin: 0 0 1.25em; }
+.k-extra .k-ptable__table tbody th {
+	font-weight: 700;
+	white-space: normal;
+	border-bottom: 0;
+	border-top: 1px solid var(--line);
+	color: var(--text);
+}
+.k-extra .k-ptable__table tbody tr:first-child th { border-top: 0; }
+.k-extra .k-ptable__table tbody tr:nth-child(even) th { background: var(--paper-2); }

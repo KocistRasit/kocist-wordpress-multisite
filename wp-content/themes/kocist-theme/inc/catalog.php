@@ -679,22 +679,29 @@ function kocist_catalog_seo_custom( string $group, string $sub = '' ): array {
 	$key    = kocist_catalog_page_key( $group, $sub );
 	$clean  = static fn( $text ): string => function_exists( 'nwcs_seo_clean' ) ? nwcs_seo_clean( $text ) : trim( wp_strip_all_tags( (string) $text ) );
 	$custom = array( 'title' => '', 'description' => '', 'image' => 0 );
+	// Kategori eki anahtari: kategori slug'i, grup sayfasinda 'grp-<grup>'.
+	$extra_key = '' !== $sub ? $sub : ( '' !== $group ? 'grp-' . $group : '' );
+
+	// Kategori eki (inc/main-pages.php) paneldeki degerin yerine gecer.
+	$apply_extras = static function ( array $custom ) use ( $extra_key ): array {
+		foreach ( array( 'title' => 'seo_title', 'description' => 'seo_description' ) as $field => $extra ) {
+			$value = trim( (string) kocist_page_extra( $extra_key, $extra ) );
+
+			if ( '' !== $value ) {
+				$custom[ $field ] = $value;
+			}
+		}
+
+		return $custom;
+	};
 
 	if ( '' === $key ) {
-		return $custom;
+		return $apply_extras( $custom );
 	}
 
 	$custom['title']       = $clean( nwcs_field( $key, 'seo', 'title', '' ) );
 	$custom['description'] = $clean( nwcs_field( $key, 'seo', 'description', '' ) );
-
-	// Kategori eki (inc/main-pages.php) paneldeki degerin yerine gecer.
-	foreach ( array( 'title' => 'seo_title', 'description' => 'seo_description' ) as $field => $extra ) {
-		$value = trim( (string) kocist_page_extra( $sub, $extra ) );
-
-		if ( '' !== $value ) {
-			$custom[ $field ] = $value;
-		}
-	}
+	$custom                = $apply_extras( $custom );
 
 	$custom['title']       = kocist_no_epal_on( $sub, $custom['title'] );
 	$custom['description'] = kocist_no_epal_on( $sub, $custom['description'] );
@@ -990,7 +997,8 @@ function kocist_catalog_seo_pages( array $pages ): array {
 		$sub_names = array_slice( wp_list_pluck( $group['subs'], 'name' ), 0, 8 );
 		$pages[]   = array(
 			'url'         => $group['url'],
-			'name'        => $group['name'],
+			// Sayfadaki H1'in aynisi: grup eki ('grp-<grup>' 'heading', inc/main-pages.php) ya da grup adi.
+			'name'        => (string) ( kocist_page_extra( 'grp-' . $group['slug'], 'heading' ) ?? $group['name'] ),
 			// Kategorisiz grupta "ürünler: ." kalmasin.
 			'description' => '' !== $custom['description'] ? $custom['description'] : (
 				$sub_names

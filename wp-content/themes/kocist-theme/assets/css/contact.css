@@ -455,3 +455,28 @@ a.k-quote-item__name:focus-visible {
 		transition-duration: .01ms !important;
 	}
 }
+
+/* ---------- Birimler: adres, telefon, kategori (contact-main.php) ---------- */
+.k-units { margin: 56px 0 0; }
+.k-units__list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px;
+	margin: 18px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.k-units__item {
+	padding: 20px 22px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: #fff;
+}
+.k-units__item p { margin: 0 0 8px; line-height: 1.5; }
+.k-units__name { font-weight: 800; color: var(--forest); }
+.k-units__addr { color: var(--text); }
+.k-units__tel a { font-weight: 700; color: var(--forest); }
+.k-units__cat { font-weight: 700; color: var(--leaf-dark); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 899.98px) {
+	.k-units__list { grid-template-columns: 1fr; }
+}

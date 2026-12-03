@@ -26,8 +26,10 @@ $quote_url = kocist_link( '#teklif' );
 $page_key = $group ? kocist_catalog_page_key( $group['slug'], $sub['slug'] ?? '' ) : '';
 $lead     = $page_key ? trim( (string) nwcs_field( $page_key, 'head', 'lead' ) ) : '';
 // Kategori eki (inc/main-pages.php): kodda yazilan giris metni paneldekinin yerine gecer.
-$sub_slug = (string) ( $args['sub']['slug'] ?? '' );
-$lead     = trim( (string) ( kocist_page_extra( $sub_slug, 'lead' ) ?? $lead ) );
+// Grup sayfasinin eki 'grp-<grup>' anahtariyla okunur; ek yoksa null, eski yol.
+$sub_slug  = (string) ( $args['sub']['slug'] ?? '' );
+$extra_key = $sub ? $sub_slug : ( $group ? 'grp-' . $group['slug'] : '' );
+$lead      = trim( (string) ( kocist_page_extra( $extra_key, 'lead' ) ?? $lead ) );
 
 get_header();
 
@@ -87,7 +89,8 @@ if ( ! $group ) :
 else :
 	$products = kocist_catalog_products_in( $group['slug'], $sub['slug'] ?? '' );
 	// Ana sayfanin basligi kategori adindan genis olabilir ('heading', inc/main-pages.php).
-	$title    = kocist_no_epal_on( $sub_slug, (string) ( $sub['heading'] ?? $sub['name'] ?? $group['name'] ) );
+	// Grup sayfasinda 'grp-<grup>' 'heading' eki; menude ve yan listede grup adi kalir.
+	$title    = kocist_no_epal_on( $sub_slug, (string) ( $sub['heading'] ?? $sub['name'] ?? ( kocist_page_extra( $extra_key, 'heading' ) ?? $group['name'] ) ) );
 	?>
 	<div class="k-pagehead k-pagehead--browse">
 		<div class="k-wrap">
@@ -183,7 +186,7 @@ else :
 			</aside>
 
 			<div class="k-browse__main">
-			<?php kocist_extra_blocks( $sub_slug, 'before' ); ?>
+			<?php kocist_extra_blocks( $extra_key, 'before' ); ?>
 			<?php if ( $products ) : ?>
 				<ul class="k-plist" <?php if ( $page_key ) { nwcs_edit_attr( $page_key, 'products', 'pool' ); } ?>>
 					<?php
@@ -210,7 +213,7 @@ else :
 				</div>
 			<?php endif; ?>
 
-			<?php kocist_extra_blocks( $sub_slug, 'after' ); ?>
+			<?php kocist_extra_blocks( $extra_key, 'after' ); ?>
 
 			<?php
 			// Kategorinin govde metni (kat-<slug> 'body'): urunlerin altinda,
