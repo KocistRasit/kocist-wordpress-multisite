@@ -81,6 +81,11 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 		<p class="mt-12 border-t border-paper/12 pt-6 text-sm text-paper/50" <?php nwcs_edit_attr( 'global', 'footer', 'copyright' ); ?>>
 			© <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( nwcs_field( 'global', 'footer', 'copyright' ) ); ?>
 		</p>
+		<?php
+		// Cocuk temanin telif satirinin altina ekleyecegi not (ornegin grup
+		// markasi satiri). Dinleyen yoksa hicbir sey basilmaz.
+		do_action( 'kr_footer_note' );
+		?>
 	</div>
 </footer>
 
