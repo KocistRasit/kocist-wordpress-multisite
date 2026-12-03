@@ -1804,19 +1804,15 @@ const KOCIST_OPENING_HOURS = array(
 	array( array( 'Sunday' ), '10:00', '19:00' ),
 );
 
-add_filter( 'nwcs_seo_graph', 'kocist_seo_opening_hours' );
-function kocist_seo_opening_hours( array $graph ): array {
+/*
+ * Ana firma (#organization) yalnizca kurulus: calisma saatleri bolum
+ * dugumlerinde (inc/departments.php, ayni sabitten). Burada yalnizca teslimat
+ * bolgesi yazilir.
+ */
+add_filter( 'nwcs_seo_graph', 'kocist_seo_org_area_served' );
+function kocist_seo_org_area_served( array $graph ): array {
 	foreach ( $graph as $index => $node ) {
 		if ( str_ends_with( (string) ( $node['@id'] ?? '' ), '#organization' ) ) {
-			$graph[ $index ]['openingHoursSpecification'] = array_map(
-				static fn( array $row ): array => array(
-					'@type'     => 'OpeningHoursSpecification',
-					'dayOfWeek' => $row[0],
-					'opens'     => $row[1],
-					'closes'    => $row[2],
-				),
-				KOCIST_OPENING_HOURS
-			);
 			$graph[ $index ]['areaServed'] = kocist_area_served();
 		}
 	}

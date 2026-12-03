@@ -353,5 +353,47 @@ $form_field  = static function ( string $key ) use ( $form_errors ): void {
 				</div>
 			<?php endif; ?>
 		</div>
+
+		<?php
+		/*
+		 * Birim birim adres, telefon ve urun sayfasi: Google Isletme
+		 * Profilleri ve JSON-LD'deki bolum kayitlariyla ayni (inc/departments.php).
+		 * Kapi numarasi ve hat birimden birime degisir; gorunur metin semayla
+		 * celismesin. Siparisin dogru birime gitmesi icin kategori baglantisi.
+		 */
+		$kocist_units = function_exists( 'kocist_departments' ) ? kocist_departments() : array();
+		$unit_links   = array(
+			'ambalaj'    => array( 'Ahşap palet, sandık ve kafes', 'Ambalaj hattı' ),
+			'dekorasyon' => array( 'Ahşap kamelya, çardak ve pergola', 'Kamelya hattı' ),
+			'kereste'    => array( 'Kereste, kalas, çıta ve levha', 'Kereste hattı' ),
+		);
+		?>
+		<?php if ( $kocist_units ) : ?>
+			<section class="k-units" aria-labelledby="k-units-title">
+				<h2 class="k-contact__h2" id="k-units-title">Birimlerimiz: adres ve telefon</h2>
+				<ul class="k-units__list">
+					<?php foreach ( $kocist_units as $unit_key => $unit ) : ?>
+						<?php
+						$unit_phone = (string) ( $unit['phone'] ?? '' );
+						$unit_url   = (string) ( $unit['url'] ?? '' );
+						$unit_text  = $unit_links[ $unit_key ] ?? array( '', '' );
+						?>
+						<li class="k-units__item">
+							<p class="k-units__name"><?php echo esc_html( (string) $unit['name'] ); ?></p>
+							<p class="k-units__addr"><?php echo esc_html( $unit['address']['streetAddress'] . ', ' . $unit['address']['postalCode'] . ' ' . $unit['address']['addressLocality'] . ' / ' . $unit['address']['addressRegion'] ); ?></p>
+							<?php if ( '' !== $unit_phone ) : ?>
+								<p class="k-units__tel">
+									<?php echo esc_html( '' !== $unit_text[1] ? $unit_text[1] . ': ' : '' ); ?>
+									<a href="<?php echo esc_url( 'tel:' . preg_replace( '/[^\d+]/', '', $unit_phone ) ); ?>"><?php echo esc_html( kocist_phone_local( $unit_phone ) ); ?></a>
+								</p>
+							<?php endif; ?>
+							<?php if ( '' !== $unit_url && '' !== $unit_text[0] ) : ?>
+								<a class="k-units__cat" href="<?php echo esc_url( kocist_link( $unit_url ) ); ?>"><?php echo esc_html( $unit_text[0] ); ?> <span aria-hidden="true">→</span></a>
+							<?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</section>
+		<?php endif; ?>
 	</div>
 </section>
