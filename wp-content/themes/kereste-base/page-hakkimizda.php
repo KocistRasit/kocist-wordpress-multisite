@@ -27,6 +27,11 @@ $values = nwcs_rows( 'about', 'values', 'rows' );
 				?>
 				<p <?php nwcs_edit_attr( 'about', 'story', $key ); ?>><?php echo esc_html( $text ); ?></p>
 			<?php endforeach; ?>
+			<?php
+			// Cocuk temanin hikaye paragraflarindan sonra ekleyecegi metin.
+			// Dinleyen yoksa hicbir sey basilmaz.
+			do_action( 'kr_about_story_after' );
+			?>
 		</div>
 	</div>
 
