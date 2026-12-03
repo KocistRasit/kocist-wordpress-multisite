@@ -35,10 +35,10 @@
 defined( 'ABSPATH' ) || exit;
 
 /** Kapasite raporu cumlesi (TOBB, No 77967; 26.10.2028'e kadar gecerli). */
-const KOCIST_CAPACITY_TEXT = "30.10.2026 tarihli kapasite raporumuza (TOBB, No 77967) göre yıllık kereste üretim kapasitemiz 14.400 m³'tür.";
+const KOCIST_CAPACITY_TEXT = "30.10.2026 tarihli kapasite raporumuza (TOBB, No 77967) göre yıllık üretim kapasitemiz 14.400 m³ kereste, 50.400 palet, 23.520 sandık ve 22.200 m³ ısıl işlemdir.";
 
 /** Ayni cumle, sayfadaki soru bolumu icin baglantili (kocist_inline_html). */
-const KOCIST_CAPACITY_LINKED = "30.10.2026 tarihli [kapasite raporumuza](/belgelerimiz/) (TOBB, No 77967) göre yıllık kereste üretim kapasitemiz 14.400 m³'tür.";
+const KOCIST_CAPACITY_LINKED = "30.10.2026 tarihli [kapasite raporumuza](/belgelerimiz/) (TOBB, No 77967) göre yıllık üretim kapasitemiz 14.400 m³ kereste, 50.400 palet, 23.520 sandık ve 22.200 m³ ısıl işlemdir.";
 
 /*
  * Cumle parcasi: etiket, tirnak, satir sonu ve cumle sonu disinda her sey;
@@ -105,6 +105,17 @@ function kocist_fix_text( string $text ): string {
 		$text = (string) preg_replace( '/(HT damgalı\s+\p{L}+),\s*HT\s*\(ısıl işlem\)/u', '$1', $text );
 		$text = (string) preg_replace( '/IPPC damgalı ve sertifikalı/u', 'IPPC damgalı', $text );
 		$text = (string) preg_replace( '/(?<!\p{L})sertifikalı(\s+(?:ahşap\s+)?(?:palet|sandık|ambalaj))/u', 'ısıl işlemli, HT damgalı$1', $text );
+	}
+
+	// Tesis alani: kapasite raporundaki belgeli deger (2.256 m² arazi, 720 m² kapali).
+	if ( str_contains( $text, '3.000 m' ) || str_contains( $text, '1.000 m' ) ) {
+		$text = (string) str_replace( '3.000 m² tesis, 1.000 m² kapalı üretim alanı', '2.256 m² arazi, 720 m² kapalı alan', $text );
+		$text = (string) str_replace( "1.000 m²'si kapalı üretim alanıdır", "720 m²'si kapalı alandır", $text );
+		$text = (string) preg_replace( "/3\\.000 m²('lik)? tesis(te|i)?/u", '2.256 m²$1 arazideki tesis$2', $text );
+		$text = (string) preg_replace( '/3\.000 m² (?:alan|arazi)/u', '2.256 m² arazi', $text );
+		$text = (string) str_replace( '3.000 m²', '2.256 m²', $text );
+		$text = (string) preg_replace( "/1\\.000 m²('si)? kapalı(?: üretim)? alan/u", '720 m²$1 kapalı alan', $text );
+		$text = (string) str_replace( '(1.000 m² kapalı', '(720 m² kapalı', $text );
 	}
 
 	// 4. "(Adalar hariç)" silinir.
