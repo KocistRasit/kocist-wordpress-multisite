@@ -2603,3 +2603,14 @@ parentOrganization basılmaz. sameAs'teki grup sitesi adresi atlanır: sameAs
 Kasa" adlı, grubu Koçist olan alt marka; Koçist varsayılanında alt marka Ahşap
 Kasa. Varsayılanlar yalnız panel alanı boşken kullanılır; canlıdaki kayıtlı
 değerler panelden düzeltilir.
+
+## Ahşap Kasa → Koçist bağlantı ağı (Aralık 2026)
+
+**Hakkımızda ve Hizmetlerimiz'e Koçist bölümü (yeni bileşen, varsayılan metinli)**
+Kaydı olmayan yeni bileşenin varsayılanı canlıda kendiliğinden görünür; panel adımı
+beklemeden Koçist'e bağlamsal bağlantı verir. Bağlantılar konu sayfalarına gider
+(kurumsal, ambalaj, palet, sandık, kafes kategorileri, ISPM 15 rehberi), anahtar
+kelimeli site geneli bağlantı yok. Alt bilgi bağlantı metninin varsayılanı marka adı
+("Koçist Orman Ürünleri"). Hakkımızda paragrafları ve Hizmetlerimiz sayfa sonu notu
+`[yazı](adres)` bağlantısını kabul eder. Hedef: aramada 1. Koçist, 2. Ahşap Kasa.
+Not: boş kaydedilen alan varsayılana döner; bölüm gizlenmez, metni değiştirilir.

@@ -59,7 +59,7 @@ $blocks = array( 'purpose', 'quality' );
 		<div class="card mx-auto mt-8 grid max-w-[66rem] gap-8 px-8 py-10 md:grid-cols-2 md:gap-12 md:px-14 md:py-12">
 			<?php foreach ( $story as $key ) : ?>
 				<p class="text-[1.0625rem] leading-[1.75] text-ink/85" <?php nwcs_edit_attr( 'about', 'story', $key ); ?>>
-					<?php echo esc_html( nwcs_field( 'about', 'story', $key ) ); ?>
+					<?php echo ahsapkasa_inline_html( (string) nwcs_field( 'about', 'story', $key ) ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
 				</p>
 			<?php endforeach; ?>
 		</div>
@@ -78,6 +78,18 @@ $blocks = array( 'purpose', 'quality' );
 					</p>
 				</div>
 			<?php endforeach; ?>
+		</div>
+	</section>
+
+	<?php // Ana kurum Koçist ile bag (metin ici baglantilar kocist.com.tr'ye). ?>
+	<section class="mx-auto max-w-[76rem] px-6 pt-10 md:pt-14">
+		<div class="card mx-auto max-w-[66rem] px-8 py-10 md:px-14 md:py-12">
+			<h2 class="font-display text-xl font-semibold md:text-2xl" <?php nwcs_edit_attr( 'about', 'group', 'title' ); ?>>
+				<?php echo esc_html( nwcs_field( 'about', 'group', 'title' ) ); ?>
+			</h2>
+			<div class="rich-text mt-4 text-[1.0625rem] leading-[1.7] text-ink/80" <?php nwcs_edit_attr( 'about', 'group', 'text' ); ?>>
+				<?php echo ahsapkasa_paragraphs( (string) nwcs_field( 'about', 'group', 'text' ), true ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
+			</div>
 		</div>
 	</section>
 </article>
