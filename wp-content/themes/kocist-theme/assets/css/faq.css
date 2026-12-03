@@ -180,3 +180,9 @@
 	max-width: 880px;
 	margin-top: 0;
 }
+
+/* Kategori govde metni (category-page.php, kat-<slug> 'body'): sorularla ayni
+   kutu; paragraflar okunur genislikte, baglantilar alti cizili. */
+.k-catbody__text p { margin: 0 0 0.9em; line-height: 1.7; max-width: 75ch; }
+.k-catbody__text p:last-child { margin-bottom: 0; }
+.k-catbody__text a { text-decoration: underline; text-underline-offset: 3px; }

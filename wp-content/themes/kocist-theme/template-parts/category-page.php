@@ -213,6 +213,24 @@ else :
 			<?php kocist_extra_blocks( $sub_slug, 'after' ); ?>
 
 			<?php
+			// Kategorinin govde metni (kat-<slug> 'body'): urunlerin altinda,
+			// sorularin ustunde. Iki alan da bossa hicbir sey basilmaz.
+			$body_title = ( $sub && $page_key ) ? trim( (string) nwcs_field( $page_key, 'body', 'heading' ) ) : '';
+			$body_text  = ( $sub && $page_key ) ? trim( (string) nwcs_field( $page_key, 'body', 'text' ) ) : '';
+
+			if ( '' !== $body_title || '' !== $body_text ) :
+				?>
+				<section class="k-catfaq k-catbody" aria-label="<?php echo esc_attr( '' !== $body_title ? $body_title : (string) $sub['name'] ); ?>">
+					<?php if ( '' !== $body_title ) : ?>
+						<h2 class="k-catfaq__title" <?php nwcs_edit_attr( $page_key, 'body', 'heading' ); ?>><?php echo esc_html( $body_title ); ?></h2>
+					<?php endif; ?>
+					<div class="k-prose k-catbody__text" <?php nwcs_edit_attr( $page_key, 'body', 'text' ); ?>>
+						<?php echo kocist_paragraphs( $body_text, '', true ); // phpcs:ignore WordPress.Security.EscapingOutput -- kocist_paragraphs kacisli. ?>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<?php
 			/*
 			 * Sorular urunlerin altinda (#sss). Kategori sayfasi: kategorinin
 			 * kendi sorulari (Ürün Havuzu -> Kategoriler -> Sık sorulan sorular),

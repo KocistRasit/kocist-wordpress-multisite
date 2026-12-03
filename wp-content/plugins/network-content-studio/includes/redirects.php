@@ -17,6 +17,10 @@
  * Guvenlik: kural yalnizca istek 404 olacaksa (ya da yalnizca bir gorselin
  * ek sayfasina denk geliyorsa) devreye girer; var olan hicbir sayfayi ezemez.
  * Hedef kendine donuyorsa atlanir.
+ *
+ * Listede kural yoksa eski sitenin sayfa numarali urun adresi
+ * (/urun/<adres>/1, /urunlerimiz/<adres>/) bu sitede acilan ayni adli urune
+ * 301 ile gider (nwcs_redirect_product_fallback); urun yoksa 404 kalir.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -133,15 +137,19 @@ function nwcs_redirects_apply(): void {
 	}
 
 	$text = (string) get_option( NWCS_REDIRECTS_OPTION, '' );
-
-	if ( '' === trim( $text ) ) {
-		return;
-	}
-
 	$path = nwcs_redirect_request_path();
-	$rule = nwcs_redirect_match( $path, nwcs_redirects_parse( $text )['rules'] );
+	$rule = '' !== trim( $text ) ? nwcs_redirect_match( $path, nwcs_redirects_parse( $text )['rules'] ) : null;
 
+	// Listede kural yoksa: eski sayfa numarali urun adresi (/urun/<adres>/1)
+	// sitede gercekten acilan urune gider. Liste her zaman once gelir.
 	if ( ! $rule ) {
+		$fallback = nwcs_redirect_product_fallback( $path );
+
+		if ( '' !== $fallback && nwcs_redirect_normalize_path( $fallback ) !== nwcs_redirect_normalize_path( home_url( $path ) ) ) {
+			wp_redirect( $fallback, 301, 'Network Content Studio' ); // phpcs:ignore WordPress.Security.SafeRedirect -- ayni sitenin urun adresi.
+			exit;
+		}
+
 		return;
 	}
 
@@ -161,4 +169,39 @@ function nwcs_redirects_apply(): void {
 
 	wp_redirect( $target, 301, 'Network Content Studio' ); // phpcs:ignore WordPress.Security.SafeRedirect -- hedef yonetici tarafindan girilir; baska alan adina (ornegin eski firma sitesi) da gidebilir.
 	exit;
+}
+
+/**
+ * Kural yokken eski urun adresinin karsiligi: eski sitedeki sayfa numarali
+ * bicim (/urun/<adres>/<n>/, /urunlerimiz/<adres>/<n>/) ve /urunlerimiz/<adres>/.
+ * Yalnizca <adres> bu sitede detay sayfasi acilan bir urunse (ya da adresi
+ * degismis bir urunun eski adresiyse) urunun guncel adresi doner; aksi halde
+ * bos (istek 404 kalir). Cagri yalnizca 404 olacak istekte yapilir; var olan
+ * sayfa (ornegin bir temanin /urunlerimiz/<urun>/ sayfasi) hic buraya gelmez.
+ *
+ * /urun/<adres>/ (numarasiz) burada ele alinmaz: o adresi eklentinin urun
+ * sablonu karsilar (nwcs_product_template, tasinan adres yonlendirmesi dahil).
+ */
+function nwcs_redirect_product_fallback( string $path ): string {
+	if ( ! function_exists( 'nwcs_site_product_by_slug' ) || ! function_exists( 'nwcs_product_has_page' ) ) {
+		return '';
+	}
+
+	if ( ! preg_match( '#^/(?:urun/([^/]+)/\d+|urunlerimiz/([^/]+)(?:/\d+)?)/$#', $path, $match ) ) {
+		return '';
+	}
+
+	$slug = sanitize_title( '' !== $match[1] ? $match[1] : (string) ( $match[2] ?? '' ) );
+
+	if ( '' === $slug ) {
+		return '';
+	}
+
+	$product = nwcs_site_product_by_slug( $slug );
+
+	if ( $product && nwcs_product_has_page( $product ) ) {
+		return (string) $product['url'];
+	}
+
+	return function_exists( 'nwcs_product_moved_url' ) ? nwcs_product_moved_url( $slug ) : '';
 }

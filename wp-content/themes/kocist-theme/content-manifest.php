@@ -58,6 +58,25 @@ $kocist_catalog = array(
 					),
 				),
 			),
+			// Kategori govde metni: urunlerin altinda, sorularin ustunde (H2 +
+			// paragraflar). Iki alan da bossa bolum basilmaz.
+			'body' => array(
+				'label'  => 'Gövde Metni',
+				'fields' => array(
+					// 'title' degil: eklenti sayfa adini ilk 'title' alanindan turetir.
+					'heading' => array(
+						'label'   => 'Ara Başlık (H2)',
+						'type'    => 'text',
+						'default' => '',
+					),
+					'text'  => array(
+						'label'   => 'Metin',
+						'type'    => 'textarea',
+						'default' => '',
+						'hint'    => 'Ürünlerin altında, soruların üstünde görünür. Boş satır yeni paragraf. Bağlantı: [bağlantı yazısı](/kategoriler/ambalaj/) ya da [bağlantı yazısı](https://ahsapkasa.com/).',
+					),
+				),
+			),
 		),
 		'products_label' => 'Bu sayfadaki ürünler (Ürün Havuzu: {name})',
 	),
@@ -320,6 +339,10 @@ $manifest_data = array(
 		// Blog yazilarinin semasinda yazar (kisi); panelden degistirilebilir.
 		'author_name'      => 'Raşit Koç',
 		'author_url'       => 'https://kocist.com.tr/rasit-koc/',
+		// Alt markalar (subOrganization): Kocist'in kendi alan adli markasi.
+		'sub_brands'       => array(
+			array( 'name' => 'Ahşap Kasa', 'url' => 'https://ahsapkasa.com/' ),
+		),
 	),
 	// Urun Havuzu'ndaki urun formunda "Ürün Tabloları" bolumu bu sitede
 	// gosterilen urunler icin acilir (bkz. kocist_product_tables()).

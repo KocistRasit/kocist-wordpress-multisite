@@ -42,7 +42,7 @@ $faq_open = ahsapkasa_is_preview();
 							<span class="faq-icon" aria-hidden="true"></span>
 						</summary>
 						<div class="faq-a" <?php nwcs_edit_attr( 'faq', 'items', 'rows', $faq_row['_row'], 'answer' ); ?>>
-							<?php echo ahsapkasa_paragraphs( $faq_row['answer'] ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
+							<?php echo ahsapkasa_paragraphs( $faq_row['answer'], true ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
 						</div>
 					</details>
 				<?php endforeach; ?>

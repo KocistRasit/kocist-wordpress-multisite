@@ -27,20 +27,22 @@ return array(
 	// SEO ve GEO sekmesindeki firma bilgisinin ilk degerleri: sitenin kendi
 	// iletisim ve alt bilgi alanlarindaki bilgiler. Konum bilinmedigi icin bos.
 	'seo_site_defaults' => array(
-		'name'        => 'Koçist Orman Ürünleri',
+		// Bu site Kocist'in alt markasi (Ahsap Kasa): ad marka adi, ana kurum
+		// parentOrganization ile baglanir. Resmi unvan panelde dogrulanmali.
+		'name'        => 'Ahşap Kasa',
 		'legal_name'  => 'Koçist Orman Ürünleri İnş. ve İnş. Yap. Malz. San. Tic. Ltd. Şti.',
-		'description' => 'Koçist Orman Ürünleri, İstanbul Çatalca’da 50 yıllık tecrübeyle istenen ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet ve ahşap ambalaj üretir; demonte paketler hâlinde sevk eder.',
+		'description' => 'Ahşap Kasa, Koçist Orman Ürünleri’nin özel ölçü ahşap kasa markasıdır: ürünün ölçüsüne göre kapalı ve kafes tip ahşap kasa üretir, demonte paketler hâlinde sevk eder.',
+		'parent_name' => 'Koçist Orman Ürünleri',
+		'parent_url'  => 'https://kocist.com.tr/',
 		'phone'       => '+90 212 648 19 19',
 		'email'       => 'info@kocist.com.tr',
 		'street'      => 'Kestanelik Mahallesi Eski Edirne Asfaltı Cad. 2125/1',
 		'district'    => 'Çatalca',
 		'city'        => 'İstanbul',
 		'country'     => 'TR',
-		// Bu site Koçist'in kendisi: kocist.com.tr ayni kurumun adresi. Kardes
-		// siteler (istanbulpaletci vb.) ayni kurum degil; sameAs'e yazilmaz.
-		'same_as'     => array(
-			array( 'url' => 'https://kocist.com.tr' ),
-		),
+		// sameAs yalniz Ahsap Kasa'nin kendi profilleri; kocist.com.tr ana kurum
+		// (parentOrganization), ayni varlik degil.
+		'same_as'     => array(),
 	),
 
 	'pages'             => array(
@@ -113,7 +115,7 @@ return array(
 		'home' => array(
 			'label'             => 'Ana Sayfa',
 			'path'              => '/',
-			'sortable_sections' => array( 'intro', 'family', 'ctaband' ),
+			'sortable_sections' => array( 'intro', 'body', 'family', 'ctaband' ),
 			'components'        => array(
 
 				'hero' => array(
@@ -145,8 +147,28 @@ return array(
 					'label'  => 'Giriş Paragrafı',
 					'fields' => array(
 						'title' => array( 'label' => 'Bölüm Başlığı', 'type' => 'text', 'default' => 'Elli yıldır aynı işi yapıyoruz' ),
-						'lead' => array( 'label' => 'Öne Çıkan Cümle', 'type' => 'textarea', 'default' => 'Koçist Orman Ürünleri; sektördeki 50 yıllık tecrübesi ile istediğiniz ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet üretimi yapmaktadır.' ),
-						'text' => array( 'label' => 'Paragraf', 'type' => 'textarea', 'default' => 'Elinizdeki ölçüleri, proje çizimini ya da hâlihazırda kullandığınız ambalajı iletin; ürününüze uygun paleti, sandığı veya kafesi tasarlayıp üretelim. Tüm parçaları içeren demonte paketler hâlinde sevk ediyoruz.' ),
+						'lead' => array( 'label' => 'Öne Çıkan Cümle', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Koçist Orman Ürünleri; sektördeki 50 yıllık tecrübesi ile istediğiniz ölçü ve ebatlarda ahşap sandık, ahşap kafes, ahşap palet üretimi yapmaktadır.' ),
+						'text' => array( 'label' => 'Paragraf', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Elinizdeki ölçüleri, proje çizimini ya da hâlihazırda kullandığınız ambalajı iletin; ürününüze uygun paleti, sandığı veya kafesi tasarlayıp üretelim. Tüm parçaları içeren demonte paketler hâlinde sevk ediyoruz.' ),
+					),
+				),
+
+				// Ana sayfa govdesi: baslik + metin bloklari (H2). Bos birakilirsa
+				// bolum hic basilmaz. Metinde [yazi](/adres/) ya da
+				// [yazi](https://kocist.com.tr/...) satir ici baglanti olur.
+				'body' => array(
+					'label'  => 'Gövde Metni',
+					'fields' => array(
+						'blocks' => array(
+							'label'   => 'Bloklar',
+							'type'    => 'repeater',
+							'max'     => 6,
+							'hint'    => 'Her blok bir ara başlık (H2) ve metin. Boş satır yeni paragraf; [yazı](/adres/) bağlantı olur.',
+							'fields'  => array(
+								'title' => array( 'label' => 'Ara Başlık', 'type' => 'text' ),
+								'text'  => array( 'label' => 'Metin', 'type' => 'textarea' ),
+							),
+							'default' => array(),
+						),
 					),
 				),
 
