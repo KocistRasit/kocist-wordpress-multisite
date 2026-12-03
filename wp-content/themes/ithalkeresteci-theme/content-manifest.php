@@ -22,8 +22,8 @@ return $build(
 
 		'contact'        => array(
 			// Koçist ve WOOD KOCIST disindaki siteler: sabit hat + cep (WhatsApp).
-			'phone_label'  => '0212 648 10 90',
-			'phone_url'    => 'tel:+902126481090',
+			'phone_label'  => '0212 648 19 19',
+			'phone_url'    => 'tel:+902126481919',
 			'mobile_label' => '0532 374 98 32',
 			'mobile_url'   => 'tel:+905323749832',
 			'whatsapp_url' => 'https://wa.me/905323749832',

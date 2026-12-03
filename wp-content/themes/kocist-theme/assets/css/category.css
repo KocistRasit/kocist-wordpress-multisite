@@ -497,6 +497,75 @@
 .k-related__title { margin: 0; font-size: clamp(24px, 2.6vw, 30px); color: var(--forest); }
 .k-related__head .k-shelf__all { margin-top: 0; }
 
+/* Kategori sayfasi ekleri (inc/main-pages.php): urun listesinin ustunde ve
+   altinda metin bolumleri. Okunur satir boyu; baglantilar yesil ve alti cizili. */
+.k-extra {
+	max-width: 78ch;
+	color: var(--muted);
+	font-size: 16px;
+	line-height: 1.7;
+}
+
+.k-extra--before { margin: 0 0 28px; }
+.k-extra--after { margin-top: 48px; }
+
+.k-extra p { margin: 0 0 1em; }
+.k-extra ul { margin: 0 0 1em; padding-left: 1.25em; }
+.k-extra li { margin: 0 0 .35em; }
+
+.k-extra__h2 {
+	margin: 0 0 14px;
+	font-size: clamp(22px, 2.4vw, 28px);
+	line-height: 1.25;
+	color: var(--forest);
+}
+
+.k-extra__h3 {
+	margin: 28px 0 8px;
+	font-size: 19px;
+	line-height: 1.3;
+	color: var(--forest-3);
+}
+
+.k-extra a {
+	color: var(--forest);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.k-extra a:hover { color: var(--forest-2); }
+
+.k-extra__specs {
+	margin: 0 0 1em;
+	border-top: 1px solid var(--line);
+}
+
+.k-extra__specs div {
+	display: grid;
+	grid-template-columns: minmax(0, 15em) minmax(0, 1fr);
+	gap: 4px 18px;
+	padding: 9px 0;
+	border-bottom: 1px solid var(--line);
+}
+
+.k-extra__specs dt { font-weight: 700; color: var(--text); }
+.k-extra__specs dd { margin: 0; }
+
+.k-extra__cta {
+	margin: 24px 0 0;
+	padding: 18px 22px;
+	border-radius: 12px;
+	background: var(--leaf-soft);
+	color: var(--forest-3);
+}
+
+.k-extra__note { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+
+@media (max-width: 560px) {
+	.k-extra__specs div { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.k-cats__link,
 	.k-cats__chevron,

@@ -77,8 +77,8 @@ $product_page = static function ( string $label, string $path, array $card, arra
 	);
 };
 
-$phone_label  = '+90 212 648 10 90';
-$phone_url    = 'tel:+902126481090';
+$phone_label  = '+90 212 648 19 19';
+$phone_url    = 'tel:+902126481919';
 $mobile_label = '+90 532 374 98 32';
 $mobile_url   = 'tel:+905323749832';
 // Canli sitedeki WhatsApp baglantisinda numara bosluklu yazildigi icin
@@ -693,7 +693,7 @@ return array(
 						'submit_label'  => array( 'label' => 'Gönder Düğmesi Metni', 'type' => 'text', 'default' => 'Teklif isteğini gönder' ),
 						'privacy_note'  => array( 'label' => 'Gizlilik Notu', 'type' => 'text', 'default' => 'Bilgileriniz yalnızca teklifinizi hazırlamak için kullanılır.' ),
 						'success_title' => array( 'label' => 'Başarı Başlığı', 'type' => 'text', 'default' => 'Teklif isteğiniz bize ulaştı.' ),
-						'success_text'  => array( 'label' => 'Başarı Metni', 'type' => 'textarea', 'default' => 'En kısa sürede dönüş yapacağız. Acele bir iş için +90 212 648 10 90 numarasından da ulaşabilirsiniz.' ),
+						'success_text'  => array( 'label' => 'Başarı Metni', 'type' => 'textarea', 'default' => 'En kısa sürede dönüş yapacağız. Acele bir iş için +90 212 648 19 19 numarasından da ulaşabilirsiniz.' ),
 						'again_label'   => array( 'label' => 'Yeni İstek Düğmesi Metni', 'type' => 'text', 'default' => 'Yeni bir istek gönderin' ),
 						'error_summary' => array( 'label' => 'Hatalı Form Uyarısı', 'type' => 'textarea', 'default' => 'Formda eksik ya da hatalı alanlar var; işaretli alanları düzeltip tekrar gönderin.' ),
 					),

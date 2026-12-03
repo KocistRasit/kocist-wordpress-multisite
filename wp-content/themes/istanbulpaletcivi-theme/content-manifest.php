@@ -79,8 +79,8 @@ $product_page = static function ( string $label, string $path, array $card, arra
 	);
 };
 
-$phone_label  = '+90 212 648 10 90';
-$phone_url    = 'tel:+902126481090';
+$phone_label  = '+90 212 648 19 19';
+$phone_url    = 'tel:+902126481919';
 $mobile_label = '+90 532 374 98 32';
 $mobile_url   = 'tel:+905323749832';
 $whatsapp_url = 'https://wa.me/905323749832';

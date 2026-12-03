@@ -48,7 +48,8 @@ function kocist_departments(): array {
 			'name'    => 'KOÇİST Ahşap Ambalaj Ürünleri ve Sandık İmalatı Atölyesi',
 			'desc'    => 'Çatalca\'da ahşap palet, Euro palet, ISPM-15 ısıl işlemli palet, ihracat sandığı ve ahşap kafes üretimi.',
 			'phone'   => '+90 532 374 98 32',
-			'phone2'  => '+90 212 648 10 90',
+			// 0212 648 10 90 kullanilmiyor (Raşit, 03.12.2026): ek hat yok.
+			'phone2'  => '',
 			'address' => $address( '2125' ),
 			'lat'     => 41.23092,
 			'lng'     => 28.5007532,

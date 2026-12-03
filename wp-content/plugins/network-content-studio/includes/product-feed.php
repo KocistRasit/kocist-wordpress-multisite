@@ -19,7 +19,10 @@
  * uygulanmis. Renk gruplari sadelesmez: her renk ayri <urun>. Alanlar:
  *   ad                sitedeki ad (site istisnasi dahil);
  *   kod               urun kodu;
- *   fiyat             duz tutar "10250.00" (nokta, iki hane). Fiyatsiz,
+ *   fiyat             duz tutar "10250.00" (nokta, iki hane). Sitedeki fiyat;
+ *                     site istisnasi fiyati gizliyorsa ("Teklif al") HAVUZ
+ *                     fiyati (NWCS_PRODUCT_FEED_POOL_PRICE: sitede fiyat
+ *                     gorunmese de aktarici fiyati alir). Fiyatsiz,
  *                     "...'den baslayan", birden cok tutarli, "$" ya da
  *                     okunamayan fiyatli urun beslemeye HIC YAZILMAZ
  *                     (NWCS_PRODUCT_FEED_PRICED_ONLY; aktarici bos fiyati
@@ -58,6 +61,7 @@ const NWCS_PRODUCT_FEED_FILE   = 'urunler.xml';
 const NWCS_PRODUCT_FEED_MAXAGE = 900; // Tarayici/aktarici onbellegi (saniye).
 const NWCS_PRODUCT_FEED_TEXT   = 300; // Uzun aciklamadan alinan en fazla karakter.
 const NWCS_PRODUCT_FEED_PRICED_ONLY = true; // Fiyati okunamayan urun beslemeye girmez.
+const NWCS_PRODUCT_FEED_POOL_PRICE  = true; // Site fiyati gizliyorsa havuz fiyati kullanilir.
 const NWCS_PRODUCT_FEED_GROUPS = array( 'dekorasyon' ); // Beslemeye giren ust basliklar (bos: hepsi).
 
 /**
@@ -195,7 +199,7 @@ function nwcs_product_feed_rows( ?int $blog_id = null ): array {
 	if ( $priced_only ) {
 		$products = array_values( array_filter(
 			$products,
-			static fn( array $product ): bool => ! empty( $product['has_price'] ) && '' !== nwcs_product_feed_price( (string) $product['price'] )
+			static fn( array $product ): bool => '' !== nwcs_product_feed_price( nwcs_product_feed_source_price( $product, $blog_id ) )
 		) );
 	}
 
@@ -214,7 +218,7 @@ function nwcs_product_feed_rows( ?int $blog_id = null ): array {
 		$rows[] = array(
 			'ad'               => nwcs_product_feed_text( (string) ( $product['title'] ?? '' ) ),
 			'kod'              => nwcs_product_feed_text( (string) ( $product['code'] ?? '' ) ),
-			'fiyat'            => ! empty( $product['has_price'] ) ? nwcs_product_feed_price( (string) $product['price'] ) : '',
+			'fiyat'            => nwcs_product_feed_price( nwcs_product_feed_source_price( $product, $blog_id ) ),
 			'indirimsiz_fiyat' => '',
 			'gorsel'           => (string) ( $list[0] ?? '' ),
 			'ek_gorseller'     => implode( '|', array_slice( $list, 1 ) ),
@@ -240,6 +244,23 @@ function nwcs_product_feed_rows( ?int $blog_id = null ): array {
  * birimsiz sayi ve 0 bos kalir. "$" iceren (USD) fiyat da bos: beslemede para
  * birimi alani yok, aktarici TL sanardi.
  */
+/**
+ * Beslemeye gidecek fiyat metni: sitedeki fiyat; site istisnasi fiyati
+ * gizliyorsa (bos "Teklif al") havuzdaki fiyat. Site istisnasi farkli bir
+ * tutar yaziyorsa o kazanir. Havuza dusme NWCS_PRODUCT_FEED_POOL_PRICE /
+ * nwcs_product_feed_pool_price suzgeciyle kapatilabilir (o zaman sitede
+ * gizlenen urun beslemeye de girmez).
+ */
+function nwcs_product_feed_source_price( array $product, ?int $blog_id = null ): string {
+	if ( ! empty( $product['has_price'] ) ) {
+		return (string) $product['price'];
+	}
+
+	$pool = (bool) apply_filters( 'nwcs_product_feed_pool_price', NWCS_PRODUCT_FEED_POOL_PRICE, $blog_id ?? get_current_blog_id() );
+
+	return $pool ? (string) ( $product['pool_price'] ?? '' ) : '';
+}
+
 function nwcs_product_feed_price( string $price ): string {
 	$parsed = nwcs_price_parse( $price );
 

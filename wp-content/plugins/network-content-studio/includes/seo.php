@@ -838,10 +838,31 @@ function nwcs_seo_context_extra( string $path, string $site, array $base ): arra
 			'items'        => array_values( array_filter( (array) ( $page['items'] ?? array() ), static fn( $item ): bool => is_array( $item ) && ! empty( $item['url'] ) ) ),
 			// Konum yolundaki ust sayfalar (BreadcrumbList); bossa adres yolundan bulunur.
 			'trail'        => nwcs_seo_trail_steps( (array) ( $page['trail'] ?? array() ) ),
+			// Baska bir sayfanin kopyasi sayilan sayfa: canonical o sayfayi gosterir
+			// (bkz. nwcs_seo_page_canonical). Bossa sayfa kendi adresini gosterir.
+			'canonical'    => nwcs_seo_page_canonical( $page ),
 		) + $base;
 	}
 
 	return array();
+}
+
+/**
+ * Temanin ek sayfada verdigi 'canonical' adresi (ayni konuyu anlatan ana
+ * sayfa, ornegin tek urunlu kategorinin kendisi). Yalnizca ayni sitenin
+ * baska bir adresi kabul edilir; sayfanin kendisi ya da gecersiz adres bos
+ * doner. Canonical'i baska sayfayi gosteren sayfa site haritalarina girmez
+ * (nwcs_seo_extra_sitemap_entries, nwcs_image_sitemap_rows): Google'a tek
+ * ana sayfa bildirilir.
+ */
+function nwcs_seo_page_canonical( array $page ): string {
+	$canonical = esc_url_raw( (string) ( $page['canonical'] ?? '' ) );
+
+	if ( '' === $canonical || (string) wp_parse_url( $canonical, PHP_URL_HOST ) !== (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) {
+		return '';
+	}
+
+	return untrailingslashit( $canonical ) === untrailingslashit( (string) ( $page['url'] ?? '' ) ) ? '' : $canonical;
 }
 
 /**
@@ -969,7 +990,8 @@ function nwcs_seo_head(): void {
 	echo "\n<!-- Network Content Studio: SEO ve GEO -->\n";
 
 	// Tek canonical adres (WordPress'inki kaldirildi, bkz. nwcs_seo_take_canonical).
-	$canonical = is_paged() ? get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ) ) : $context['url'];
+	// Ek sayfa baska bir ana sayfanin kopyasiysa canonical o sayfadir.
+	$canonical = is_paged() ? get_pagenum_link( max( 1, (int) get_query_var( 'paged' ) ) ) : ( ! empty( $context['canonical'] ) ? $context['canonical'] : $context['url'] );
 	printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( $canonical ) );
 
 	// Yapay zeka motorlari icin site ozeti (llms.txt); site arama motorlarina aciksa.
@@ -2057,7 +2079,8 @@ function nwcs_seo_extra_sitemap_entries(): array {
 	$entries = array();
 
 	foreach ( nwcs_seo_extra_pages() as $page ) {
-		$loc = ! empty( $page['sitemap'] ) ? esc_url_raw( (string) $page['url'] ) : '';
+		// Canonical'i baska sayfayi gosteren kopya sayfa haritaya girmez.
+		$loc = ! empty( $page['sitemap'] ) && '' === nwcs_seo_page_canonical( $page ) ? esc_url_raw( (string) $page['url'] ) : '';
 
 		if ( '' === $loc || isset( $entries[ $loc ] ) ) {
 			continue;
