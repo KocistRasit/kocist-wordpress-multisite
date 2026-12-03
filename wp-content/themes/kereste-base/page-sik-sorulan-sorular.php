@@ -11,7 +11,8 @@ get_header();
 	<?php get_template_part( 'template-parts/page-head', null, array( 'page' => 'faq' ) ); ?>
 
 	<div class="mx-auto max-w-[56rem] px-5 pt-12 md:px-8 md:pt-16">
-		<?php get_template_part( 'template-parts/faq-list' ); ?>
+		<?php // Sorular H1'in hemen altinda: H2. ?>
+		<?php get_template_part( 'template-parts/faq-list', null, array( 'heading' => 'h2' ) ); ?>
 
 		<p class="mt-10 text-lg text-muted">
 			<span <?php nwcs_edit_attr( 'faq', 'more', 'lead' ); ?>><?php echo esc_html( nwcs_field( 'faq', 'more', 'lead' ) ); ?></span>

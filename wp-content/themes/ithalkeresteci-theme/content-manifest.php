@@ -35,9 +35,17 @@ return $build(
 
 		'footer_tagline' => 'İthal kereste, inşaatlık ve çatılık kereste, kalas ve plywood. Koçist Orman Ürünleri güvencesiyle, toptan alıma uygun.',
 
+		// Ana firma satiri (alt bilgi). Koçist bu satirda; kardes siteler
+		// listesinde ikinci kez yer almaz.
+		'parent_line'    => array(
+			'before' => 'İthal Keresteci, bir ',
+			'label'  => 'Koçist Orman Ürünleri',
+			'after'  => ' kuruluşudur.',
+			'url'    => 'https://kocist.com.tr/',
+		),
+
 		'family'         => array(
 			array( 'label' => 'Kavak Keresteci', 'note' => 'Hafif ve ekonomik kavak kereste', 'url' => 'https://kavakkeresteci.com' ),
-			array( 'label' => 'Koçist Orman Ürünleri', 'note' => 'Kereste, ambalaj, dekorasyon', 'url' => 'https://kocist.com.tr' ),
 			array( 'label' => 'İstanbul Paletçi', 'note' => 'Ahşap palet ve Euro palet', 'url' => 'https://istanbulpaletci.com' ),
 			array( 'label' => 'ahsapkasa.com', 'note' => 'Ahşap sandık ve kafes', 'url' => 'https://ahsapkasa.com' ),
 		),
@@ -86,6 +94,13 @@ return $build(
 			'lead'   => 'Koçist Orman Ürünleri’nin kereste sitesi: ithal ve yerli kereste, kalas ve plywood tedariki.',
 			'p1'     => 'Koçist Grup, orman ürünleri alanında 50 yıldır hizmet veriyor. Her ölçüde kereste, palet, sandık ve kafesi ihtiyacınıza göre hazırlıyor; mevcut ölçülerinizi ya da proje çiziminizi alarak en hızlı şekilde üretime geçiyoruz.',
 			'p2'     => 'Kaliteli, dürüst ve hızlı bir satış ilkesiyle, en kaliteli malzemeyi en kısa zamanda ve en uygun fiyatla müşterimize ulaştırmayı amaçlıyoruz.',
+			// Ana firmanin kurumsal sayfasi (canlida dogrulandi, 3 Aralik 2026).
+			'parent_link' => array(
+				'before' => 'Grubun tesisleri, üretim kapasitesi ve kalite politikası için ',
+				'label'  => 'Koçist Orman Ürünleri kurumsal sayfasına',
+				'after'  => ' bakabilirsiniz.',
+				'url'    => 'https://kocist.com.tr/kurumsal/',
+			),
 			'values' => array(
 				array( 'title' => 'Doğru ölçü', 'text' => 'İstenen ölçü birebir kesilir; 5 × 10 yerine 4,8 × 9,8 gelmez.' ),
 				array( 'title' => 'Kalite kontrol', 'text' => 'İthal keresteler güvenilir tedarikçilerden, kalite kontrolünden geçerek gelir.' ),
@@ -104,6 +119,8 @@ return $build(
 			'city'        => 'İstanbul',
 			'postal_code' => '',
 			'country'     => 'TR',
+			// Sitede yazan teslim bolgesi ("İstanbul teslim"); Firma Bilgisi -> Hizmet bölgesi.
+			'area_served' => 'İstanbul',
 			// Kardes siteler sameAs degil; grup iliskisi parentOrganization ile.
 			'same_as'     => array(),
 			'parent_name' => 'Koçist Orman Ürünleri',
@@ -118,6 +135,12 @@ return $build(
 				'short' => 'Yüksek taşıma kapasitesi ve düzgün yüzey; yapı ve mobilya işleri için.',
 				'lead'  => 'Seçkin ağaç türlerinden elde edilen, sağlam yapısı ve düzgün yüzeyiyle yapı ve mobilya işlerinin temel malzemesi.',
 				'body'  => "İthal kereste; yüksek taşıma kapasitesi, düzgün yüzey yapısı ve işlenmeye uygun formu sayesinde profesyonel kullanım için idealdir.\n\nİnşaat projelerinde taşıyıcı ve destek uygulamalarında, mobilya üretiminde, iç dekorasyon ve dış mekân ahşap uygulamalarında kullanılır.",
+				'parent_link' => array(
+					'before' => 'Ladin ve çam ithal kereste seçeneklerini ',
+					'label'  => 'Koçist Orman Ürünleri’nin ithal kereste sayfasında',
+					'after'  => ' da inceleyebilirsiniz.',
+					'url'    => 'https://kocist.com.tr/urun/ithal-kereste/',
+				),
 				'specs' => array(
 					array( 'label' => 'Standart', 'value' => 'Uluslararası kalite standartlarına uygun' ),
 					array( 'label' => 'Ölçü ve tür', 'value' => 'Farklı kereste ölçüleri ve tür seçenekleri' ),
@@ -132,6 +155,12 @@ return $build(
 				'short' => 'Çatı karkası, beton kalıbı ve yapı iskeleti için çam kereste.',
 				'lead'  => 'Yapıların taşıyıcı iskeletini oluşturan, lif yapısı düzgün ve mukavemeti yüksek çam kereste.',
 				'body'  => "Çatı karkaslarında, beton kalıplarında ve açık alan yapı elemanlarında kullanılır. Tomruktan seçilen, lif yapısı düzgün çam ağaçlarından elde edilir.\n\nReçineli yapısı sayesinde neme ve kurtlanmaya karşı doğal dirençlidir. Şerit testerede hassas kesildiği için dönme ve çarpılma en azdadır.",
+				'parent_link' => array(
+					'before' => '5×10 ve 10×10 kesitler dahil inşaatlık ürünler ',
+					'label'  => 'Koçist’in inşaatlık ve çatılık kereste kataloğunda',
+					'after'  => ' listelenir.',
+					'url'    => 'https://kocist.com.tr/kategoriler/kereste/insaatlik-catilik-kereste/',
+				),
 				'specs' => array(
 					array( 'label' => 'Ağaç türü', 'value' => 'Sarıçam, karaçam, ladin' ),
 					array( 'label' => 'İthal seçenek', 'value' => 'Ukrayna ve Rus çamı' ),
@@ -148,6 +177,12 @@ return $build(
 				'short' => 'Fırınlanmış, nem dengesi sağlanmış çam ve gürgen kalas.',
 				'lead'  => 'Doğal dokusu ve dayanıklılığıyla inşaat, mobilya ve dış mekân projelerinde kullanılan ahşap kalas.',
 				'body'  => "Uzun ömürlü kullanım için fırınlanmış ve nem dengesi sağlanmıştır. Yüzeyi pürüzsüz, işlemesi kolaydır.\n\nPergola, kamelya, salıncak, mobilya ve dekoratif uygulamalarda kullanılır.",
+				'parent_link' => array(
+					'before' => 'Kuru ve rendeli kalas seçenekleri için ',
+					'label'  => 'Koçist ahşap kalas kategorisine',
+					'after'  => ' göz atabilirsiniz.',
+					'url'    => 'https://kocist.com.tr/kategoriler/kereste/ahsap-kalas/',
+				),
 				'specs' => array(
 					array( 'label' => 'Malzeme', 'value' => 'Çam veya gürgen' ),
 					array( 'label' => 'Kurutma', 'value' => 'Fırınlanmış, nem dengeli' ),
@@ -162,6 +197,12 @@ return $build(
 				'short' => 'Çapraz katmanlı, eğilme ve çatlamaya dayanıklı ahşap levha.',
 				'lead'  => 'İnce ahşap katmanlarının lif yönleri çapraz gelecek şekilde preslenmesiyle üretilen, yüksek mukavemetli levha.',
 				'body'  => "Çapraz katmanlı yapısı sayesinde eğilme, çatlama ve dönmeye karşı dayanıklıdır. Film kaplı seçenekler suya dayanıklıdır.\n\nİnşaat kalıp sistemlerinde, mobilya ve endüstriyel uygulamalarda kullanılır.",
+				'parent_link' => array(
+					'before' => 'Huş ve diğer plywood markaları ',
+					'label'  => 'Koçist plywood levha sayfasında',
+					'after'  => ' bir arada.',
+					'url'    => 'https://kocist.com.tr/kategoriler/kereste/plywood-levha/',
+				),
 				'specs' => array(
 					array( 'label' => 'Tür', 'value' => 'Aspen, huş, ithal kontrplak' ),
 					array( 'label' => 'Yüzey', 'value' => 'Filmsiz veya film kaplı' ),

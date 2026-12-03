@@ -7,7 +7,7 @@
  *
  * Fotograf notu (image_note) doluysa fotografin kosesinde gorunur; yapay
  * zekayla uretilen ornek gorsel "Ornek gorsel" olarak isaretlenir, gercek
- * fotograf yuklenince not silinir.
+ * fotograf yuklenince not panelden silinir (bos kayit notu gizler).
  *
  * Mobilde etiket gizlenir: urun kartlari hemen asagida.
  */
@@ -15,7 +15,11 @@
 defined( 'ABSPATH' ) || exit;
 
 $image    = nwcs_image( 'home', 'hero', 'image', '2048x2048' );
-$note     = trim( (string) nwcs_field( 'home', 'hero', 'image_note' ) );
+// Not panelde silinip kaydedildiyse gizlenir. nwcs_field() bos degeri
+// manifest varsayilaniyla ("Ornek gorsel") doldurdugu icin ham deger okunur;
+// hic kaydedilmediyse varsayilan (kr_whatsapp_url ile ayni kural).
+$raw_note = function_exists( 'nwcs_raw' ) ? nwcs_raw( 'home', 'hero', 'image_note' ) : null;
+$note     = trim( (string) ( null === $raw_note ? nwcs_field( 'home', 'hero', 'image_note' ) : $raw_note ) );
 $products = kr_products();
 $srcset   = $image['id'] ? (string) wp_get_attachment_image_srcset( $image['id'], '2048x2048' ) : '';
 ?>
@@ -39,7 +43,7 @@ $srcset   = $image['id'] ? (string) wp_get_attachment_image_srcset( $image['id']
 			<p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-paper/85 md:text-xl" <?php nwcs_edit_attr( 'home', 'hero', 'lead' ); ?>>
 				<?php echo esc_html( nwcs_field( 'home', 'hero', 'lead' ) ); ?>
 			</p>
-			<div class="mt-8 flex flex-wrap gap-3">
+			<div class="mt-8 flex flex-wrap gap-3" data-konum="ana_sayfa">
 				<a href="<?php echo esc_url( kr_quote_fallback_url() ); ?>" data-kr-quote class="btn btn--lg btn--mark max-sm:w-full"
 					<?php nwcs_edit_attr( 'global', 'header', 'cta_label' ); ?>>
 					<?php echo esc_html( nwcs_field( 'global', 'header', 'cta_label' ) ); ?>

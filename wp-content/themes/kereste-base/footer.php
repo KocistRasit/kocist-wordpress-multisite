@@ -8,6 +8,19 @@ defined( 'ABSPATH' ) || exit;
 
 $menu   = nwcs_rows( 'global', 'header', 'menu' );
 $family = nwcs_rows( 'global', 'footer', 'family' );
+$parent = kr_parent_link( 'global', 'parent' );
+
+// Ana firma satiri doluysa ayni alan adindaki kardes site satiri listeden
+// duser: Kocist'e alt bilgide tek baglanti.
+if ( $parent ) {
+	$host        = static fn( string $url ): string => (string) preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+	$parent_host = $host( $parent['url'] );
+	// Anahtarlar korunur: duzenleme isaretleri dogru satiri gostersin.
+	$family = array_filter(
+		$family,
+		static fn( $site ): bool => $host( (string) ( $site['url'] ?? '' ) ) !== $parent_host
+	);
+}
 $phone  = (string) nwcs_field( 'global', 'header', 'phone_label' );
 $email  = (string) nwcs_field( 'global', 'footer', 'email' );
 
@@ -86,6 +99,16 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 		// markasi satiri). Dinleyen yoksa hicbir sey basilmaz.
 		do_action( 'kr_footer_note' );
 		?>
+		<?php if ( '' !== kr_analytics_id() ) : ?>
+			<?php // Onay her an geri alinabilsin (KVKK): seridi yeniden acar. ?>
+			<p class="mt-2 text-sm text-paper/50">
+				<?php $policy = kr_cookie_policy_url(); ?>
+				<?php if ( $policy ) : ?>
+					<a href="<?php echo esc_url( $policy ); ?>" class="text-paper/70 hover:text-paper">Çerez politikası</a> ·
+				<?php endif; ?>
+				<button type="button" class="cursor-pointer text-paper/70 underline underline-offset-2 hover:text-paper" data-kr-cerez-ayar>Çerez tercihleri</button>
+			</p>
+		<?php endif; ?>
 	</div>
 </footer>
 

@@ -235,6 +235,7 @@ function nwcs_seo_site_page( array $defaults ): array {
 					'latitude'    => $field( 'latitude', 'Enlem', 'text', 'Google Haritalar’da konuma sağ tıklayınca çıkan ilk sayı. Örn. 41.0781' ),
 					'longitude'   => $field( 'longitude', 'Boylam', 'text', 'İkinci sayı. Örn. 28.7836' ),
 					'opening_hours' => $field( 'opening_hours', 'Çalışma saatleri', 'text', 'schema.org biçiminde, virgülle ayrılır. Örn. Mo-Sa 08:00-19:00, Su 10:00-19:00' ),
+					'area_served' => $field( 'area_served', 'Hizmet bölgesi', 'text', 'Teslimat yapılan iller ya da bölgeler, virgülle ayrılır. Örn. İstanbul. Yalnızca sitede de yazan bölgeyi girin; boşsa şemaya eklenmez.' ),
 					'same_as'     => array(
 						'label'   => 'Firmanın diğer adresleri',
 						'type'    => 'repeater',
@@ -268,10 +269,27 @@ function nwcs_seo_site_page( array $defaults ): array {
 					'job_title' => $field( 'author_job_title', 'Görevi', 'text', 'Örn. Kurucu, Genel Müdür' ),
 				),
 			),
+			'llms'     => array(
+				'label'  => 'Yapay Zekâ Özeti (llms.txt)',
+				'fields' => array(
+					'quick_facts' => array(
+						'label'   => 'Hızlı bilgiler',
+						'type'    => 'repeater',
+						'max'     => 15,
+						'hint'    => 'llms.txt\'de "Hızlı bilgiler" başlığı altında, sayfa listesinden önce yazılır. Her satır tek bilgi: hizmet, teslim bölgesi, teslim süresi, ödeme, teklif için gereken bilgi. Yalnızca firmanın doğruladığı bilgiler; boşsa bölüm çıkmaz.',
+						'fields'  => array(
+							'text' => array( 'label' => 'Bilgi', 'type' => 'text' ),
+						),
+						'default' => $defaults['quick_facts'] ?? array(),
+					),
+				),
+			),
 			'defaults' => array(
 				'label'  => 'Varsayılanlar',
 				'fields' => array(
-					'share_image' => $field( 'share_image', 'Varsayılan paylaşım görseli', 'image', 'Kendi görseli olmayan sayfalar paylaşılınca bu görünür. En iyi boyut 1200 × 630.' ),
+					'share_image'       => $field( 'share_image', 'Varsayılan paylaşım görseli', 'image', 'Kendi görseli olmayan sayfalar paylaşılınca bu görünür. En iyi boyut 1200 × 630.' ),
+					'ga4_id'            => $field( 'ga4_id', 'Google Analytics 4 ölçüm kimliği', 'text', 'G- ile başlar, örn. G-AB12CD34EF. Boşsa sitede hiçbir ölçüm kodu ve çerez şeridi yüklenmez. Kod, ziyaretçi çerez şeridinde "Kabul et" demeden yüklenmez. Şimdilik kereste temaları (İthal ve Kavak Keresteci) kullanır.' ),
+					'cookie_policy_url' => $field( 'cookie_policy_url', 'Çerez politikası adresi', 'text', 'Sitedeki çerez politikası / aydınlatma metni sayfası, örn. /cerez-politikasi/. Çerez şeridinde ve alt bilgide bağlantı olarak çıkar; boşsa bağlantı gösterilmez. Ölçüm kimliğini girmeden önce bu sayfa yayında olmalı.' ),
 				),
 			),
 		),

@@ -2500,6 +2500,138 @@ görünüyordu.
 - Ölçüm (canlı, enjekte edilmiş CSS): 1920 px'de metin bandın iç genişliğini (1536 px)
   doldurur, 3 satır. Telefonda bant zaten dar, değişmez.
 
+## İthal Keresteci teknik SEO: SSS başlıkları, ürün SSS'i, hizmet bölgesi, örnek görsel notu (kereste-base 0.1.2, NWCS 0.34.12, 1 Aralık 2026)
+
+ithalkeresteci.com SEO/GEO planının teknik maddeleri (1–4). Kavak Keresteci aynı ana
+temayı kullandığı için değişiklikler ikisine de uygulanır; varsayılanlar boş olduğundan
+kavakta görünen bir şey değişmez.
+
+- **SSS soruları başlık:** önceden `<summary>` içinde `<span>` idi (canlıda sayfada hiç H3
+  yoktu). Artık SSS sayfasında H2 (sayfa başlığı H1'in hemen altı, düzey atlamaz), ana
+  sayfa bölümünde H3 (bölüm başlığı H2). HTML `<summary>` bir başlık öğesi alabilir;
+  görünüm aynı yardımcı sınıflarla korunur, CSS yeniden derlenmedi. Bilinen sınır: bazı
+  ekran okuyucu/tarayıcı ikilileri `summary` içindeki başlığı düğme adı olarak okur,
+  başlık listesinde göstermez; açılır kapanır davranış ve klavye erişimi değişmedi.
+- **Cevabı boş soru sayfada da gizli** (önceden sayfada görünüp FAQPage'de yoktu).
+- **Ürüne özel SSS:** ürün bileşeni `faq` (`title`, `items`), varsayılan boş. Eklenti
+  fiyatsız ürünü `Service` olarak işaretlediği için ürün sayfasına soru yazmıyordu;
+  tema `nwcs_seo_graph` süzgeciyle sayfa düğümünü `WebPage` + `FAQPage` yapar
+  (İstanbul Palet Çivi'deki yolun aynısı). Yalnızca sayfada görünen satırlar.
+- **Hizmet bölgesi (`areaServed`):** firma bilgisine isteğe bağlı alan. Eklenti bölge
+  uydurmaz; doluysa LocalBusiness ve Service düğümlerine yazılır. ithal varsayılanı
+  sitede yazan "İstanbul teslim"den İstanbul. Varsayılan yalnızca firma bilgisi hiç
+  kaydedilmemiş sitede görünür; canlıda panelden girilmeli.
+- **Örnek görsel notu hatası:** `nwcs_field()` boş kaydı manifest varsayılanıyla
+  doldurduğu için not panelde silinse de "Örnek görsel" görünmeye devam ediyordu. Hero
+  ham kaydı okur (`kr_whatsapp_url` ile aynı kural). İstanbul Palet Çivi'nin hero notunda
+  aynı desen var; kapsam dışı bırakıldı.
+- **Değiştirilmeyenler:** `priceRange` yazılmıyor (fiyat yayınlanmaz kararı). Koordinat,
+  çalışma günleri ve posta kodu firmadan doğrulanmadığı için varsayılan girilmedi.
+  Telefon: canlı sitede 0212 648 19 19 / 0549 648 19 19 görünüyor; Toplu Güncelleme
+  ithal'i "diğer sekiz site" grubunda (0212 648 10 90 / 0532 374 98 32) sayıyor.
+  Hangisinin doğru olduğu firma kararı; karar verilmeden Toplu Güncelleme ithal'de
+  çalıştırılırsa numaralar değişir.
+
+
+## İthal Keresteci GEO ve ölçüm: IndexNow, GA4, llms, rehber altyapısı (kereste-base 0.1.4, NWCS 0.34.17, 1 Aralık 2026)
+
+SEO/GEO planının içerik ajanlarından gelen kod talepleri (05 ölçüm, 02 ürün/Hakkımızda,
+03 rehberler, 04 yerel/otorite). Hepsi varsayılan boş ya da kimlik/alan dolunca
+devreye girer. [Düzeltme, aynı gün denetim sonrası: kavak ve ağ etkileri aşağıdaki
+"denetim düzeltmeleri" bölümünde tam listelendi; buradaki "tek fark" ifadesi eksikti.]
+
+- **IndexNow panel kayıtları:** İçerik Stüdyosu kaydı yalnızca `nwcs_content`
+  seçeneğini yazıyor, `post_modified`'e dokunmuyordu; panelden güncellenen sayfalar
+  bildirilmiyordu. Seçenek kancası (`update_option_nwcs_content`, kaydın yapıldığı
+  sitenin bağlamında) değişen sayfa anahtarlarını `nwcs_indexnow_pending`'e yazar, bir
+  dakika sonra tek seferlik gönderim kurar. Kanca seçilmesinin nedeni: dört kayıt yolu
+  (İçerik Stüdyosu, SEO sekmesi, Toplu Güncelleme, MCP) aynı seçeneği yazıyor; tek
+  noktadan hepsi kapsanır. `global` ya da firma bilgisi değişince bütün sayfalar gider.
+- **GA4 + çerez onayı:** ölçüm kimliği panelde (SEO ve GEO → Varsayılanlar), koda
+  yazılmaz. Kimlik yoksa, ortam `production` değilse, düzenleyici oturum açıksa hiçbir
+  şey basılmaz. Consent Mode v2 varsayılanı her şey `denied`; ayrıca gtag.js ziyaretçi
+  "Kabul et" demeden **yüklenmez** (KVKK açısından en sıkı yol: onaysız istek yok).
+  Olaylar: `click_phone`, `click_whatsapp`, `click_email`, `open_quote_form`
+  (`site.js`, tek dinleyici; konum header/footer/pencere/sayfa) ve teklif formu
+  başarısında bir kez `generate_lead` (aynı `?teklif=` anahtarı yenilemede sayılmaz).
+  Kişisel veri gönderilmez. Çerez politikası bağlantısı panel alanından gelir (bkz.
+  denetim düzeltmeleri).
+- **llms.txt:** çalışma saatleri, hizmet bölgesi, grup satırı Markdown bağlantısı, ana
+  sayfa satırında slogan yerine site adı, panelden "Hızlı bilgiler" (SEO ve GEO →
+  Yapay zekâ özeti; firma beyanı olduğu için koda yazılmadı), "Rehberler" listesi ve
+  "Son güncelleme" (panel kaydı zamanı `nwcs_content_updated` ya da en son değişen
+  sayfa; bilinmiyorsa yazılmaz). **llms-full.txt:** manifest ürün sayfalarının tam
+  metni (`seo_source.body`/`questions`) ve rehber sayfalarının tam metni.
+- **robots.txt:** [Geri alındı, bkz. denetim düzeltmeleri.] Yapay zekâ botlarına ayrı
+  grup yazılıyordu; "davranışı değiştirmez" gerekçesi yanlıştı. Görsel site
+  haritası satırı yalnızca Koçist'te (`nwcs_image_sitemap_enabled`), ithal'de olmaması
+  beklenen durum.
+- **Metin biçimi (`kr_rich_text`):** ürün gövdesi ve Hakkımızda paragraflarında
+  `## `/`### ` ara başlık, `- ` liste, `[yazı](/adres/)` ve `[yazı](https://…)`
+  bağlantı. Panel kayıtta HTML'i attığı için kocist/istanbul-keresteci'deki yazım
+  seçildi; metin kaçırılır, çıktı `wp_kses`'ten geçer.
+- **Hakkımızda ek alanları:** `story.p3`, `facts` (Rakamlarla), `team`, `docs`; hepsi
+  boş varsayılan, boş bölüm görünmez. `founder`/`employee` şeması eklenmedi: kişi
+  bilgisi gelmeden boş kalır; kuruluş yılı zaten SEO firma bilgisinde (`foundingDate`).
+- **Rehberler:** kavakkeresteci yolu (WordPress sayfası, `kr_seo_page_is_article`).
+  `/rehber/` üst sayfasının çocuklarında: dizin listesi ve "Diğer rehberler";
+  kavak'ın rehberleri kök adreste durduğu için orada liste çıkmaz. "Sık sorulan
+  sorular" H2'si altındaki H3 soru-cevaplar FAQPage olur (eklentinin
+  `nwcs_seo_page_faq` süzgeci makale dalında çalışmadığı için `nwcs_seo_graph`);
+  `[FİRMA ONAYI` içeren satır atlanır. BreadcrumbList artık manifest dışı üst
+  WordPress sayfalarını da içerir (Anasayfa › Rehber › başlık). Tablolar
+  `the_content`'te kaydırma kutusuna alınır.
+- **`[kr_m3_hesap]`:** 03b'deki hesaplayıcı; betik ayrı dosya, yalnızca kısa kodun
+  olduğu sayfada `defer`. Satır içi `onsubmit` yerine JS dinleyicisi; form JS
+  yüklenince görünür (yoksa yalnızca formül metni).
+- **Dokunulmayanlar:** telefon grubu ve resmî unvan (firma kararı bekleniyor),
+  kocist-theme ve diğer temalar (başka ekip). Menüye "Rehber" eklenmesi panel işi
+  (varsayılan menü değişmedi: yeni kurulumda /rehber/ sayfası yok).
+
+## İthal Keresteci denetim düzeltmeleri (kereste-base 0.1.5, NWCS 0.34.18, 1 Aralık 2026)
+
+Bağımsız denetimin (06) "kod" bulguları. `main` (kavak rehberleri, İstanbul Keresteci
+1.1.8) bu dala birleştirildi; dağıtım yalnızca birleşmiş daldan yapılmalı, yoksa
+`.cpanel.yml` tema klasörünü değiştirdiği için main'deki iş silinir.
+
+- **robots.txt:** bota özel `User-agent` grubu kaldırıldı. RFC 9309'a göre kendi adıyla
+  eşleşen grubu olan bot `*` grubunu yok sayar; blok GPTBot, Bingbot vb. için `*`'a
+  ileride eklenecek her kuralı sessizce devre dışı bırakıyordu ve bütün ağ sitelerinde
+  (manifestli 10 site) çalışıyordu. Eğitim botlarına izin kararı da markalar adına
+  verilmiş oluyordu. Artık yalnızca `# llms.txt: <adres>` yorum satırı yazılır
+  (`nwcs_seo_robots_llms`); hiçbir botun davranışı değişmez.
+- **kavak çiftlenmeleri:** kavak rehber sayfaları kendi tarih satırını metne yazıyor
+  (`inc/rehber.php`, `item['updated']`). `page.php` metinde "Son güncelleme" geçiyorsa
+  ikinci satırı basmaz. Kavak llms.txt'ye kendi "## Rehber" bölümünü tamponla ekliyor;
+  eklentinin "Rehberler" listesi yeni `nwcs_seo_llms_article_pages` süzgecinden geçer ve
+  kereste-base `kk_rehber_items()` varsa o sayfaları çıkarır (`/rehber/` dizini kalır).
+  Kavak temasına dokunulmadı.
+- **Kavak ve ağ için gerçek etki listesi:** kavak rehberlerinde Article düğümü zaten
+  vardı; yeni olanlar: FAQPage birleştirme kavak'ın süzgeci FAQPage yazdıysa atlanır;
+  `/rehber/` dizini llms.txt "Rehberler"de ve rehberlerin tam metni llms-full.txt'de;
+  BreadcrumbList'te manifest dışı üst sayfalar (bütün ağ siteleri; kavak'ın rehberleri
+  kök adreste olduğu için orada değişmez); `the_content` tablo kaydırma kutusu (kereste
+  temaları); kavak ve kereste-base'de iki `.reading` stil seti (göz kontrolü gerekli).
+  IndexNow panel kaydı ve llms "Son güncelleme" bütün ağ sitelerinde.
+- **`kr_rich_text`:** başlık yalnızca bloğun kendi satırı; `s` bayrağı yüzünden
+  "## Başlık\nParagraf" bütünüyle `<h2>` oluyordu. Kalan satırlar paragraf/liste.
+- **llms-full.txt:** ürün gövdesindeki `## `/`### ` satırları `#### `/`##### ` olur
+  (ürün başlığı `###`). Rehber metninde `[kr_m3_hesap]` arayüzü yerine tek satır formül
+  (`nwcs_llms_full_rendering()` bayrağı).
+- **Çerez onayı geri alınabilir (KVKK):** alt bilgide "Çerez tercihleri" düğmesi seçimi
+  siler, onayı `denied` yapar, `_ga` çerezlerini siler, şeridi yeniden açar. Çerez
+  politikası adresi panel alanı (SEO ve GEO → Varsayılanlar → `cookie_policy_url`;
+  yalnızca `/yol/` ya da `https://`); boşsa bağlantı yok. `/cerez-politikasi/` tahmini
+  kaldırıldı. GA4 kimliği politika sayfası yayına girmeden girilmemeli.
+- **Küçükler:** IndexNow panel kancası `nwcs_indexnow_enabled()`'a bakar (staging'de
+  liste birikmez); `global`/firma bilgisi değişince bütün adresler en çok saatte bir
+  gider. `nwcs_seo_article_pages()` kimlikleri 12 saat önbellekte, sayfa/panel kaydında
+  silinir. `kr_page_summary` tarih satırını atlar, "Kısa cevap:" önekini atar. m³
+  hesaplayıcı "1.000,5" yazımını okur (03b ile aynı `num()`), cm↔mm değişince kesitler
+  çevrilir; 1 m³'te adet aşağı yuvarlanır. Ürün, iletişim ve ana sayfa düğmelerine
+  `data-konum` (urun, iletisim, ana_sayfa).
+- **Dokunulmayanlar:** telefon (K-2) ve "50 yıl" (K-3) firma kararı bekliyor.
+
 ## İstanbul Keresteci: ürün şeması adı, ilgili ürünler, ilçe bağlantıları, güncelleme tarihi (istanbul-keresteci-theme 1.1.8, 1 Aralık 2026)
 
 Raşit Bey'in onayladığı plan: istanbulkeresteci.com İstanbul kereste aramalarında
@@ -2685,6 +2817,41 @@ kodundan çizildiği için ekler temada (`inc/main-pages.php`).
   etkin değilse (ana sayfa kategorisi sitede yoksa) ISPM-15 ürünleri yerinde kalır.
 - Ekler kodda olduğu için paneldeki arama başlığı/açıklaması ve alt metin bu iki
   sayfada geçersizdir; değiştirmek için `kocist_page_extras()` düzenlenir.
+
+## İthal Keresteci → Koçist bağlantıları (kereste-base 0.1.6, 3 Aralık 2026)
+
+Kullanıcı isteği: Koçist ana firma; ithalkeresteci.com Koçist'i güçlendirsin.
+
+- **Yer ve sayı:** alt bilgide telif satırının altında tek satır ("İthal Keresteci, bir
+  Koçist Orman Ürünleri kuruluşudur"; ana sayfa). [main birleştirmesi, 3 Aralık:
+  kereste-base'de tek mekanizma main'in kancaları `kr_footer_note` ve
+  `kr_about_story_after`. Kavak kendi satırlarını `inc/grup.php` ile bu kancalara
+  ekliyor (değişmedi); ithal'in panel alanları kereste-base'in kendi dinleyicileriyle
+  aynı kancalardan basılır ve kavak'ta varsayılan boş olduğu için hiçbir şey basmaz.
+  Ürün bağlantısı ürün şablonunda kaldı (main'de ürün kancası yok). kereste-base 0.1.7,
+  NWCS 0.34.19.] Bu satır doluyken kardeş siteler listesindeki
+  aynı alan adlı satır düşer (alt bilgide tek bağlantı; panelde kayıtlı eski liste de
+  kapsanır). Sayfa içinde en çok bir: Hakkımızda → /kurumsal/, her ürün → kocist.com.tr'deki
+  ilgili ürün ya da kategori. Sayfa metni zaten kocist.com.tr'ye bağlıyorsa bileşen
+  basılmaz: üründe giriş cümlesi, gövde, ürün SSS'i ve rehber bağlantıları; Hakkımızda'da
+  sayfada gösterilen paragraflar (aynı okuma yolu, `kr_about_paragraph`). Eşleşme alan
+  adı sınırıyla (`kr_links_to_host`): woodkocist.com.tr ya da alt alan adı sayılmaz.
+- **Bağlantı türü:** normal (izlenen) bağlantı, `rel="noopener"`, nofollow yok: aynı
+  grubun siteleri arasında editoryal bağlantı. Çapa metinleri sayfaya göre farklı ve
+  cümle içinde; anahtar kelime tekrarı yok.
+- **Panel:** cümle başı / bağlantı metni / cümle sonu / adres. Yalnızca `https://`.
+  Bilerek boşaltılan alan boş kalır (ham değer; `nwcs_field` boşu varsayılanla
+  doldurduğu için). Varsayılanlar ithal'de dolu, kavak'ta boş (kavak'ta görünür değişiklik
+  yok).
+- **Adresler** canlıda 3 Aralık'ta açılıp doğrulandı: /kurumsal/, /urun/ithal-kereste/,
+  /kategoriler/kereste/insaatlik-catilik-kereste/, /kategoriler/kereste/ahsap-kalas/,
+  /kategoriler/kereste/plywood-levha/.
+- **llms.txt / JSON-LD:** grup ilişkisi zaten var (`parentOrganization`, llms "Bağlı olduğu
+  grup: [Koçist Orman Ürünleri](https://kocist.com.tr)"); eklentiye dokunulmadı.
+- **Yönlendirmeler:** `scripts/data/redirects.php` ve `kocist-redirects.txt` incelendi;
+  kocist.com.tr'nin eski adresleri (ithal kereste, kalas, plywood dahil) yine
+  kocist.com.tr'de kalıyor. Koçist'ten ithalkeresteci'ye giden kural yok; ithal'in eski
+  hali kendi adresi olmayan çerçeve olduğundan listesi yok. Değişiklik yapılmadı.
 
 ## Ahşap Kasa → Koçist bağlantı ağı (Aralık 2026)
 

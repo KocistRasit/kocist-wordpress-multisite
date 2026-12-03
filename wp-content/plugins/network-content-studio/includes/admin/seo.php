@@ -1044,6 +1044,11 @@ function nwcs_render_seo_site( int $blog_id, array $site ): void {
 			</section>
 
 			<section class="nwcs-pool__card">
+				<h2 class="nwcs-pool__title">Yapay zekâ özeti (llms.txt)</h2>
+				<?php nwcs_seo_render_form( $blog_id, $manifest, NWCS_SEO_SITE_PAGE, 'llms', $values, $media ); ?>
+			</section>
+
+			<section class="nwcs-pool__card">
 				<h2 class="nwcs-pool__title">Varsayılanlar</h2>
 				<?php nwcs_seo_render_form( $blog_id, $manifest, NWCS_SEO_SITE_PAGE, 'defaults', $values, $media ); ?>
 			</section>
@@ -1074,7 +1079,7 @@ function nwcs_render_seo_site( int $blog_id, array $site ): void {
 						if ( ! $report['public'] ) {
 							echo 'Site arama motorlarına kapalı; gönderim yapılmaz.';
 						} elseif ( empty( $nwcs_indexnow['time'] ) ) {
-							echo 'Değişen adresler Bing ve Yandex\'e saatte bir bildirilir. Henüz gönderim yok.';
+							echo 'Değişen adresler Bing ve Yandex\'e saatte bir, panelden kaydedilen sayfalar bir dakika içinde bildirilir. Henüz gönderim yok.';
 						} else {
 							$nwcs_indexnow_code = (int) ( $nwcs_indexnow['code'] ?? 0 );
 							$nwcs_indexnow_ok   = in_array( $nwcs_indexnow_code, array( 200, 202 ), true );

@@ -8,6 +8,11 @@
  * - Yazi ya da sayfa yayinlaninca veya guncellenince bir dakika icinde; urun
  *   ve kategori sayfalari icin saatte bir, site haritasindaki 'lastmod'
  *   tarihi son gonderimden yeni olan adresler gonderilir.
+ * - Icerik Studyosu, SEO sekmesi, Toplu Guncelleme ya da MCP ile yapilan
+ *   icerik kaydi ('nwcs_content' secenegi) sayfanin post_modified tarihine
+ *   dokunmaz; degisen sayfalar 'nwcs_indexnow_pending' listesine yazilir ve
+ *   bir dakika sonra gonderilir (ortak bilesen ya da firma bilgisi degisince
+ *   butun sayfalar).
  * - Ilk calismada sitenin butun adresleri bir kez gonderilir.
  * - Arama motorlarina kapali sitede (blog_public = 0) hicbir sey gonderilmez,
  *   zamanlanmis gorev silinir ve anahtar dosyasi 404 verir.
@@ -108,6 +113,103 @@ function nwcs_indexnow_on_publish( $new_status, $old_status, $post ): void {
 }
 
 /**
+ * Panel kaydi: 'nwcs_content' secenegi degisince hangi manifest sayfalarinin
+ * verisi degistiyse onlar bekleyen listeye yazilir. Secenek kancasi kaydin
+ * yapildigi sitenin baglaminda calisir (ag panelinde switch_to_blog icinde),
+ * boylece bekleyen liste ve tek seferlik gorev dogru siteye yazilir. Butun
+ * kayit yollari (Icerik Studyosu, SEO sekmesi, Toplu Guncelleme, MCP) ayni
+ * secenegi yazdigi icin hepsi kapsanir.
+ */
+add_action( 'add_option_nwcs_content', 'nwcs_indexnow_on_content_added', 10, 2 );
+function nwcs_indexnow_on_content_added( $option, $value ): void {
+	nwcs_indexnow_on_content_change( array(), $value );
+}
+
+add_action( 'update_option_nwcs_content', 'nwcs_indexnow_on_content_change', 10, 2 );
+function nwcs_indexnow_on_content_change( $old, $new ): void {
+	$old = is_array( $old ) ? $old : array();
+	$new = is_array( $new ) ? $new : array();
+
+	// Gonderim kapaliyken (staging, arama motorlarina kapali site) bekleyen
+	// liste birikmesin.
+	if ( ! nwcs_indexnow_enabled() ) {
+		return;
+	}
+
+	$changed = array();
+
+	foreach ( array_unique( array_merge( array_keys( $old ), array_keys( $new ) ) ) as $page ) {
+		if ( ( $old[ $page ] ?? null ) !== ( $new[ $page ] ?? null ) ) {
+			$changed[] = (string) $page;
+		}
+	}
+
+	if ( ! $changed ) {
+		return;
+	}
+
+	$pending = array_values( array_unique( array_merge( array_map( 'strval', (array) get_option( 'nwcs_indexnow_pending', array() ) ), $changed ) ) );
+	update_option( 'nwcs_indexnow_pending', array_slice( $pending, 0, 500 ), false );
+
+	if ( ! wp_next_scheduled( NWCS_INDEXNOW_HOOK, array( 'panel' ) ) ) {
+		wp_schedule_single_event( time() + 60, NWCS_INDEXNOW_HOOK, array( 'panel' ) );
+	}
+}
+
+/**
+ * Bekleyen sayfa anahtarlarinin adresleri. Ortak bilesen ('global') ya da
+ * firma bilgisi (site_seo) degistiyse butun sayfalar: alt bilgi ve
+ * yapilandirilmis veri her sayfada. Manifestte adresi olmayan anahtar atlanir.
+ *
+ * @param string[] $keys
+ * @return string[]
+ */
+function nwcs_indexnow_pending_urls( array $keys ): array {
+	if ( ! $keys || ! function_exists( 'nwcs_seo_pages' ) ) {
+		return array();
+	}
+
+	$all = (bool) array_intersect( $keys, array( 'global', NWCS_SEO_SITE_PAGE ) );
+
+	// Butun adreslerin yeniden gonderimi en cok saatte bir; arada yalnizca
+	// ana sayfa ve dogrudan degisen sayfalar.
+	$urls = $all ? array( home_url( '/' ) ) : array();
+
+	if ( $all && get_transient( 'nwcs_indexnow_full_sent' ) ) {
+		$all = false;
+	} elseif ( $all ) {
+		set_transient( 'nwcs_indexnow_full_sent', 1, HOUR_IN_SECONDS );
+	}
+
+	foreach ( nwcs_seo_pages() as $key => $page ) {
+		if ( $all || in_array( (string) $key, $keys, true ) ) {
+			$urls[] = home_url( (string) $page['path'] );
+		}
+	}
+
+	return $urls;
+}
+
+/**
+ * Yalnizca sitenin kendi alan adindaki adresler, her biri bir kez.
+ *
+ * @param string[] $urls
+ * @return string[]
+ */
+function nwcs_indexnow_own_urls( array $urls ): array {
+	$host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+
+	$urls = array_filter(
+		$urls,
+		static function ( $url ) use ( $host ) {
+			return '' !== $url && strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) === $host;
+		}
+	);
+
+	return array_values( array_unique( $urls ) );
+}
+
+/**
  * $since (Unix zamani) sonrasinda degisen adresler; $since 0 ise hepsi.
  * Yalnizca sitenin kendi alan adindaki adresler, her biri bir kez.
  *
@@ -162,16 +264,7 @@ function nwcs_indexnow_changed_urls( int $since ): array {
 		}
 	}
 
-	$host = strtolower( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
-
-	$urls = array_filter(
-		$urls,
-		static function ( $url ) use ( $host ) {
-			return '' !== $url && strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) === $host;
-		}
-	);
-
-	return array_values( array_unique( $urls ) );
+	return nwcs_indexnow_own_urls( $urls );
 }
 
 /**
@@ -218,10 +311,12 @@ function nwcs_indexnow_run( $reason = '' ): void {
 
 	$started = time();
 	$since   = (int) get_option( 'nwcs_indexnow_since', 0 );
-	$urls    = nwcs_indexnow_changed_urls( $since );
+	$pending = array_map( 'strval', (array) get_option( 'nwcs_indexnow_pending', array() ) );
+	$urls    = nwcs_indexnow_own_urls( array_merge( nwcs_indexnow_changed_urls( $since ), nwcs_indexnow_pending_urls( $pending ) ) );
 
 	if ( ! $urls ) {
 		update_option( 'nwcs_indexnow_since', $started, false );
+		nwcs_indexnow_clear_pending( $pending );
 		return;
 	}
 
@@ -241,6 +336,7 @@ function nwcs_indexnow_run( $reason = '' ): void {
 
 	if ( count( $urls ) === $sent ) {
 		update_option( 'nwcs_indexnow_since', $started, false );
+		nwcs_indexnow_clear_pending( $pending );
 	}
 
 	update_option(
@@ -255,4 +351,24 @@ function nwcs_indexnow_run( $reason = '' ): void {
 		),
 		false
 	);
+}
+
+/**
+ * Gonderilen bekleyen anahtarlari listeden siler; gonderim sirasinda yeni
+ * eklenenler kalir.
+ *
+ * @param string[] $sent
+ */
+function nwcs_indexnow_clear_pending( array $sent ): void {
+	if ( ! $sent ) {
+		return;
+	}
+
+	$left = array_values( array_diff( array_map( 'strval', (array) get_option( 'nwcs_indexnow_pending', array() ) ), $sent ) );
+
+	if ( $left ) {
+		update_option( 'nwcs_indexnow_pending', $left, false );
+	} else {
+		delete_option( 'nwcs_indexnow_pending' );
+	}
 }

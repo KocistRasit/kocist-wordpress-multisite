@@ -60,7 +60,7 @@ $whatsapp = kr_whatsapp_url();
 					<h1 class="mt-3 text-[2.5rem] md:text-[3.25rem]" <?php nwcs_edit_attr( $key, 'card', 'name' ); ?>><?php echo esc_html( $product['name'] ); ?></h1>
 					<p class="mt-4 text-lg leading-relaxed text-muted" <?php nwcs_edit_attr( $key, 'detail', 'lead' ); ?>><?php echo esc_html( nwcs_field( $key, 'detail', 'lead' ) ); ?></p>
 
-					<div class="mt-7 flex flex-wrap gap-3">
+					<div class="mt-7 flex flex-wrap gap-3" data-konum="urun">
 						<a href="<?php echo esc_url( kr_quote_fallback_url( $product['name'] ) ); ?>" data-kr-quote data-kr-product-name="<?php echo esc_attr( $product['name'] ); ?>"
 							class="btn btn--lg btn--mark max-sm:w-full" <?php nwcs_edit_attr( 'products', 'shared', 'quote_label' ); ?>>
 							<?php echo esc_html( nwcs_field( 'products', 'shared', 'quote_label' ) ); ?>
@@ -79,9 +79,28 @@ $whatsapp = kr_whatsapp_url();
 	</div>
 
 	<div class="mx-auto grid max-w-[78rem] gap-12 px-5 pt-14 md:px-8 md:pt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
-		<?php if ( '' !== trim( $body ) ) : ?>
-			<div class="reading text-lg leading-relaxed" <?php nwcs_edit_attr( $key, 'detail', 'body' ); ?>>
-				<?php echo kr_paragraphs( $body ); // phpcs:ignore WordPress.Security.EscapingOutput ?>
+		<?php
+		// Ana firmanin ilgili sayfasina tek baglanti (govde zaten kocist.com.tr'ye
+		// bagliyorsa basilmaz: sayfa basina en fazla bir).
+		// Denetim: giris cumlesi, govde, urun SSS'i ve rehber baglantilari birlikte.
+		$own_text = implode(
+			"\n",
+			array_merge(
+				array( (string) nwcs_field( $key, 'detail', 'lead' ), $body ),
+				array_map( static fn( $row ): string => implode( "\n", array_map( 'strval', array_filter( (array) $row, 'is_scalar' ) ) ), nwcs_rows( $key, 'faq', 'items' ) ),
+				array_map( static fn( $row ): string => implode( "\n", array_map( 'strval', array_filter( (array) $row, 'is_scalar' ) ) ), nwcs_rows( $key, 'guides', 'items' ) )
+			)
+		);
+		$parent   = kr_parent_link( $key, 'parent_link', $own_text );
+		?>
+		<?php if ( '' !== trim( $body ) || $parent ) : ?>
+			<div>
+				<?php if ( '' !== trim( $body ) ) : ?>
+					<div class="reading text-lg leading-relaxed" <?php nwcs_edit_attr( $key, 'detail', 'body' ); ?>>
+						<?php echo kr_rich_text( $body ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?>
+					</div>
+				<?php endif; ?>
+				<?php kr_the_parent_link( $key, 'parent_link', 'reading mt-5 text-lg leading-relaxed', $own_text ); ?>
 			</div>
 		<?php endif; ?>
 
@@ -99,6 +118,34 @@ $whatsapp = kr_whatsapp_url();
 			</section>
 		<?php endif; ?>
 	</div>
+
+	<?php if ( kr_faq_items( $key, 'faq', 'items' ) ) : ?>
+		<section class="mx-auto max-w-[56rem] px-5 pt-20 md:px-8 md:pt-24" aria-labelledby="urun-sss">
+			<h2 id="urun-sss" class="text-[2.25rem] md:text-[2.75rem]" <?php nwcs_edit_attr( $key, 'faq', 'title' ); ?>><?php echo esc_html( nwcs_field( $key, 'faq', 'title' ) ); ?></h2>
+			<div class="mt-8">
+				<?php get_template_part( 'template-parts/faq-list', null, array( 'page' => $key, 'component' => 'faq', 'field' => 'items', 'heading' => 'h3' ) ); ?>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php
+	$guides = array_values(
+		array_filter(
+			nwcs_rows( $key, 'guides', 'items' ),
+			static fn( $row ): bool => '' !== trim( (string) ( $row['label'] ?? '' ) ) && '' !== trim( (string) ( $row['url'] ?? '' ) )
+		)
+	);
+	?>
+	<?php if ( $guides ) : ?>
+		<section class="mx-auto max-w-[56rem] px-5 pt-16 md:px-8" aria-labelledby="urun-rehber">
+			<h2 id="urun-rehber" class="text-[1.6rem]" <?php nwcs_edit_attr( $key, 'guides', 'title' ); ?>><?php echo esc_html( nwcs_field( $key, 'guides', 'title' ) ); ?></h2>
+			<ul class="mt-4 border-t-2 border-ink" <?php nwcs_edit_attr( $key, 'guides', 'items' ); ?>>
+				<?php foreach ( $guides as $guide ) : ?>
+					<li class="border-b border-line py-3"><a href="<?php echo esc_url( kr_link( $guide['url'] ) ); ?>" class="font-semibold"><?php echo esc_html( $guide['label'] ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		</section>
+	<?php endif; ?>
 
 	<?php if ( $others ) : ?>
 		<section class="mx-auto max-w-[78rem] px-5 pt-20 md:px-8 md:pt-28" aria-labelledby="diger">

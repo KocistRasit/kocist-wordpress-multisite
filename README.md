@@ -929,6 +929,38 @@ wp-content/themes/kavakkeresteci-theme/  çocuk tema: renk (style.css) + içerik
   Kaynak sitenin 604 adresi yerine 9.
 - Fotoğraflar firmanın kendi sitesinden (`resources/kereste/`); ortalarında firmanın
   filigranı var, filigransız asılları gelince panelden değiştirilir.
+- **Sık sorulanlar** gerçek başlıktır: SSS sayfasında sorular H2 (H1'in hemen altı),
+  ana sayfa bölümünde H3. Açılır kapanır davranış `<details>`; soru `<summary>` içinde.
+  Cevabı boş soru gösterilmez (FAQPage ile aynı kural).
+- **Ürüne özel SSS**: her ürün sayfasında "Sık Sorulan Sorular (yalnızca bu ürün)"
+  bileşeni (varsayılan boş). Doluysa şartnamenin altında bölüm olarak görünür ve sayfa
+  düğümü `WebPage` + `FAQPage` olur (`kr_product_faq_graph`).
+- Hero notu ("Örnek görsel") panelde silinip kaydedilince gizlenir; hiç kaydedilmemişse
+  varsayılan görünür.
+- **Metin biçimi**: ürün açıklaması ve Hakkımızda paragraflarında `## Başlık`, `- madde`,
+  `[yazı](/adres/)` ve `[yazı](https://site/)` (`kr_rich_text`). Başlık yalnızca kendi
+  satırıdır; altındaki satırlar paragraf olur (yine de başlıktan sonra boş satır önerilir). Hakkımızda'da isteğe
+  bağlı "Rakamlarla", "Ekip", "Belgeler"; ürün sayfasında "İlgili rehberler".
+- **Rehberler**: `/rehber/` altına WordPress sayfası olarak açılır; 150+ kelimelik sayfa
+  Article şeması, "Son güncelleme" satırı, okuma stili (başlık/liste/tablo) alır. "Sık
+  sorulan sorular" H2'si altındaki H3'ler FAQPage olur. `/rehber/` sayfası alt sayfalarını
+  listeler; alt sayfalarda "Diğer rehberler". m³ hesaplayıcı: sayfa metnine `[kr_m3_hesap]`.
+  Sayfa metni kendi "Son güncelleme" satırını taşıyorsa (kavak rehberleri) şablon ikinci
+  satırı basmaz; kavak'ın kendi llms "Rehber" listesindeki sayfalar eklentinin
+  "Rehberler" listesine ikinci kez girmez.
+- **Ölçüm**: SEO ve GEO → Varsayılanlar → GA4 ölçüm kimliği girilince (yalnızca canlıda)
+  çerez şeridi ve GA4; olaylar `click_phone`, `click_whatsapp`, `click_email`,
+  `open_quote_form`, `generate_lead`. Onaysız gtag.js yüklenmez. Alt bilgideki "Çerez
+  tercihleri" seçimi siler, şeridi yeniden açar. Çerez politikası bağlantısı aynı
+  ekrandaki "Çerez politikası adresi" doluysa çıkar.
+- **Ana firma bağlantıları (Koçist)**: ana temanın `kr_footer_note` ve
+  `kr_about_story_after` kancaları (çocuk tema kendi satırını ekleyebilir; kavak:
+  `inc/grup.php`). Panelden: alt bilgide "Ana Firma Satırı", Hakkımızda'da ve her
+  üründe "Koçist Bağlantısı" bileşeni (cümle başı, bağlantı metni, cümle sonu, adres).
+  Bağlantı metni ya da adres boşsa satır görünmez; panelde bilerek boşaltılan alan boş
+  kalır. Sayfa metni zaten aynı alan adına bağlıyorsa ikinci bağlantı basılmaz; alt
+  bilgide aynı alan adındaki kardeş site satırı listeden düşer. ithal'de dolu, kavak'ta
+  varsayılan boş.
 
 Kurulum: `install.sh` içindeki `SITES` listesinde; tek başına
 `wp eval-file /scripts/seed-ithalkeresteci.php --url=http://localhost:8080/ithalkeresteci/`
@@ -967,10 +999,15 @@ Kendiliğinden üretilenler:
 | Paylaşım önizlemesi (Open Graph, X); görseli olmayan sayfada site görseli | her sayfa |
 | Yapılandırılmış veri (JSON-LD): firma, web sitesi, sayfa, konum yolu | her sayfa |
 | Grup ilişkisi (`parentOrganization`): kardeş siteler aynı grubun parçası | firma bilgisinde grup girilmişse |
+| Hizmet bölgesi (`areaServed`): firma ve fiyatsız ürünün `Service` düğümü | firma bilgisinde "Hizmet bölgesi" girilmişse |
+| Konum (`geo`) ve çalışma saatleri (`openingHours`) | firma bilgisinde enlem/boylam ve saatler girilmişse |
 | Ürün verisi, şartname satırları dahil (fiyat/puan uydurulmaz) | `seo_source.type = Product` sayfalar |
 | Soru-cevap verisi (`FAQPage`) | `seo_source.type = FAQPage` sayfalar |
 | Blog yazısı verisi | yazılar |
 | `/llms.txt`: yapay zekâ için sitenin özeti, ürün ölçüleri ve sık sorulanlar dahil | her site |
+| llms.txt "Hızlı bilgiler" (SEO ve GEO → Yapay zekâ özeti), rehberler, son güncelleme | doluysa |
+| robots.txt'de llms.txt adresi (yalnızca yorum satırı; botlara ayrı grup yazılmaz) | arama motorlarına açık site |
+| IndexNow: panelden kaydedilen sayfalar bir dakika içinde | canlı, açık site |
 | Arşivlerde (yazar, tarih, arama, kategori, etiket) `noindex` | her site |
 | Site haritasından kullanıcı listesi ve kategori/etiket arşivlerinin çıkarılması | her site |
 

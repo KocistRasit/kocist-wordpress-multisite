@@ -1055,10 +1055,34 @@ function nwcs_seo_post_text( WP_Post $post ): string {
  * ====================================================================== */
 
 /**
+ * Sitenin GA4 olcum kimligi (SEO ve GEO -> Varsayilanlar). Gecersiz ya da
+ * bossa bos doner; tema o zaman hicbir olcum kodu basmaz.
+ */
+function nwcs_seo_ga4_id(): string {
+	$id = strtoupper( trim( (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'defaults', 'ga4_id' ) ) );
+
+	return preg_match( '/^G-[A-Z0-9]{4,20}$/', $id ) ? $id : '';
+}
+
+/**
+ * Cerez politikasi adresi (panel: Varsayilanlar). Yalnizca site ici yol
+ * ("/..." ama "//" degil) ya da https adresi; digerleri bos.
+ */
+function nwcs_seo_cookie_policy_url(): string {
+	$url = trim( (string) nwcs_field( NWCS_SEO_SITE_PAGE, 'defaults', 'cookie_policy_url' ) );
+
+	if ( preg_match( '~^/(?!/)~', $url ) ) {
+		return home_url( $url );
+	}
+
+	return preg_match( '~^https://[^\s]+$~i', $url ) ? $url : '';
+}
+
+/**
  * Firma bilgisi: panelde girilen degerler; bos olanlar yazilmaz.
  */
 function nwcs_seo_org_data(): array {
-	$keys = array( 'name', 'legal_name', 'founding_date', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'parent_name', 'parent_url' );
+	$keys = array( 'name', 'legal_name', 'founding_date', 'description', 'phone', 'mobile', 'email', 'street', 'district', 'city', 'postal_code', 'country', 'latitude', 'longitude', 'opening_hours', 'area_served', 'parent_name', 'parent_url' );
 	$org  = array();
 
 	foreach ( $keys as $key ) {
@@ -1081,6 +1105,9 @@ function nwcs_seo_org_data(): array {
 	if ( ! preg_match( '/^\d{4}(-\d{2}-\d{2})?$/', $org['founding_date'] ) ) {
 		$org['founding_date'] = '';
 	}
+
+	// Hizmet bolgesi (areaServed): panelde virgulle; bossa yazilmaz.
+	$org['area_served'] = array_values( array_unique( array_filter( array_map( 'trim', explode( ',', $org['area_served'] ) ) ) ) );
 
 	// Grup sitesinin adresi sameAs'e yazilmaz: sameAs "ayni varlik" der, grup
 	// ana kurum (parentOrganization). Ikisi birden olursa Google iki firmayi
@@ -1180,6 +1207,7 @@ function nwcs_seo_graph( array $context ): array {
 			'url'         => $home,
 			'telephone'   => $org['phone'],
 			'email'       => $org['email'],
+			'areaServed'  => nwcs_seo_area_served( $org['area_served'] ),
 			'sameAs'      => $org['same_as'],
 		)
 	);
@@ -1489,6 +1517,21 @@ function nwcs_seo_breadcrumbs( array $context ): array {
 		}
 	}
 
+	// Manifestte olmayan ust WordPress sayfalari (orn. /rehber/ altindaki
+	// rehber sayfasinin ustu "Rehber"): adres yolundan ayni kuralla.
+	if ( in_array( $context['kind'], array( 'page', 'article' ), true ) && is_singular( 'page' ) ) {
+		foreach ( get_post_ancestors( get_queried_object_id() ) as $parent_id ) {
+			$path = $path_of( (string) get_permalink( $parent_id ) );
+
+			if ( 'publish' === get_post_status( $parent_id ) && $path !== $home && ! isset( $ancestors[ strlen( $path ) ] ) && str_starts_with( $anchor . '/', $path . '/' ) ) {
+				$ancestors[ strlen( $path ) ] = array(
+					'name' => nwcs_seo_clean( get_the_title( $parent_id ) ),
+					'url'  => (string) get_permalink( $parent_id ),
+				);
+			}
+		}
+	}
+
 	ksort( $ancestors );
 
 	return array_merge(
@@ -1648,6 +1691,17 @@ function nwcs_seo_spec_brand( array $specs ): string {
 }
 
 /**
+ * Hizmet bolgesi listesi (areaServed): tek bolge duz metin, birden cok
+ * bolge dizi. Bos liste bos dizi doner ve array_filter ile yazilmaz.
+ *
+ * @param string[] $areas
+ * @return string|string[]
+ */
+function nwcs_seo_area_served( array $areas ) {
+	return 1 === count( $areas ) ? $areas[0] : $areas;
+}
+
+/**
  * Teklifle satilan urunun hizmet dugumu. Fiyat, puan ve yorum yazilmaz.
  */
 function nwcs_seo_quote_service( array $context, string $org_id, string $page_id ): array {
@@ -1661,8 +1715,10 @@ function nwcs_seo_quote_service( array $context, string $org_id, string $page_id
 			'image'            => $context['image']['url'] ?? '',
 			'url'              => $context['url'],
 			'provider'         => array( '@id' => $org_id ),
-			// Hizmet bolgesi yazilmaz: sitelerin teslimat sayfalari farkli
-			// bolgeler soyluyor (Koçist: Istanbul ve Trakya); uydurulmaz.
+			// Hizmet bolgesi yalnizca site sahibi SEO sekmesinde girdiyse
+			// (Firma Bilgisi -> Hizmet bolgesi); sitelerin teslimat bolgeleri
+			// farkli (Koçist: Istanbul ve Trakya), eklenti uydurmaz.
+			'areaServed'       => nwcs_seo_area_served( nwcs_seo_org_data()['area_served'] ),
 			'mainEntityOfPage' => array( '@id' => $page_id ),
 			'subjectOf'        => nwcs_seo_product_video( $context ),
 		)
@@ -2211,7 +2267,9 @@ function nwcs_seo_llms_text(): string {
 			'' !== $org['phone'] ? 'Telefon: ' . $org['phone'] : '',
 			'' !== $org['mobile'] && $org['mobile'] !== $org['phone'] ? 'Cep ve WhatsApp: ' . $org['mobile'] : '',
 			'' !== $org['email'] ? 'E-posta: ' . $org['email'] : '',
-			'' !== $org['parent_name'] ? 'Bağlı olduğu grup: ' . $org['parent_name'] . ( '' !== $org['parent_url'] ? ' (' . $org['parent_url'] . ')' : '' ) : '',
+			'' !== $org['opening_hours'] ? 'Çalışma saatleri: ' . $org['opening_hours'] : '',
+			$org['area_served'] ? 'Hizmet bölgesi: ' . implode( ', ', $org['area_served'] ) : '',
+			'' !== $org['parent_name'] ? 'Bağlı olduğu grup: ' . ( '' !== $org['parent_url'] ? '[' . $org['parent_name'] . '](' . $org['parent_url'] . ')' : $org['parent_name'] ) : '',
 			$org['sub_brands'] ? 'Grup markaları: ' . implode(
 				', ',
 				array_map(
@@ -2230,12 +2288,36 @@ function nwcs_seo_llms_text(): string {
 		$lines[] = '';
 	}
 
+	// Hizli bilgiler: firmanin panelden girdigi beyanlar (SEO ve GEO ->
+	// Yapay zeka ozeti). Koda yazilmaz; bossa bolum cikmaz.
+	$quick = array_values(
+		array_filter(
+			array_map(
+				static fn( $row ): string => nwcs_seo_clean( (string) ( $row['text'] ?? '' ) ),
+				nwcs_rows( NWCS_SEO_SITE_PAGE, 'llms', 'quick_facts' )
+			)
+		)
+	);
+
+	if ( $quick ) {
+		$lines[] = '## Hızlı bilgiler';
+		$lines[] = '';
+
+		foreach ( $quick as $fact ) {
+			$lines[] = '- ' . $fact;
+		}
+
+		$lines[] = '';
+	}
+
 	$lines[] = '## Sayfalar';
 	$lines[] = '';
 
 	foreach ( nwcs_seo_pages() as $key => $page ) {
 		$resolved = nwcs_seo_page_resolved( $key );
-		$line     = sprintf( '- [%s](%s)', $resolved['name'], home_url( $page['path'] ) );
+		// Ana sayfanin adi slogan olabilir (hero basligi); listede site adi.
+		$name     = 'home' === $key ? nwcs_seo_site_name() : $resolved['name'];
+		$line     = sprintf( '- [%s](%s)', $name, home_url( $page['path'] ) );
 
 		if ( '' !== $resolved['description'] ) {
 			$line .= ': ' . $resolved['description'];
@@ -2289,6 +2371,22 @@ function nwcs_seo_llms_text(): string {
 		$lines = array_merge( $lines, nwcs_cat_faq_llms_lines() );
 	}
 
+	// Makale niteligindeki duz WordPress sayfalari (rehberler).
+	// Tema kendi rehber listesini yaziyorsa (nwcs_seo_llms_article_pages ile
+	// cikardigi sayfalar) burada ikinci kez listelenmez.
+	$articles = (array) apply_filters( 'nwcs_seo_llms_article_pages', nwcs_seo_article_pages() );
+
+	if ( $articles ) {
+		$lines[] = '';
+		$lines[] = '## Rehberler';
+		$lines[] = '';
+
+		foreach ( $articles as $page ) {
+			$excerpt = nwcs_seo_clean( nwcs_seo_post_text( $page ), 140 );
+			$lines[] = sprintf( '- [%s](%s)%s', nwcs_seo_clean( get_the_title( $page ) ), get_permalink( $page ), '' !== $excerpt ? ': ' . $excerpt : '' );
+		}
+	}
+
 	$posts = get_posts(
 		array(
 			'post_type'      => 'post',
@@ -2318,7 +2416,129 @@ function nwcs_seo_llms_text(): string {
 		$lines[] = sprintf( '- [Firmanın diğer adresi](%s)', $url );
 	}
 
+	$updated = nwcs_seo_last_updated();
+
+	if ( $updated ) {
+		$lines[] = '- Son güncelleme: ' . gmdate( 'Y-m-d', $updated );
+	}
+
 	return implode( "\n", $lines ) . "\n";
+}
+
+/**
+ * Manifestte olmayan, temanin makale saydigi (nwcs_seo_page_is_article)
+ * yayindaki WordPress sayfalari: rehberler. Arama motorlarindan cikarilan
+ * sayfalar ve manifest adresleri haric; menu sirasi, sonra baslik.
+ *
+ * @return WP_Post[]
+ */
+function nwcs_seo_article_pages(): array {
+	if ( ! has_filter( 'nwcs_seo_page_is_article' ) ) {
+		return array();
+	}
+
+	// Her llms istegi 100 sayfayi tam metniyle okumasin: kimlikler onbellekte,
+	// sayfa ya da panel kaydinda silinir (nwcs_seo_flush_article_pages).
+	$cached = get_transient( 'nwcs_seo_article_pages' );
+
+	if ( is_array( $cached ) ) {
+		return array_values( array_filter( array_map( 'get_post', array_map( 'intval', $cached ) ), static fn( $page ): bool => $page instanceof WP_Post && 'publish' === $page->post_status ) );
+	}
+
+	$found = nwcs_seo_find_article_pages();
+	set_transient( 'nwcs_seo_article_pages', wp_list_pluck( $found, 'ID' ), 12 * HOUR_IN_SECONDS );
+
+	return $found;
+}
+
+/**
+ * Onbellegi siler: sayfa kaydi, silme ve panel kaydi.
+ */
+add_action( 'save_post_page', 'nwcs_seo_flush_article_pages' );
+add_action( 'deleted_post', 'nwcs_seo_flush_article_pages' );
+add_action( 'update_option_nwcs_content', 'nwcs_seo_flush_article_pages' );
+function nwcs_seo_flush_article_pages(): void {
+	delete_transient( 'nwcs_seo_article_pages' );
+}
+
+/**
+ * nwcs_seo_article_pages()'in onbelleksiz hali.
+ *
+ * @return WP_Post[]
+ */
+function nwcs_seo_find_article_pages(): array {
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => 100,
+			'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+			'post__not_in'   => array_map( 'intval', nwcs_seo_excluded_page_ids() ),
+			'no_found_rows'  => true,
+		)
+	);
+
+	return array_values(
+		array_filter(
+			$pages,
+			static function ( WP_Post $page ): bool {
+				$path = untrailingslashit( (string) wp_parse_url( (string) get_permalink( $page ), PHP_URL_PATH ) );
+
+				return '' === nwcs_seo_page_for_path( $path ) && (bool) apply_filters( 'nwcs_seo_page_is_article', false, $page, array() );
+			}
+		)
+	);
+}
+
+/**
+ * Sitenin son icerik degisikligi (Unix zamani): panel kaydi (nwcs_content)
+ * ya da en son degisen yayindaki yazi/sayfa. Bilinmiyorsa 0 (tarih
+ * uydurulmaz; llms dosyalari o zaman satiri yazmaz).
+ */
+function nwcs_seo_last_updated(): int {
+	$times = array( (int) get_option( 'nwcs_content_updated', 0 ) );
+	$posts = get_posts(
+		array(
+			'post_type'      => array( 'post', 'page' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'orderby'        => 'modified',
+			'order'          => 'DESC',
+			'no_found_rows'  => true,
+		)
+	);
+
+	if ( $posts ) {
+		$times[] = (int) strtotime( $posts[0]->post_modified_gmt . ' UTC' );
+	}
+
+	return max( $times );
+}
+
+/*
+ * Panel kaydinin zamani: Icerik Studyosu kaydi sayfanin post_modified
+ * tarihine dokunmadigi icin ayri tutulur (llms "Son guncelleme").
+ */
+add_action( 'update_option_nwcs_content', 'nwcs_seo_mark_content_updated' );
+add_action( 'add_option_nwcs_content', 'nwcs_seo_mark_content_updated' );
+function nwcs_seo_mark_content_updated(): void {
+	update_option( 'nwcs_content_updated', time(), false );
+}
+
+/*
+ * robots.txt: yalnizca llms.txt adresini bildiren bir yorum satiri. Bota ozel
+ * User-agent grubu yazilmaz: kendi adiyla eslesen grubu olan bot '*' grubunu
+ * yok sayar (RFC 9309), bu da ileride '*'a eklenecek kurallari o botlar icin
+ * sessizce devre disi birakir. Yorum satiri hicbir botun davranisini
+ * degistirmez. Arama motorlarina kapali sitede ve manifestsiz sitede yazilmaz.
+ */
+add_filter( 'robots_txt', 'nwcs_seo_robots_llms', 15, 2 );
+function nwcs_seo_robots_llms( $output, $public ) {
+	if ( ! $public || empty( nwcs_manifest()['pages'] ) ) {
+		return $output;
+	}
+
+	return rtrim( (string) $output ) . "\n\n# llms.txt: " . home_url( '/llms.txt' ) . "\n";
 }
 
 /**
