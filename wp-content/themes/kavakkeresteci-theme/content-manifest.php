@@ -79,7 +79,7 @@ return $build(
 		'faq'            => array(
 			array( 'question' => 'Kavak kereste hangi işlerde kullanılır?', 'answer' => 'En çok ambalaj, sandık ve palet üretiminde; ayrıca mobilya, inşaatta destek ve kaplama işlerinde ve iç dekorasyonda kullanılır.' ),
 			array( 'question' => 'Ahşap takoz ne işe yarar?', 'answer' => 'Zemin dengeleme, yükseklik ayarı ve sabitleme için kullanılır. Fırınlanmış masif ahşaptan, zımparalanmış olarak hazırlanır; iç ve dış mekânda kullanılabilir.' ),
-			array( 'question' => 'Kavak kereste, çıta ve takoz ne kadar sürede gönderilir?', 'answer' => 'Normal koşullarda sipariş 3–5 iş günü içinde sevk edilir.' ),
+			array( 'question' => 'Kavak kereste, çıta ve takoz ne kadar sürede gönderilir?', 'answer' => 'Stoklu ürünler aynı gün, özel ölçüde kesilen siparişler 1–3 iş günü içinde sevk edilir.' ),
 			array( 'question' => 'Çıta ve takoz özel ölçüde hazırlanıyor mu?', 'answer' => 'Evet. Kavak kereste, çıta ve takoz verdiğiniz ölçüye göre kesilip hazırlanır.' ),
 			array( 'question' => 'Çıtanın metreküpü nasıl hesaplanır?', 'answer' => 'Kesit ölçülerini metreye çevirip boy ve adetle çarpın. Örneğin 3 × 5 cm kesitli, 3 m boyunda 200 adet çıta: 0,03 × 0,05 × 3 × 200 = 0,9 m³.' ),
 		),
@@ -90,7 +90,7 @@ return $build(
 			'p2'     => 'Amacımız kaliteli malzemeyi en kısa sürede ve uygun fiyatla teslim etmek. Ölçü ve adedi iletmeniz yeterli.',
 			'values' => array(
 				array( 'title' => 'Ölçüye göre kesim', 'text' => 'Kereste, çıta ve takoz istediğiniz kesit ve boyda hazırlanır.' ),
-				array( 'title' => 'Hızlı sevkiyat', 'text' => 'Normal koşullarda 3–5 iş günü içinde teslim.' ),
+				array( 'title' => 'Hızlı sevkiyat', 'text' => 'Stoklu ürünlerde aynı gün, özel siparişlerde 1–3 iş günü içinde sevk.' ),
 				array( 'title' => 'Toptan fiyat', 'text' => 'Büyük siparişlerde toptan fiyat avantajı.' ),
 			),
 		),
