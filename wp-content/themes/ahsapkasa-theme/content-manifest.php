@@ -98,8 +98,8 @@ return array(
 						'address'        => array( 'label' => 'Adres', 'type' => 'textarea', 'default' => "Kestanelik Mahallesi Eski Edirne Asfaltı Cad. 2125/1\nÇatalca, İstanbul" ),
 						'nav_title'      => array( 'label' => 'Menü Başlığı', 'type' => 'text', 'default' => 'Sayfalar' ),
 						'external_note'  => array( 'label' => 'Diğer Ürünler Metni', 'type' => 'text', 'default' => 'Diğer ürün gruplarımız için' ),
-						'external_label' => array( 'label' => 'Diğer Ürünler Bağlantı Metni', 'type' => 'text', 'default' => 'www.kocist.com.tr' ),
-						'external_url'   => array( 'label' => 'Diğer Ürünler Adresi', 'type' => 'url', 'default' => 'https://kocist.com.tr' ),
+						'external_label' => array( 'label' => 'Diğer Ürünler Bağlantı Metni', 'type' => 'text', 'default' => 'Koçist Orman Ürünleri' ),
+						'external_url'   => array( 'label' => 'Diğer Ürünler Adresi', 'type' => 'url', 'default' => 'https://kocist.com.tr/' ),
 						'copyright'      => array( 'label' => 'Telif Satırı', 'type' => 'text', 'default' => 'Koçist Orman Ürünleri' ),
 						'contact_title'  => array( 'label' => 'İletişim Başlığı', 'type' => 'text', 'default' => 'İletişim' ),
 						'rights_text'    => array( 'label' => 'Telif Satırı Sonu', 'type' => 'text', 'default' => 'Tüm hakları saklıdır.' ),
@@ -231,8 +231,8 @@ return array(
 					'fields' => array(
 						'title' => array( 'label' => 'Bölüm Başlığı', 'type' => 'text', 'default' => 'Nasıl çalışıyoruz' ),
 						'lead'  => array( 'label' => 'Bölüm Alt Metni', 'type' => 'text', 'default' => 'Ölçüden sevkiyata kadar izlenen yol.' ),
-						'p1' => array( 'label' => 'Birinci Paragraf', 'type' => 'textarea', 'default' => 'Yeni bir ürün için ya da kullandığınız ambalajın yerine; her ölçüde kereste, palet, sandık ve kafesi ihtiyacınıza göre tasarlar, size sunarız.' ),
-						'p2' => array( 'label' => 'İkinci Paragraf', 'type' => 'textarea', 'default' => 'Ölçülerinizi, spesifikasyonları veya proje çizimini alır, en hızlı şekilde üretime geçeriz. Tüm parçaları içeren demonte paketler hâlinde sevk ederiz.' ),
+						'p1' => array( 'label' => 'Birinci Paragraf', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Yeni bir ürün için ya da kullandığınız ambalajın yerine; her ölçüde kereste, palet, sandık ve kafesi ihtiyacınıza göre tasarlar, size sunarız.' ),
+						'p2' => array( 'label' => 'İkinci Paragraf', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Ölçülerinizi, spesifikasyonları veya proje çizimini alır, en hızlı şekilde üretime geçeriz. Tüm parçaları içeren demonte paketler hâlinde sevk ederiz.' ),
 					),
 				),
 
@@ -249,6 +249,16 @@ return array(
 					'fields' => array(
 						'title' => array( 'label' => 'Başlık', 'type' => 'text', 'default' => 'Kalite Politikamız' ),
 						'text'  => array( 'label' => 'Metin', 'type' => 'textarea', 'default' => 'Ürünlerimizi zamanında ve uygun fiyatla teslim ederek müşteri ihtiyaç ve beklentilerini karşılamak; işi ilk seferinde ve her seferinde doğru yapmak; çalışanlarımızın sağlığını ve çevreyi gözetmek; tedarikçilerimizle birlikte sürekli gelişmek.' ),
+					),
+				),
+
+				// Ana kurum Koçist ile bag: sayfanin sonunda kisa bolum, metin ici
+				// baglanti (marka ve konu adiyla, site geneli anahtar kelime degil).
+				'group' => array(
+					'label'  => 'Koçist ile Bağımız',
+					'fields' => array(
+						'title' => array( 'label' => 'Başlık', 'type' => 'text', 'default' => 'Bir Koçist Orman Ürünleri markası' ),
+						'text'  => array( 'label' => 'Metin', 'type' => 'textarea', 'hint' => 'Boş satır yeni paragraf; [yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => "Ahşap Kasa, [Koçist Orman Ürünleri](https://kocist.com.tr/)'nin özel ölçü ahşap kasa markasıdır. Kasalarımız Çatalca'daki Koçist tesisinde, yükün ölçüsüne ve ağırlığına göre üretilir.\n\nStandart ve özel ölçü palet, kereste ve hazır sandık modelleri için Koçist'in [ahşap ambalaj ürünlerine](https://kocist.com.tr/kategoriler/ambalaj/) bakabilirsiniz. Firmanın geçmişi, belgeleri ve referansları [Koçist kurumsal sayfasında](https://kocist.com.tr/kurumsal/)." ),
 					),
 				),
 			),
@@ -302,7 +312,17 @@ return array(
 					'label'  => 'Sayfa Sonu Notu',
 					'fields' => array(
 						'title' => array( 'label' => 'Başlık', 'type' => 'text', 'default' => 'Ürün grubumuz bunlarla sınırlı değil.' ),
-						'text'  => array( 'label' => 'Metin', 'type' => 'textarea', 'default' => 'Özel boy ve ebatta kereste ile aradığınız başka bir ahşap ambalaj çözümü varsa yazın; üretilebilirliğini birlikte değerlendirelim.' ),
+						'text'  => array( 'label' => 'Metin', 'type' => 'textarea', 'hint' => '[yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => 'Özel boy ve ebatta kereste ile aradığınız başka bir ahşap ambalaj çözümü varsa yazın; üretilebilirliğini birlikte değerlendirelim.' ),
+					),
+				),
+
+				// Koçist'teki karsilik gelen urun ve rehber sayfalari: her baglanti
+				// kendi konusuna gider (palet, sandik, kafes, ISPM-15).
+				'group' => array(
+					'label'  => 'Koçist Ürün Sayfaları',
+					'fields' => array(
+						'title' => array( 'label' => 'Başlık', 'type' => 'text', 'default' => 'Koçist’te ürün ürün inceleyin' ),
+						'text'  => array( 'label' => 'Metin', 'type' => 'textarea', 'hint' => 'Boş satır yeni paragraf; [yazı](/adres/) ya da [yazı](https://…) bağlantı olur.', 'default' => "Ahşap Kasa, Koçist Orman Ürünleri'nin kasa markasıdır. Hazır modelleri, ölçüleri ve fotoğrafları ana firmamızın sitesinde görebilirsiniz: [ahşap palet çeşitleri](https://kocist.com.tr/kategoriler/ambalaj/ahsap-palet/), [sanayi ve ihracat sandıkları](https://kocist.com.tr/kategoriler/ambalaj/ahsap-sandik/) ve [ahşap kafes modelleri](https://kocist.com.tr/kategoriler/ambalaj/ahsap-kafes/).\n\nYurt dışına gidecek yükler için ısıl işlem damgasının ne anlama geldiğini Koçist'in [ISPM 15 rehberinde](https://kocist.com.tr/ispm-15-nedir-damga-nasil-okunur/) anlattık." ),
 					),
 				),
 			),

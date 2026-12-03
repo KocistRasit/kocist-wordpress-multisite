@@ -2685,3 +2685,14 @@ kodundan çizildiği için ekler temada (`inc/main-pages.php`).
   etkin değilse (ana sayfa kategorisi sitede yoksa) ISPM-15 ürünleri yerinde kalır.
 - Ekler kodda olduğu için paneldeki arama başlığı/açıklaması ve alt metin bu iki
   sayfada geçersizdir; değiştirmek için `kocist_page_extras()` düzenlenir.
+
+## Ahşap Kasa → Koçist bağlantı ağı (Aralık 2026)
+
+**Hakkımızda ve Hizmetlerimiz'e Koçist bölümü (yeni bileşen, varsayılan metinli)**
+Kaydı olmayan yeni bileşenin varsayılanı canlıda kendiliğinden görünür; panel adımı
+beklemeden Koçist'e bağlamsal bağlantı verir. Bağlantılar konu sayfalarına gider
+(kurumsal, ambalaj, palet, sandık, kafes kategorileri, ISPM 15 rehberi), anahtar
+kelimeli site geneli bağlantı yok. Alt bilgi bağlantı metninin varsayılanı marka adı
+("Koçist Orman Ürünleri"). Hakkımızda paragrafları ve Hizmetlerimiz sayfa sonu notu
+`[yazı](adres)` bağlantısını kabul eder. Hedef: aramada 1. Koçist, 2. Ahşap Kasa.
+Not: boş kaydedilen alan varsayılana döner; bölüm gizlenmez, metni değiştirilir.

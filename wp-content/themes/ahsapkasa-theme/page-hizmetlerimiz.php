@@ -117,8 +117,20 @@ $items = nwcs_rows( 'services', 'grid', 'items' );
 				<?php echo esc_html( nwcs_field( 'services', 'note', 'title' ) ); ?>
 			</h2>
 			<p class="mx-auto mt-4 max-w-[46rem] text-[1.0625rem] leading-[1.7] text-ink/80" <?php nwcs_edit_attr( 'services', 'note', 'text' ); ?>>
-				<?php echo esc_html( nwcs_field( 'services', 'note', 'text' ) ); ?>
+				<?php echo ahsapkasa_inline_html( (string) nwcs_field( 'services', 'note', 'text' ) ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
 			</p>
+		</div>
+	</section>
+
+	<?php // Koçist'teki karsilik gelen urun ve rehber sayfalari. ?>
+	<section class="mx-auto max-w-[76rem] px-6 pt-10 md:pt-14">
+		<div class="panel mx-auto max-w-[66rem] p-7 md:p-9">
+			<h2 class="font-display text-xl font-semibold md:text-2xl" <?php nwcs_edit_attr( 'services', 'group', 'title' ); ?>>
+				<?php echo esc_html( nwcs_field( 'services', 'group', 'title' ) ); ?>
+			</h2>
+			<div class="rich-text mt-4 text-[1.0625rem] leading-[1.7] text-ink/80" <?php nwcs_edit_attr( 'services', 'group', 'text' ); ?>>
+				<?php echo ahsapkasa_paragraphs( (string) nwcs_field( 'services', 'group', 'text' ), true ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
+			</div>
 		</div>
 	</section>
 </article>
