@@ -26,7 +26,7 @@ $docs   = $filled( nwcs_rows( 'about', 'docs', 'rows' ), 'name' );
 
 		<div class="reading text-lg leading-relaxed">
 			<?php foreach ( array( 'p1', 'p2', 'p3' ) as $key ) :
-				$text = trim( (string) nwcs_field( 'about', 'story', $key ) );
+				$text = kr_about_paragraph( $key );
 				if ( '' === $text ) {
 					continue;
 				}
@@ -36,7 +36,7 @@ $docs   = $filled( nwcs_rows( 'about', 'docs', 'rows' ), 'name' );
 			<?php
 			// Ana firmanin kurumsal sayfasina tek baglanti; paragraflar zaten
 			// kocist.com.tr'ye bagliyorsa basilmaz.
-			$story = implode( "\n", array_map( static fn( string $k ): string => (string) nwcs_field( 'about', 'story', $k ), array( 'p1', 'p2', 'p3' ) ) );
+			$story = implode( "\n", array_map( 'kr_about_paragraph', array( 'p1', 'p2', 'p3' ) ) );
 			kr_the_parent_link( 'about', 'parent_link', '', $story );
 			?>
 		</div>

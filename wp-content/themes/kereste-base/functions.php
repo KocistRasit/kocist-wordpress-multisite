@@ -175,13 +175,34 @@ function kr_parent_link( string $page, string $component, string $skip_if = '' )
 		return array();
 	}
 
-	$host = strtolower( (string) wp_parse_url( $link['url'], PHP_URL_HOST ) );
-
-	if ( '' !== $skip_if && '' !== $host && false !== stripos( $skip_if, $host ) ) {
+	if ( kr_links_to_host( $skip_if, (string) wp_parse_url( $link['url'], PHP_URL_HOST ) ) ) {
 		return array();
 	}
 
 	return $link;
+}
+
+/**
+ * Metin verilen alan adina (www'li ya da www'siz) bir adres iceriyor mu?
+ * Alan adi sinirla eslesir: kocist.com.tr ararken woodkocist.com.tr ya da
+ * kocist.com.tr.ornek.com eslesmez.
+ */
+function kr_links_to_host( string $text, string $host ): bool {
+	$host = (string) preg_replace( '/^www\./', '', strtolower( trim( $host ) ) );
+
+	if ( '' === $text || '' === $host ) {
+		return false;
+	}
+
+	return (bool) preg_match( '~(?<![\w.-])https?://(www\.)?' . preg_quote( $host, '~' ) . '(?=[/"\'?#\s)\]<]|$)~i', $text );
+}
+
+/**
+ * Hakkimizda paragrafi: sayfada gosterilen ve baglanti denetiminde
+ * kullanilan deger ayni yoldan okunur.
+ */
+function kr_about_paragraph( string $key ): string {
+	return trim( (string) nwcs_field( 'about', 'story', $key ) );
 }
 
 /**

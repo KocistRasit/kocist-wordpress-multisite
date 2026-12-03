@@ -156,7 +156,7 @@ return $build(
 				'lead'  => 'Yapıların taşıyıcı iskeletini oluşturan, lif yapısı düzgün ve mukavemeti yüksek çam kereste.',
 				'body'  => "Çatı karkaslarında, beton kalıplarında ve açık alan yapı elemanlarında kullanılır. Tomruktan seçilen, lif yapısı düzgün çam ağaçlarından elde edilir.\n\nReçineli yapısı sayesinde neme ve kurtlanmaya karşı doğal dirençlidir. Şerit testerede hassas kesildiği için dönme ve çarpılma en azdadır.",
 				'parent_link' => array(
-					'before' => '5 × 10 ve 10 × 10 kesitler dahil bütün inşaatlık ürünler ',
+					'before' => '5×10 ve 10×10 kesitler dahil inşaatlık ürünler ',
 					'label'  => 'Koçist’in inşaatlık ve çatılık kereste kataloğunda',
 					'after'  => ' listelenir.',
 					'url'    => 'https://kocist.com.tr/kategoriler/kereste/insaatlik-catilik-kereste/',

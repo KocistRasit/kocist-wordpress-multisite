@@ -2768,8 +2768,10 @@ Kullanıcı isteği: Koçist ana firma; ithalkeresteci.com Koçist'i güçlendir
   Orman Ürünleri kuruluşudur"; ana sayfa). Bu satır doluyken kardeş siteler listesindeki
   aynı alan adlı satır düşer (alt bilgide tek bağlantı; panelde kayıtlı eski liste de
   kapsanır). Sayfa içinde en çok bir: Hakkımızda → /kurumsal/, her ürün → kocist.com.tr'deki
-  ilgili ürün ya da kategori. Sayfa metni (ürün gövdesi, Hakkımızda paragrafları) zaten
-  kocist.com.tr'ye bağlıyorsa bileşen basılmaz.
+  ilgili ürün ya da kategori. Sayfa metni zaten kocist.com.tr'ye bağlıyorsa bileşen
+  basılmaz: üründe giriş cümlesi, gövde, ürün SSS'i ve rehber bağlantıları; Hakkımızda'da
+  sayfada gösterilen paragraflar (aynı okuma yolu, `kr_about_paragraph`). Eşleşme alan
+  adı sınırıyla (`kr_links_to_host`): woodkocist.com.tr ya da alt alan adı sayılmaz.
 - **Bağlantı türü:** normal (izlenen) bağlantı, `rel="noopener"`, nofollow yok: aynı
   grubun siteleri arasında editoryal bağlantı. Çapa metinleri sayfaya göre farklı ve
   cümle içinde; anahtar kelime tekrarı yok.

@@ -82,7 +82,16 @@ $whatsapp = kr_whatsapp_url();
 		<?php
 		// Ana firmanin ilgili sayfasina tek baglanti (govde zaten kocist.com.tr'ye
 		// bagliyorsa basilmaz: sayfa basina en fazla bir).
-		$parent = kr_parent_link( $key, 'parent_link', $body );
+		// Denetim: giris cumlesi, govde, urun SSS'i ve rehber baglantilari birlikte.
+		$own_text = implode(
+			"\n",
+			array_merge(
+				array( (string) nwcs_field( $key, 'detail', 'lead' ), $body ),
+				array_map( static fn( $row ): string => implode( "\n", array_map( 'strval', array_filter( (array) $row, 'is_scalar' ) ) ), nwcs_rows( $key, 'faq', 'items' ) ),
+				array_map( static fn( $row ): string => implode( "\n", array_map( 'strval', array_filter( (array) $row, 'is_scalar' ) ) ), nwcs_rows( $key, 'guides', 'items' ) )
+			)
+		);
+		$parent   = kr_parent_link( $key, 'parent_link', $own_text );
 		?>
 		<?php if ( '' !== trim( $body ) || $parent ) : ?>
 			<div>
@@ -91,7 +100,7 @@ $whatsapp = kr_whatsapp_url();
 						<?php echo kr_rich_text( $body ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?>
 					</div>
 				<?php endif; ?>
-				<?php kr_the_parent_link( $key, 'parent_link', 'reading mt-5 text-lg leading-relaxed', $body ); ?>
+				<?php kr_the_parent_link( $key, 'parent_link', 'reading mt-5 text-lg leading-relaxed', $own_text ); ?>
 			</div>
 		<?php endif; ?>
 
