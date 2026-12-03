@@ -26,7 +26,7 @@ return array(
 		'slug'    => 'kavak-kereste-fiyatlari',
 		'title'   => 'Kavak Kereste Fiyatları: Metreküp Fiyatı Neye Göre Belirlenir?',
 		'excerpt' => 'Kavak kereste metreküp fiyatını ebat, boy, kalite, kurutma, ISPM-15, miktar ve nakliye belirler. 1 m³ kaç adet eder, teklif için hangi bilgiler gerekir?',
-		'updated' => '2026-12-01',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Kavak kereste metreküp (m³) üzerinden fiyatlanır; metreküp fiyatını ise ebat, boy, kalite, kurutma, ısıl işlem, miktar ve teslim yeri belirler.</strong> Bu etkenler her siparişte farklı birleştiği için sitede sabit bir fiyat listesi yayımlamıyoruz. Ölçünüzü, adedinizi ve teslim yerinizi gönderdiğinizde size özel yazılı teklif hazırlıyoruz.</p>
 <p>Aşağıda fiyatı hangi etkenlerin değiştirdiğini, siparişinizin kaç metreküp ettiğini nasıl hesaplayacağınızı ve teklifi en hızlı nasıl alacağınızı bulacaksınız.</p>
@@ -84,6 +84,7 @@ return array(
 </ul>
 <p>Bilgileri <a href="/iletisim/#teklif">teklif formuna</a> yazabilir ya da <a href="/iletisim/">iletişim sayfasındaki</a> telefon ve WhatsApp hattından ulaşabilirsiniz; ölçünüze göre KDV hariç yazılı teklif gönderelim.</p>
 <p><strong>Sevk süresi:</strong> stoklu ürünlerde aynı gün sevk, özel siparişlerde 1–3 iş günü. İstanbul (Adalar hariç) ve Trakya’ya kendi araçlarımızla teslim ediyoruz. Palet ve sandık üretimi için hangi ölçülerin uygun olduğunu <a href="/palet-ve-sandik-icin-kavak-kereste/">palet ve sandık için kavak kereste</a> rehberinde, stoktaki ürünleri <a href="/urunler/kavak-kereste/">kavak kereste</a> sayfasında bulabilirsiniz.</p>
+<p>Aynı siparişe çam kereste, kalas ya da OSB gibi levhalar da girecekse ana firmamız Koçist’in <a href="https://kocist.com.tr/kategoriler/kereste/">kereste ürün grubuna</a> göz atıp hepsini tek teklifte isteyebilirsiniz.</p>
 HTML,
 		'faq'     => array(
 			array( '1 m³ kavak kereste fiyatı neden sitede yazmıyor?', 'Tomruk fiyatı ve piyasa sık değiştiği, aynı ürün de ölçüye, kaliteye, kurutmaya ve miktara göre farklı fiyatlandığı için sabit liste yayımlamıyoruz. Ölçünüzü ve adedinizi gönderdiğinizde güncel fiyatı yazılı teklifle veriyoruz.' ),
@@ -98,7 +99,7 @@ HTML,
 		'slug'    => 'kavak-kereste-ozellikleri',
 		'title'   => 'Kavak Kereste Nedir? Özellikleri, Kullanım Alanları ve Çamla Farkı',
 		'excerpt' => 'Kavak hafif, açık renkli ve kolay işlenen bir kerestedir. Yoğunluğu, neme dayanımı, en çok kullanıldığı işler ve çam keresteyle karşılaştırması.',
-		'updated' => '2026-11-10',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Kavak kereste, hızlı büyüyen kavak ağacından biçilen hafif, açık renkli ve kolay işlenen bir kerestedir.</strong> Düşük ağırlığı ve uygun fiyatı nedeniyle en çok palet, sandık ve ahşap ambalaj üretiminde; ayrıca mobilya iskeletinde, iç mekân işlerinde ve inşaatta geçici destek olarak kullanılır.</p>
 
@@ -135,7 +136,7 @@ HTML,
 <tr><td>Dış mekân</td><td>Emprenyesiz önerilmez</td><td>Emprenyeli olarak yaygın</td></tr>
 </tbody>
 </table>
-<p>Kısaca: yük taşıyan çatı ve yapı işleri için çam, ağırlığın ve maliyetin önemli olduğu ambalaj ve palet işleri için kavak seçilir.</p>
+<p>Kısaca: yük taşıyan çatı ve yapı işleri için çam, ağırlığın ve maliyetin önemli olduğu ambalaj ve palet işleri için kavak seçilir. Meşe, kayın ya da ladin gibi diğer türlerin hangi işe uygun olduğunu merak ediyorsanız Koçist’in <a href="https://kocist.com.tr/kereste-cesitleri-ve-kullanim-alanlari/">kereste türlerini kullanım yerine göre karşılaştıran yazısına</a> bakabilirsiniz.</p>
 
 <h2>Kurutma ve nem</h2>
 <p>Kuru kerestede nem yaklaşık %12–18, yaş kerestede %30’un üzerindedir. Yaş kavak kuruyunca çekip çarpılabilir ve kapalı sandıkta küflenebilir. Bu yüzden ihracat ambalajı ve mobilya için <strong>fırınlanmış kavak</strong> önerilir.</p>
@@ -154,7 +155,7 @@ HTML,
 		'slug'    => 'kavak-kereste-metrekup-hesaplama',
 		'title'   => 'Kereste Metreküp Hesaplama: 1 m³ Kaç Adet? Formül ve Hazır Tablo',
 		'excerpt' => 'Kereste metreküpü kalınlık × en × boy × adet ile bulunur. 1 m³ kaç adet tahta, kalas ve çıta eder? Adım adım örnekler, hazır tablo ve teklif için hacim bilgisi.',
-		'updated' => '2026-12-01',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Kerestenin metreküpü kalınlık × en × boy × adet formülüyle bulunur; bütün ölçüler önce metreye çevrilir.</strong> Örneğin 5 × 10 cm kesit ve 4 m boydaki bir kereste 0,02 m³’tür; 1 m³’te bu ölçüden 50 adet vardır.</p>
 
@@ -260,7 +261,7 @@ HTML,
 <p>Kesin fiyat, bu hacimle birlikte kesit, boy, kalite, kurutma, miktar ve teslim yerine göre teklifte verilir. Fiyatı hangi etkenlerin belirlediğini <a href="/kavak-kereste-fiyatlari/">kavak kereste fiyatları</a> sayfasında bulabilirsiniz.</p>
 
 <h2>Palet, sandık ve fire payı</h2>
-<p>Bir palet ya da sandığın parça listesini satır satır yazın (kesit, boy, adet), her satırın hacmini bulun ve toplayın; sonra sipariş adediyle çarpın. Kesim firesi için küçük bir pay eklemek yaygındır. Örneğin net ihtiyaç 3 m³ ise ve %5 pay eklemek isterseniz 3 × 1,05 = 3,15 m³ sipariş edersiniz. Ölçüler için <a href="/palet-ve-sandik-icin-kavak-kereste/">palet ve sandık rehberine</a>, çıta için <a href="/kavak-cita/">kavak çıta rehberine</a> bakabilirsiniz.</p>
+<p>Bir palet ya da sandığın parça listesini satır satır yazın (kesit, boy, adet), her satırın hacmini bulun ve toplayın; sonra sipariş adediyle çarpın. Kesim firesi için küçük bir pay eklemek yaygındır. Örneğin net ihtiyaç 3 m³ ise ve %5 pay eklemek isterseniz 3 × 1,05 = 3,15 m³ sipariş edersiniz. Ölçüler için <a href="/palet-ve-sandik-icin-kavak-kereste/">palet ve sandık rehberine</a>, çıta için <a href="/kavak-cita/">kavak çıta rehberine</a> bakabilirsiniz. Sandığın parça listesini çıkarmak yerine yalnızca ürününüzün ölçüsünü ve ağırlığını vermek isterseniz <a href="https://kocist.com.tr/ozel-olcu-ahsap-sandik-siparisi/">özel ölçüde sandık siparişinin adım adım nasıl ilerlediğini</a> grup firmamızın yazısında bulabilirsiniz.</p>
 
 <h2>Sık yapılan hatalar</h2>
 <ul>
@@ -287,7 +288,7 @@ HTML,
 		'slug'    => 'palet-ve-sandik-icin-kavak-kereste',
 		'title'   => 'Paletlik, Sandıklık ve Ambalajlık Kereste: Kavak Ölçü ve ISPM-15',
 		'excerpt' => 'Paletlik, sandıklık ve ambalajlık kereste ne demek, hangi parçada hangi kavak ölçüsü kullanılır, ne zaman kuru kereste ve ISPM-15 gerekir?',
-		'updated' => '2026-12-01',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Paletlik, sandıklık ve ambalajlık kereste; palet, sandık, kafes ve kasa gibi taşıma ambalajlarını yapmak için kesilen tahta, kereste ve kalaslardır. Bu işlerde en çok kavak ve çam kullanılır; kavak hafif olduğu, çiviyi yarılmadan tuttuğu ve metreküp fiyatı genellikle daha uygun olduğu için seri ambalaj üretiminde öne çıkar.</strong> Yurt dışına gidecek ambalajın masif parçaları ayrıca ISPM-15 ısıl işleminden geçirilip damgalanmalıdır.</p>
 
@@ -361,7 +362,7 @@ HTML,
 <li><strong>Damga:</strong> Ambalajın üzerinde IPPC logosu, ülke kodu (TR), üretici kayıt numarası ve işlem kodu (HT) bulunan damga olmalıdır.</li>
 </ul>
 <p>Kontrplak ve OSB gibi işlenmiş levhalar ISPM-15 kapsamı dışındadır; ancak bu levhalarla yapılan bir sandığın masif kızak ve takozları kapsama girer. 6 mm ya da daha ince ham ahşap da kapsam dışıdır.</p>
-<p>Koçist Orman Ürünleri’nin Çatalca’daki tesisinde kendi ISPM-15 ısıl işlem fırını bulunur; damga kodu <strong>TR-1080-HT</strong>’dir. Palet, sandık parçası ve takozlar bu fırında işlenip damgalanabilir. Yurt içi sevkiyatta ısıl işlem zorunlu değildir. İhracat ambalajında karekod dönemi de geliyor: Koçist’in duyurusuna göre uygulama 31 Aralık 2026’da başlıyor. İhracat yapıyorsanız ayrıntıları sipariş sırasında sorun.</p>
+<p>Koçist Orman Ürünleri’nin Çatalca’daki tesisinde kendi ISPM-15 ısıl işlem fırını bulunur; damga kodu <strong>TR-1080-HT</strong>’dir. Palet, sandık parçası ve takozlar bu fırında işlenip damgalanabilir; ISPM-15 işaretleme izni ve diğer belgeler <a href="https://kocist.com.tr/belgelerimiz/">Koçist Orman Ürünleri belgeler sayfasında</a> yayımlanıyor. Yurt içi sevkiyatta ısıl işlem zorunlu değildir. İhracat ambalajında karekod dönemi de geliyor: Koçist’in duyurusuna göre uygulama 31 Aralık 2026’da başlıyor. İhracat yapıyorsanız ayrıntıları sipariş sırasında sorun.</p>
 
 <h2>Ne kadar kereste gerekir?</h2>
 <p>Ambalajlık kereste metreküple satılır. Hacim; kalınlık × genişlik × boy (hepsi metre) × adet ile bulunur. Örneğin 4 m boyundaki 5 × 10 cm bir kavak kereste 0,05 × 0,10 × 4 = 0,02 m³ eder; 1 m³’te bu parçadan 50 adet çıkar. Palet ya da sandık başına parça listesini çıkarıp aylık adetle çarparsanız toplam ihtiyacınızı bulursunuz. Hesap örnekleri için <a href="/kavak-kereste-metrekup-hesaplama/">kavak kereste metreküp hesaplama</a> rehberine, fiyatı neyin belirlediği ve teklif almak için <a href="/kavak-kereste-fiyatlari/">kavak kereste fiyatları</a> sayfasına bakın.</p>
@@ -391,12 +392,12 @@ HTML,
 		'slug'    => 'kavak-cita',
 		'title'   => 'Kavak Çıta: Ölçüler, Kullanım Alanları ve Sipariş Rehberi',
 		'excerpt' => 'Kavak çıta ince kesitli, uzun kesilmiş kavak kerestedir. Sandık takviyesi, kaplama altı iskelet ve çerçevede kullanılır; kesit ve boy siparişe göre kesilir.',
-		'updated' => '2026-11-10',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Kavak çıta, kavak tomruğundan ince kesitli ve uzun olarak biçilmiş kerestedir.</strong> Hafif olduğu, çiviyi yarılmadan tuttuğu ve reçine bırakmadığı için en çok ambalaj, sandık ve kaplama altı iskelet işlerinde kullanılır. Kesit ve boy siparişe göre kesilir; stok ölçüsüne bağlı kalmazsınız.</p>
 
 <h2>Çıta ile kereste arasındaki fark ne?</h2>
-<p>İkisi de aynı ağaçtan biçilir; fark kesittedir. Çıta, eni ve kalınlığı birkaç santimetreyi geçmeyen ince parçadır. Yük taşıyan kiriş ve kızak işlerinde kalın kereste ya da kalas, bağlantı, takviye ve iskelet işlerinde çıta kullanılır.</p>
+<p>İkisi de aynı ağaçtan biçilir; fark kesittedir. Çıta, eni ve kalınlığı birkaç santimetreyi geçmeyen ince parçadır. Yük taşıyan kiriş ve kızak işlerinde kalın kereste ya da kalas, bağlantı, takviye ve iskelet işlerinde çıta kullanılır. Kavak yerine çam ya da ladin çıta gerekiyorsa grubumuzun <a href="https://kocist.com.tr/kategoriler/kereste/ahsap-cita/">çam ve ladin çıta seçeneklerini</a> inceleyebilirsiniz.</p>
 
 <h2>Kavak çıta nerelerde kullanılır?</h2>
 <ul>
@@ -445,7 +446,7 @@ HTML,
 		'slug'    => 'ahsap-takoz-cesitleri',
 		'title'   => 'Palet Takozu ve Ahşap Takoz Çeşitleri: Ölçü, Seçim, ISPM-15',
 		'excerpt' => 'Palet takozu ölçüsü nasıl seçilir, ahşap mı presli mi? Kanallı, üçgen, mil ve semer tahta takoz çeşitleri, ISPM-15 damgası ve sipariş bilgisi.',
-		'updated' => '2026-12-01',
+		'updated' => '2026-12-03',
 		'body'    => <<<'HTML'
 <p><strong>Ahşap takoz, yükü taşımak, yerden yükseltmek, birbirinden ayırmak ya da kaymasını önlemek için kesilmiş kısa ahşap bloktur; palet takozu ise paletin alt ve üst tahtaları arasında duran, forklift ve transpalet çatalının gireceği boşluğu oluşturan ayaktır.</strong> Takozlar istenen en, boy ve yükseklikte kesilir; ihracat için ISPM-15 ısıl işlemli ve damgalı hazırlanabilir.</p>
 
@@ -462,7 +463,7 @@ HTML,
 <tr><td>Semer takoz</td><td>Yükün çapına göre oyulmuş yatak</td><td>Boru, tank, kazan gibi silindirik yükü taşır</td></tr>
 </tbody>
 </table>
-<p>Ürün özellikleri ve tüm modeller için <a href="/urunler/ahsap-takoz/">ahşap takoz sayfasına</a> bakabilirsiniz.</p>
+<p>Ürün özellikleri ve tüm modeller için <a href="/urunler/ahsap-takoz/">ahşap takoz sayfasına</a> bakabilirsiniz; tablodaki modeller ana firmamızın sitesinde <a href="https://kocist.com.tr/kategoriler/kereste/ahsap-takoz/">Koçist takoz kataloğu</a> altında da listelenir.</p>
 
 <h2>Palet takozu nedir, ölçüsü nasıl seçilir?</h2>
 <p>Blok tipi palette alt tahtalar (taban) ile üst tahtalar (döşeme) arasına takozlar çakılır. Takoz iki iş görür: paletin ve yükün ağırlığını zemine aktarır, aradaki yüksekliği vererek çatalın girmesine yer açar. Bu yüzden palet takozu seçerken üç şeye bakılır.</p>

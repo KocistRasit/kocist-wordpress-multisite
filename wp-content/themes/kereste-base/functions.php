@@ -237,6 +237,25 @@ function kr_the_parent_link( string $page, string $component, string $class, str
 	<?php
 }
 
+/*
+ * Ana firma baglantisi icin tek yol: ana temanin kancalari (kr_footer_note,
+ * kr_about_story_after). Cocuk tema kendi satirini bu kancalara ekleyebilir
+ * (kavakkeresteci: inc/grup.php, metin kodda); panel alanlarindaki satir
+ * (ithalkeresteci) da ayni kancalardan basilir. Panel alani bossa (kavak'ta
+ * varsayilan bos) bu dinleyiciler hicbir sey basmaz; cift satir olmaz.
+ */
+add_action( 'kr_footer_note', 'kr_footer_parent_link' );
+function kr_footer_parent_link(): void {
+	kr_the_parent_link( 'global', 'parent', 'mt-2 text-sm text-paper/50 [&_a]:text-paper/70 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-paper' );
+}
+
+add_action( 'kr_about_story_after', 'kr_about_parent_link' );
+function kr_about_parent_link(): void {
+	// Paragraflar zaten kocist.com.tr'ye bagliyorsa basilmaz (sayfada tek baglanti).
+	$story = implode( "\n", array_map( 'kr_about_paragraph', array( 'p1', 'p2', 'p3' ) ) );
+	kr_the_parent_link( 'about', 'parent_link', '', $story );
+}
+
 /**
  * Koke gore yazilmis yolu site adresine baglar; bos baglanti '#'.
  */

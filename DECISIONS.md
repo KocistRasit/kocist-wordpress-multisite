@@ -2677,6 +2677,64 @@ hesap makinesi yok, önceki karar). Fiyat kaynağı kocist.com.tr kavak kategori
 (sitede 3–5 iş günü, kocist'te stokluda aynı gün; sahibine soruldu).
 KK_REHBER_VERSION 3. Kurulum, sayfa metni yeni sürümle zaten aynıysa sayfayı
 sahiplenir (yalnızca ilk kurulumda değil).
+## Grup şeması: parentOrganization @id, ana firmada alt markalar; eski ürün adresi yedeği (NWCS 0.34.12, 1 Aralık 2026)
+
+Raşit Bey'in onayı (ahsapkasa SEO planı P1 madde 4, 6, 8): ahsapkasa.com ve diğer grup
+siteleri Koçist'in varlığına şemada `@id` ile bağlansın; Koçist kendi tarafında alt
+markaları göstersin. Koçist kanonik adresi www'suz: `https://kocist.com.tr/#organization`.
+
+- **parentOrganization:** "Grubun web adresi" doluysa düğüme
+  `@id` = `trailingslashit(parent_url) . '#organization'` yazılır; `url` sona eğik çizgiyle.
+  Bu, ana firmanın kendi sitesinde bastığı Organization `@id`'siyle aynıdır
+  (`home_url('/') . '#organization'`). Alan ipucu www'suz yazımı ister; www'lu adres
+  ayrı bir varlık kimliği üretir.
+- **Alt markalar / grup siteleri** (`org.sub_brands`, satır: ad + adres): yalnızca ana
+  firmanın sitesinde doldurulur. Doluysa Organization düğümüne `subOrganization`
+  dizisi (her biri `@type` Organization, `@id` adres + `#organization`, `name`, `url`),
+  llms.txt'ye "Grup markaları: …" satırı yazılır. Boşsa hiçbir şey yazılmaz. Adresi
+  olmayan ve sitenin kendisini gösteren satır atlanır; aynı adres bir kez yazılır.
+  Koçist bölüm düğümleri (`#isletme-<bölüm>`, `department`) ayrı kimlik ve ayrı
+  özellik; çakışmaz. SEO puanındaki "Grup bağlantısı" maddesi alt markaları da sayar.
+- **Eski ürün adresi yedeği:** Denetimde `/urun/demonte-sandik/1` "200 ile kategori
+  içeriği" olarak raporlanmıştı; kod incelemesinde böyle bir yol yok (adres WordPress'te
+  404 olur, yönlendirme listesi `/urun/demonte-sandik/*` kuralıyla 301 verir). Rapor
+  WebFetch'in aynı alan adındaki 301'i sessizce izlemesinden kaynaklanıyor
+  (`/hakkimizda` da `/kurumsal/` içeriğiyle geliyor). Yine de listede kuralı olmayan
+  eski biçim için yedek eklendi: 404 olacak `/urun/<adres>/<n>/`,
+  `/urunlerimiz/<adres>/` ve `/urunlerimiz/<adres>/<n>/` istekleri, `<adres>` bu
+  sitede açılan bir ürünse (ya da taşınan ürünün eski adresiyse) ürüne 301 gider.
+  Liste her zaman önce gelir; var olan sayfa (404 olmayan istek) etkilenmez.
+
+## Ahşap Kasa ve Koçist: metin içi bağlantı ve gövde metinleri (2026-12-01)
+
+**ahsapkasa-theme 0.2.0: `[yazı](/adres/)` satır içi bağlantı**
+Koçist ve İstanbul Keresteci'deki biçim ahsapkasa'ya da geldi: ana sayfa giriş
+paragrafı, yeni gövde blokları ve SSS cevapları. Amaç ahsapkasa'dan Koçist'in
+ISPM ve fiyat rehberlerine, Koçist'ten ahsapkasa'ya bağlamsal bağlantı (SEO
+planı: Koçist 1, Ahşap Kasa 2; iki site birbirini yamyamlaştırmasın). Arama
+açıklamasına ve FAQPage/llms.txt'ye bağlantı yazımı düz metin gider (tema
+süzgeci + eklentide `nwcs_seo_faq`).
+
+**Ana sayfa "Gövde Metni" (sıralanabilir bölüm, boşsa basılmaz)**
+Tekrarlı ara başlık (H2) + metin blokları. Kayıtlı bölüm sırası olan sitede yeni
+bölüm sona eklenir; panelden giriş paragrafının altına taşınmalı.
+
+**Koçist 0.9.8: kategori sayfası "Gövde Metni" ve Kurumsal grup metninde bağlantı**
+`kat-<slug>` sayfasına ürünlerin altında, soruların üstünde H2 + metin. Alan adı
+`heading`: eklenti sayfa adını ilk `title` alanından türettiği için `title`
+kullanılmadı (kategori sayfasının arama başlığı değişmesin).
+
+**ahsapkasa alt bilgi başlıkları h2 değil**
+"Sayfalar" ve "İletişim" artık `<p>`: her sayfada ana içerikten önce iki boş H2
+başlık hiyerarşisini bozuyordu. Görünüm aynı.
+
+**Grup şeması: kendine bağlanma ve sameAs'te grup adresi yok**
+Grup adresi sitenin kendi alan adını gösteriyorsa (www/http farkı gözetilmeden)
+parentOrganization basılmaz. sameAs'teki grup sitesi adresi atlanır: sameAs
+"aynı varlık" der, grup ana kurumdur. ahsapkasa tema varsayılanı artık "Ahşap
+Kasa" adlı, grubu Koçist olan alt marka; Koçist varsayılanında alt marka Ahşap
+Kasa. Varsayılanlar yalnız panel alanı boşken kullanılır; canlıdaki kayıtlı
+değerler panelden düzeltilir.
 
 ## Koçist: yarışan sayfalarda tek ana sayfa (2026-12-01, onay listesi madde 17)
 
@@ -2764,8 +2822,14 @@ kodundan çizildiği için ekler temada (`inc/main-pages.php`).
 
 Kullanıcı isteği: Koçist ana firma; ithalkeresteci.com Koçist'i güçlendirsin.
 
-- **Yer ve sayı:** alt bilgide marka sütununda tek satır ("İthal Keresteci, bir Koçist
-  Orman Ürünleri kuruluşudur"; ana sayfa). Bu satır doluyken kardeş siteler listesindeki
+- **Yer ve sayı:** alt bilgide telif satırının altında tek satır ("İthal Keresteci, bir
+  Koçist Orman Ürünleri kuruluşudur"; ana sayfa). [main birleştirmesi, 3 Aralık:
+  kereste-base'de tek mekanizma main'in kancaları `kr_footer_note` ve
+  `kr_about_story_after`. Kavak kendi satırlarını `inc/grup.php` ile bu kancalara
+  ekliyor (değişmedi); ithal'in panel alanları kereste-base'in kendi dinleyicileriyle
+  aynı kancalardan basılır ve kavak'ta varsayılan boş olduğu için hiçbir şey basmaz.
+  Ürün bağlantısı ürün şablonunda kaldı (main'de ürün kancası yok). kereste-base 0.1.7,
+  NWCS 0.34.19.] Bu satır doluyken kardeş siteler listesindeki
   aynı alan adlı satır düşer (alt bilgide tek bağlantı; panelde kayıtlı eski liste de
   kapsanır). Sayfa içinde en çok bir: Hakkımızda → /kurumsal/, her ürün → kocist.com.tr'deki
   ilgili ürün ya da kategori. Sayfa metni zaten kocist.com.tr'ye bağlıyorsa bileşen
@@ -2788,3 +2852,14 @@ Kullanıcı isteği: Koçist ana firma; ithalkeresteci.com Koçist'i güçlendir
   kocist.com.tr'nin eski adresleri (ithal kereste, kalas, plywood dahil) yine
   kocist.com.tr'de kalıyor. Koçist'ten ithalkeresteci'ye giden kural yok; ithal'in eski
   hali kendi adresi olmayan çerçeve olduğundan listesi yok. Değişiklik yapılmadı.
+
+## Ahşap Kasa → Koçist bağlantı ağı (Aralık 2026)
+
+**Hakkımızda ve Hizmetlerimiz'e Koçist bölümü (yeni bileşen, varsayılan metinli)**
+Kaydı olmayan yeni bileşenin varsayılanı canlıda kendiliğinden görünür; panel adımı
+beklemeden Koçist'e bağlamsal bağlantı verir. Bağlantılar konu sayfalarına gider
+(kurumsal, ambalaj, palet, sandık, kafes kategorileri, ISPM 15 rehberi), anahtar
+kelimeli site geneli bağlantı yok. Alt bilgi bağlantı metninin varsayılanı marka adı
+("Koçist Orman Ürünleri"). Hakkımızda paragrafları ve Hizmetlerimiz sayfa sonu notu
+`[yazı](adres)` bağlantısını kabul eder. Hedef: aramada 1. Koçist, 2. Ahşap Kasa.
+Not: boş kaydedilen alan varsayılana döner; bölüm gizlenmez, metni değiştirilir.

@@ -247,7 +247,18 @@ function nwcs_seo_site_page( array $defaults ): array {
 						'default' => $defaults['same_as'] ?? array(),
 					),
 					'parent_name' => $field( 'parent_name', 'Bağlı olduğu grup', 'text', 'Siteler aynı grubun parçasıysa grubun adı. Örn. Koçist Orman Ürünleri' ),
-					'parent_url'  => $field( 'parent_url', 'Grubun web adresi', 'url', 'Örn. https://www.kocist.com.tr' ),
+					'parent_url'  => $field( 'parent_url', 'Grubun web adresi', 'url', 'Grubun kendi sitesindeki adresiyle birebir, www\'suz: https://kocist.com.tr/. Şemada grubun kimliği (adres + #organization) bu adresten üretilir.' ),
+					'sub_brands'  => array(
+						'label'   => 'Alt markalar / grup siteleri',
+						'type'    => 'repeater',
+						'max'     => 16,
+						'hint'    => 'Yalnızca ana firmanın sitesinde doldurulur: gruba bağlı markaların adı ve sitesinin ana adresi (ör. Ahşap Kasa, https://ahsapkasa.com/). Şemada subOrganization ve llms.txt\'de "Grup markaları" olarak yazılır. Alt marka sitesinde bu liste boş kalır; o site "Bağlı olduğu grup" alanını doldurur.',
+						'fields'  => array(
+							'name' => array( 'label' => 'Marka adı', 'type' => 'text' ),
+							'url'  => array( 'label' => 'Sitesi', 'type' => 'url' ),
+						),
+						'default' => $defaults['sub_brands'] ?? array(),
+					),
 				),
 			),
 			'author'   => array(

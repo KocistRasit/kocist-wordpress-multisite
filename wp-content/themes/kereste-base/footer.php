@@ -40,7 +40,6 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 				<p class="mt-5 max-w-[22rem] text-[0.9375rem] leading-relaxed text-paper/70" <?php nwcs_edit_attr( 'global', 'footer', 'tagline' ); ?>>
 					<?php echo esc_html( nwcs_field( 'global', 'footer', 'tagline' ) ); ?>
 				</p>
-				<?php kr_the_parent_link( 'global', 'parent', 'mt-3 max-w-[22rem] text-[0.9375rem] leading-relaxed text-paper/70 [&_a]:font-semibold [&_a]:text-paper/90 [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-paper' ); ?>
 			</div>
 
 			<div>
@@ -95,6 +94,11 @@ $link    = 'text-paper/85 no-underline transition-colors hover:text-paper';
 		<p class="mt-12 border-t border-paper/12 pt-6 text-sm text-paper/50" <?php nwcs_edit_attr( 'global', 'footer', 'copyright' ); ?>>
 			© <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php echo esc_html( nwcs_field( 'global', 'footer', 'copyright' ) ); ?>
 		</p>
+		<?php
+		// Cocuk temanin telif satirinin altina ekleyecegi not (ornegin grup
+		// markasi satiri). Dinleyen yoksa hicbir sey basilmaz.
+		do_action( 'kr_footer_note' );
+		?>
 		<?php if ( '' !== kr_analytics_id() ) : ?>
 			<?php // Onay her an geri alinabilsin (KVKK): seridi yeniden acar. ?>
 			<p class="mt-2 text-sm text-paper/50">

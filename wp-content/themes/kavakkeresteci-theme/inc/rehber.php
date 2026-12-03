@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const KK_REHBER_VERSION = 4;
+const KK_REHBER_VERSION = 5;
 const KK_REHBER_HUB     = 'rehber';
 const KK_REHBER_HUB_EXCERPT = 'Kavak kereste fiyatları, özellikleri, metreküp hesabı, palet-sandık ölçüleri, kavak çıta ve ahşap takoz çeşitleri: alım öncesi bilmeniz gerekenler.';
 
@@ -75,7 +75,7 @@ function kk_rehber_date( DateTimeInterface $date ): string {
  * /rehber/ sayfasinin metni: tum yazilar, ozetleriyle.
  */
 function kk_rehber_hub_html(): string {
-	$html = "<p>Kavak kereste, çıta ve takoz alırken en çok sorulanlar: metreküp fiyatını neyin belirlediği ve nasıl teklif alınacağı, ağacın özellikleri, hacim hesabı, palet ya da sandık için doğru ölçü ve hangi takozun ne işe yaradığı. Her rehber, Koçist Orman Ürünleri’nin Çatalca deposundaki bilgilere dayanır.</p>\n<ul>\n";
+	$html = "<p>Kavak kereste, çıta ve takoz alırken en çok sorulanlar: metreküp fiyatını neyin belirlediği ve nasıl teklif alınacağı, ağacın özellikleri, hacim hesabı, palet ya da sandık için doğru ölçü ve hangi takozun ne işe yaradığı. Her rehber, <a href=\"https://kocist.com.tr/kurumsal/\">ana firmamız Koçist Orman Ürünleri</a>’nin Çatalca deposundaki bilgilere dayanır.</p>\n<ul>\n";
 
 	foreach ( kk_rehber_items() as $item ) {
 		$html .= '<li><a href="/' . esc_attr( $item['slug'] ) . '/"><strong>' . esc_html( $item['title'] ) . '</strong></a><br>' . esc_html( $item['excerpt'] ) . "</li>\n";

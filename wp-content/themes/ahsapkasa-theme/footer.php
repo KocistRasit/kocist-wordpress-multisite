@@ -34,9 +34,9 @@ $menu = ahsapkasa_menu();
 			</div>
 
 			<div>
-				<h2 class="font-display text-sm font-semibold tracking-[0.12em] text-bone/55" <?php nwcs_edit_attr( 'global', 'footer', 'nav_title' ); ?>>
+				<p class="font-display text-sm font-semibold tracking-[0.12em] text-bone/55" <?php nwcs_edit_attr( 'global', 'footer', 'nav_title' ); ?>>
 					<?php echo esc_html( nwcs_field( 'global', 'footer', 'nav_title' ) ); ?>
-				</h2>
+				</p>
 				<ul class="mt-5 space-y-3">
 					<?php foreach ( $menu as $index => $item ) : ?>
 						<li>
@@ -51,7 +51,7 @@ $menu = ahsapkasa_menu();
 			</div>
 
 			<div>
-				<h2 class="font-display text-sm font-semibold tracking-[0.12em] text-bone/55" <?php nwcs_edit_attr( 'global', 'footer', 'contact_title' ); ?>><?php echo esc_html( nwcs_field( 'global', 'footer', 'contact_title' ) ); ?></h2>
+				<p class="font-display text-sm font-semibold tracking-[0.12em] text-bone/55" <?php nwcs_edit_attr( 'global', 'footer', 'contact_title' ); ?>><?php echo esc_html( nwcs_field( 'global', 'footer', 'contact_title' ) ); ?></p>
 				<ul class="mt-5 space-y-3 text-base">
 					<li>
 						<a href="<?php echo esc_url( ahsapkasa_link( nwcs_field( 'global', 'footer', 'phone_url' ) ) ); ?>"

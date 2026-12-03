@@ -16,11 +16,11 @@ defined( 'ABSPATH' ) || exit;
 		</h2>
 
 		<p class="mx-auto mt-5 max-w-[52rem] text-lg leading-[1.6] md:text-xl md:leading-[1.55]" <?php nwcs_edit_attr( 'home', 'intro', 'lead' ); ?>>
-			<?php echo esc_html( nwcs_field( 'home', 'intro', 'lead' ) ); ?>
+			<?php echo ahsapkasa_inline_html( (string) nwcs_field( 'home', 'intro', 'lead' ) ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
 		</p>
 
 		<p class="mx-auto mt-4 max-w-[46rem] text-[1.0625rem] leading-[1.7] text-ink/70" <?php nwcs_edit_attr( 'home', 'intro', 'text' ); ?>>
-			<?php echo esc_html( nwcs_field( 'home', 'intro', 'text' ) ); ?>
+			<?php echo ahsapkasa_inline_html( (string) nwcs_field( 'home', 'intro', 'text' ) ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacisli. ?>
 		</p>
 	</div>
 </section>

@@ -34,10 +34,9 @@ $docs   = $filled( nwcs_rows( 'about', 'docs', 'rows' ), 'name' );
 				<div <?php nwcs_edit_attr( 'about', 'story', $key ); ?>><?php echo kr_rich_text( $text ); // phpcs:ignore WordPress.Security.EscapingOutput -- kacirilir ve wp_kses'ten gecer. ?></div>
 			<?php endforeach; ?>
 			<?php
-			// Ana firmanin kurumsal sayfasina tek baglanti; paragraflar zaten
-			// kocist.com.tr'ye bagliyorsa basilmaz.
-			$story = implode( "\n", array_map( 'kr_about_paragraph', array( 'p1', 'p2', 'p3' ) ) );
-			kr_the_parent_link( 'about', 'parent_link', '', $story );
+			// Cocuk temanin hikaye paragraflarindan sonra ekleyecegi metin.
+			// Dinleyen yoksa hicbir sey basilmaz.
+			do_action( 'kr_about_story_after' );
 			?>
 		</div>
 	</div>

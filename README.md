@@ -953,7 +953,9 @@ wp-content/themes/kavakkeresteci-theme/  çocuk tema: renk (style.css) + içerik
   `open_quote_form`, `generate_lead`. Onaysız gtag.js yüklenmez. Alt bilgideki "Çerez
   tercihleri" seçimi siler, şeridi yeniden açar. Çerez politikası bağlantısı aynı
   ekrandaki "Çerez politikası adresi" doluysa çıkar.
-- **Ana firma bağlantıları (Koçist)**: alt bilgide "Ana Firma Satırı", Hakkımızda'da ve her
+- **Ana firma bağlantıları (Koçist)**: ana temanın `kr_footer_note` ve
+  `kr_about_story_after` kancaları (çocuk tema kendi satırını ekleyebilir; kavak:
+  `inc/grup.php`). Panelden: alt bilgide "Ana Firma Satırı", Hakkımızda'da ve her
   üründe "Koçist Bağlantısı" bileşeni (cümle başı, bağlantı metni, cümle sonu, adres).
   Bağlantı metni ya da adres boşsa satır görünmez; panelde bilerek boşaltılan alan boş
   kalır. Sayfa metni zaten aynı alan adına bağlıyorsa ikinci bağlantı basılmaz; alt
