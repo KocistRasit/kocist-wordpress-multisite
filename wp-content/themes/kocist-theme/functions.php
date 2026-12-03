@@ -51,6 +51,7 @@ require_once __DIR__ . '/inc/search.php';
 require_once __DIR__ . '/inc/basket.php';
 require_once __DIR__ . '/inc/meta-pixel.php';
 require_once __DIR__ . '/inc/departments.php';
+require_once __DIR__ . '/inc/site-facts.php';
 
 add_action( 'after_setup_theme', 'kocist_setup' );
 function kocist_setup(): void {
@@ -1160,7 +1161,17 @@ function kocist_page_faq_rows( string $page_key ): array {
 		return array();
 	}
 
-	return array_slice( nwcs_faq_rows( $page_key, 'faq', 'items' ), 0, 10 );
+	$rows = array_slice( nwcs_faq_rows( $page_key, 'faq', 'items' ), 0, 10 );
+
+	// Onayli duzeltmeler (inc/site-facts.php): kapasite, nakliye ucreti, ISPM-15,
+	// bolum hatti; kereste deposu sorusu duser. Kapasite cevabi /belgelerimiz/
+	// baglantili (FAQPage kocist_seo_page_faq'ta duz metin).
+	$rows = kocist_fix_faq_items( $rows, str_starts_with( $page_key, 'grp-' ) ? substr( $page_key, 4 ) : '' );
+
+	return array_map(
+		static fn( array $row ): array => array( 'answer' => str_replace( KOCIST_CAPACITY_TEXT, KOCIST_CAPACITY_LINKED, $row['answer'] ) ) + $row,
+		$rows
+	);
 }
 
 /**
