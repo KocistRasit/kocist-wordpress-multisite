@@ -17,7 +17,8 @@
  *    damgalı" (sertifika degil, ısıl islem ve damga). Yalnizca kucuk harfli
  *    yazim degisir: "ISPM 15 Belgeli ..." gibi baslik yazimlari (blog ve urun
  *    adlari) oldugu gibi kalir.
- * 4. "(Adalar hariç)" ifadesi silinir; yerine yeni bir iddia yazilmaz.
+ * 4. "(Adalar hariç)" ifadesi ve "Adalar'a teslimat yapmıyoruz" cumlesi
+ *    silinir; yerine yeni bir iddia yazilmaz.
  * 5. Telefon: Ambalaj ve Kereste sayfalarindaki metinlerde Dekorasyon
  *    hatlari (0549 648 19 19, 0212 648 19 19) bolumun kendi hattina doner
  *    (Google Isletme Profili numaralari, inc/departments.php).
@@ -74,12 +75,12 @@ function kocist_fix_text( string $text ): string {
 
 	// 2. Nakliye ucreti cumleleri ("ücretsiz" degil). ":" ya da ";" ile baslayan
 	// parca silinince ayrac noktaya doner ("Sevkiyat: Nakliye ..." -> "Sevkiyat.").
-	if ( preg_match( '/akliye|Teslimat adresine göre fiyat/u', $text ) ) {
+	if ( preg_match( '/akliye|Teslimat adresine göre fiyat|Adalar/u', $text ) ) {
 		// Art arda iki cumle: ilki ayraci (noktayi) yer, ikincisi sonraki turda.
 		for ( $pass = 0; $pass < 3; $pass++ ) {
 			$before = $text;
 			$text   = (string) preg_replace_callback(
-				kocist_sentence_pattern( '[Nn]akliye\s+(?:ve\s+\p{L}+\s+)?(?:ücret(?!siz)|bedel|fiyat)|Teslimat adresine göre fiyat teklifi alabilirsiniz' ),
+				kocist_sentence_pattern( '[Nn]akliye\s+(?:ve\s+\p{L}+\s+)?(?:ücret(?!siz)|bedel|fiyat)|[Nn]akliye\s+ürün fiyatına dahil|Teslimat adresine göre fiyat teklifi alabilirsiniz|Adalar(?:&#0?39;|\'|’)a\s' ),
 				static fn( array $m ): string => in_array( $m[1], array( ':', ';' ), true ) ? '.' : $m[1],
 				$text
 			);
@@ -110,11 +111,11 @@ function kocist_fix_text( string $text ): string {
 	// Tesis alani: kapasite raporundaki belgeli deger (2.256 m² arazi, 720 m² kapali).
 	if ( str_contains( $text, '3.000 m' ) || str_contains( $text, '1.000 m' ) ) {
 		$text = (string) str_replace( '3.000 m² tesis, 1.000 m² kapalı üretim alanı', '2.256 m² arazi, 720 m² kapalı alan', $text );
-		$text = (string) str_replace( "1.000 m²'si kapalı üretim alanıdır", "720 m²'si kapalı alandır", $text );
+		$text = (string) preg_replace( "/1\\.000 m²(&#0?39;|'|’)si kapalı üretim alanıdır/u", '720 m²$1si kapalı alandır', $text );
 		$text = (string) preg_replace( "/3\\.000 m²('lik)? tesis(te|i)?/u", '2.256 m²$1 arazideki tesis$2', $text );
 		$text = (string) preg_replace( '/3\.000 m² (?:alan|arazi)/u', '2.256 m² arazi', $text );
 		$text = (string) str_replace( '3.000 m²', '2.256 m²', $text );
-		$text = (string) preg_replace( "/1\\.000 m²('si)? kapalı(?: üretim)? alan/u", '720 m²$1 kapalı alan', $text );
+		$text = (string) preg_replace( "/1\\.000 m²((?:&#0?39;|'|’)si)? kapalı(?: üretim)? alan/u", '720 m²$1 kapalı alan', $text );
 		$text = (string) str_replace( '(1.000 m² kapalı', '(720 m² kapalı', $text );
 	}
 
@@ -240,9 +241,10 @@ function kocist_site_facts_filter_output( string $output ): string {
 
 /**
  * Sayfa ciktisi: gorunur metin, meta aciklamalari ve JSON-LD birlikte.
- * Yonlendirmelerden (oncelik 0) sonra, yer tutucu modundan (999) once.
+ * Yonlendirmelerden (oncelik 0) sonra; eklentinin urun sayfasi (5) basip
+ * ciktigi icin ondan once (4), yer tutucu modundan (999) once.
  */
-add_action( 'template_redirect', 'kocist_site_facts_buffer', 5 );
+add_action( 'template_redirect', 'kocist_site_facts_buffer', 4 );
 function kocist_site_facts_buffer(): void {
 	if ( is_admin() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ( function_exists( 'nwcs_is_preview' ) && nwcs_is_preview() ) ) {
 		return;
