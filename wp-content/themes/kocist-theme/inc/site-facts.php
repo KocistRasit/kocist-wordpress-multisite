@@ -22,6 +22,11 @@
  * 5. Telefon: Ambalaj ve Kereste sayfalarindaki metinlerde Dekorasyon
  *    hatlari (0549 648 19 19, 0212 648 19 19) bolumun kendi hattina doner
  *    (Google Isletme Profili numaralari, inc/departments.php).
+ * 7. Fiyat dili teklif olur: "Fiyat teklifle" -> "Teklif alın", "fiyat
+ *    teklifi" -> "teklif", "ekonomik fiyat" -> "uygun teklif", "YAZILI FİYAT
+ *    TEKLİFİ" -> "YAZILI TEKLİF", "Toptan fiyat garantisi" (taahhut) ->
+ *    "Toptan alımda adede göre iskonto", "Sepete git" -> "Teklif sepetine git".
+ * 8. "Euro palet" -> "euro ölçü palet" (EPAL lisansi yok).
  * 6. Kereste grup sayfasindaki "kereste deposu ve kereste çeşitleri nerede?"
  *    sorusu (yan siteye yonlendiriyordu) kalkar: ana site okuru yan siteye
  *    gondermez.
@@ -124,6 +129,40 @@ function kocist_fix_text( string $text ): string {
 		$text = (string) preg_replace( '/\s*\(\s*[Aa]dalar\s+hariç\s*\)/u', '', $text );
 		$text = (string) preg_replace( '/\s*[,–-]\s*[Aa]dalar\s+hariç(?!\p{L})/u', '', $text );
 		$text = (string) preg_replace( '/(?<!\p{L})[Aa]dalar\s+hariç\s*,?\s*/u', '', $text );
+	}
+
+	// 7. Fiyat dili teklif olur (Raşit, 03.12.2026); taahhut yok. Blog
+	// basliklarindaki "Fiyatları" kalir (yalnizca asagidaki kaliplar degisir).
+	if ( preg_match( '/[Ff]iyat|FİYAT|[Ss]epete git/u', $text ) ) {
+		$text = (string) str_replace(
+			array( 'Toptan fiyat garantisi', 'YAZILI FİYAT TEKLİFİ', 'Fiyat teklifle', 'Sepete git' ),
+			array( 'Toptan alımda adede göre iskonto', 'YAZILI TEKLİF', 'Teklif alın', 'Teklif sepetine git' ),
+			$text
+		);
+		// Tamlama eki duser: "fiyat teklifi" -> "teklif", "fiyat teklifini" ->
+		// "teklifi", "fiyat teklifleri" -> "teklifler"; diger ekler aynen.
+		$text = (string) preg_replace_callback(
+			'/(?<!\p{L})([Ff])iyat teklif(leri(?!\p{L})|ini(?!\p{L})|i(?!\p{L})|\p{L}*)/u',
+			static function ( array $m ): string {
+				$suffix = array( 'leri' => 'ler', 'ini' => 'i', 'i' => '' )[ $m[2] ] ?? $m[2];
+
+				return ( 'F' === $m[1] ? 'T' : 't' ) . 'eklif' . $suffix;
+			},
+			$text
+		);
+		$text = (string) preg_replace( '/ekonomik fiyatlı/u', 'ekonomik', $text );
+		$text = (string) preg_replace( '/ekonomik fiyatla(?!\p{L})/u', 'uygun teklifle', $text );
+		$text = (string) preg_replace( '/ekonomik fiyat(?!\p{L})/u', 'uygun teklif', $text );
+	}
+
+	// 8. EPAL lisansi yok: "Euro palet" -> "euro ölçü palet". "EPAL Euro
+	// paleti" (EPAL standardinin anlatimi) ve adresler (euro-palet) degismez.
+	if ( preg_match( '/[Ee]uro [Pp]alet/u', $text ) ) {
+		$text = (string) preg_replace_callback(
+			'/(?<!EPAL )(?<![\p{L}\/\-])([Ee])uro ([Pp])alet/u',
+			static fn( array $m ): string => $m[1] . 'uro ' . ( 'P' === $m[2] ? 'Ölçü P' : 'ölçü p' ) . 'alet',
+			$text
+		);
 	}
 
 	return $text;
