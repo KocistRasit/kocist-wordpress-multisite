@@ -112,6 +112,7 @@ else :
 			?>
 			<h1 class="k-pagehead__title" <?php nwcs_edit_attr( $title_edit[0], $title_edit[1], $title_edit[2], $title_edit[3], $title_edit[4] ); ?>><?php echo esc_html( $title ); ?></h1>
 			<p class="k-pagehead__sub" <?php nwcs_edit_attr( $lead_edit[0], $lead_edit[1], $lead_edit[2] ); ?>><?php echo esc_html( kocist_no_epal_on( $sub_slug, $lead ) ); ?></p>
+			<?php if ( function_exists( 'kocist_pelet_group_guide_link' ) ) { kocist_pelet_group_guide_link( $group['slug'], $sub['slug'] ?? '' ); } ?>
 		</div>
 	</div>
 
