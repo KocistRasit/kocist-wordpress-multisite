@@ -64,3 +64,17 @@ function kocist_pelet_price_reason(): string {
 function kocist_pelet_group_department( string $group ): string {
 	return KOCIST_PELET_CATEGORY === $group ? 'kereste' : $group;
 }
+
+/**
+ * Pelet rehber sayfasi (/pelet-sobasi-pelet-yakiti/) yapay zeka aramalari icin
+ * llms.txt "Rehberler" listesine ve llms-full.txt tam metnine girer; sayfa
+ * semasinda Article dugumu alir.
+ */
+add_filter( 'nwcs_seo_page_is_article', 'kocist_pelet_hub_is_article', 10, 2 );
+function kocist_pelet_hub_is_article( $is_article, $page ) {
+	if ( $page instanceof WP_Post && 'pelet-sobasi-pelet-yakiti' === $page->post_name ) {
+		return true;
+	}
+
+	return $is_article;
+}
