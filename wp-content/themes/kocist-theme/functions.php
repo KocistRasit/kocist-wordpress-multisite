@@ -43,6 +43,7 @@ if ( ! function_exists( 'nwcs_field' ) ) {
 
 require_once __DIR__ . '/inc/blog.php';
 require_once __DIR__ . '/inc/catalog.php';
+require_once __DIR__ . '/inc/pelet.php';
 require_once __DIR__ . '/inc/main-pages.php';
 require_once __DIR__ . '/inc/katalog.php';
 require_once __DIR__ . '/inc/quote.php';

@@ -135,8 +135,8 @@ function kocist_fix_text( string $text ): string {
 	// basliklarindaki "Fiyatları" kalir (yalnizca asagidaki kaliplar degisir).
 	if ( preg_match( '/[Ff]iyat|FİYAT|[Ss]epete git/u', $text ) ) {
 		$text = (string) str_replace(
-			array( 'Toptan fiyat garantisi', 'YAZILI FİYAT TEKLİFİ', 'Fiyat teklifle', 'Sepete git' ),
-			array( 'Toptan alımda adede göre iskonto', 'YAZILI TEKLİF', 'Teklif alın', 'Teklif sepetine git' ),
+			array( 'Toptan fiyat garantisi', 'YAZILI FİYAT TEKLİFİ', 'Fiyat teklifle', 'Sepete git', 'tek talepte fiyat isteyebilirsiniz' ),
+			array( 'Toptan alımda adede göre iskonto', 'YAZILI TEKLİF', 'Teklif alın', 'Teklif sepetine git', 'tek talepte teklif isteyebilirsiniz' ),
 			$text
 		);
 		// Tamlama eki duser: "fiyat teklifi" -> "teklif", "fiyat teklifini" ->
@@ -259,7 +259,7 @@ function kocist_site_facts_filter_output( string $output ): string {
 		return $output;
 	}
 
-	$fixed = kocist_fix_text( $output );
+	$fixed = kocist_fix_upload_host( kocist_fix_text( $output ) );
 	$group = kocist_current_department();
 
 	if ( '' !== $group ) {
@@ -276,6 +276,31 @@ function kocist_site_facts_filter_output( string $output ): string {
 	}
 
 	return '' !== $fixed ? $fixed : $output;
+}
+
+/**
+ * Havuz gorselleri (ana sitenin uploads klasoru) bu sitenin alan adindan
+ * verilir: og:image, JSON-LD ve galeri baska alan adini (panel) gostermez.
+ * Ayni WordPress kurulumu oldugu icin dosya her alan adinda ayni yerdedir.
+ * Duz ve JSON icinde kacisli (\/) yazim birlikte degisir.
+ */
+function kocist_fix_upload_host( string $text ): string {
+	if ( '' === $text || ! function_exists( 'nwcs_pool_blog_id' ) ) {
+		return $text;
+	}
+
+	$pool = untrailingslashit( (string) get_site_url( (int) nwcs_pool_blog_id() ) );
+	$home = untrailingslashit( (string) home_url() );
+
+	if ( '' === $pool || $pool === $home || ! str_contains( $text, (string) wp_parse_url( $pool, PHP_URL_HOST ) ) ) {
+		return $text;
+	}
+
+	return str_replace(
+		array( $pool . '/wp-content/uploads/', str_replace( '/', '\\/', $pool ) . '\\/wp-content\\/uploads\\/' ),
+		array( $home . '/wp-content/uploads/', str_replace( '/', '\\/', $home ) . '\\/wp-content\\/uploads\\/' ),
+		$text
+	);
 }
 
 /**

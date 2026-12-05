@@ -313,6 +313,11 @@ function kocist_quote_prefill(): array {
  * @return array{text:string, field:string} field: metnin panel alani (onizleme icin).
  */
 function kocist_price_reason( array $product ): array {
+	// Pelet urunu: olcu cumlesi yerine teklif cumlesi (inc/pelet.php).
+	if ( function_exists( 'kocist_is_pelet_product' ) && kocist_is_pelet_product( $product ) ) {
+		return array( 'text' => kocist_pelet_price_reason(), 'field' => 'detail.price_reason' );
+	}
+
 	$group = kocist_product_context( $product )['group'];
 
 	if ( in_array( $group, array( 'kereste', 'ambalaj', 'hirdavat', 'dekorasyon' ), true ) ) {
