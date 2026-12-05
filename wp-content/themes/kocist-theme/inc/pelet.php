@@ -1,0 +1,59 @@
+<?php
+/**
+ * Pelet sobasi ve pelet urunleri (Raşit onayi, 05.12.2026).
+ *
+ * Havuzdaki "pelet-sobasi-ve-pelet" kategorisi bir urun grubuna bagli degil;
+ * urunlerin ust sayfasi WordPress'teki pelet sayfasidir
+ * (/pelet-sobasi-pelet-yakiti/). Bu dosya:
+ *
+ * 1. Konum yolu (sayfada ve BreadcrumbList): Ana Sayfa > Pelet Sobası ve
+ *    Pelet Yakıtı > urun ("Kategoriler" yerine).
+ * 2. Fiyati olmayan urunde neden metni: kereste sablonundaki "ölçüye"
+ *    cumlesi yerine pelete uygun teklif cumlesi.
+ */
+
+const KOCIST_PELET_CATEGORY = 'pelet-sobasi-ve-pelet';
+const KOCIST_PELET_HUB_PATH = '/pelet-sobasi-pelet-yakiti/';
+
+/**
+ * Urun pelet kategorisinde mi.
+ */
+function kocist_is_pelet_product( array $product ): bool {
+	return isset( ( (array) ( $product['categories'] ?? array() ) )[ KOCIST_PELET_CATEGORY ] );
+}
+
+/**
+ * Havuz kimligiyle pelet urunu mu (sayfadaki konum yolu yalnizca kimligi bilir).
+ */
+function kocist_is_pelet_product_id( int $product_id ): bool {
+	if ( $product_id <= 0 || ! function_exists( 'kocist_catalog_products' ) ) {
+		return false;
+	}
+
+	foreach ( kocist_catalog_products() as $product ) {
+		if ( (int) ( $product['id'] ?? 0 ) === $product_id ) {
+			return kocist_is_pelet_product( $product );
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Pelet sayfasinin konum yolu adimi.
+ *
+ * @return array{name:string, url:string}
+ */
+function kocist_pelet_hub_step(): array {
+	return array(
+		'name' => 'Pelet Sobası ve Pelet Yakıtı',
+		'url'  => home_url( KOCIST_PELET_HUB_PATH ),
+	);
+}
+
+/**
+ * Pelet urununde fiyat yerine gorunen neden metni.
+ */
+function kocist_pelet_price_reason(): string {
+	return 'Teklif için kaç adet istediğinizi ve teslimat adresini yazın; size yazılı teklif gönderelim. Telefon: 0538 609 48 62.';
+}

@@ -501,6 +501,11 @@ function kocist_catalog_trail( string $group = '', string $sub = '', string $pro
 		}
 	}
 
+	// Pelet urunu: ust sayfa "Kategoriler" degil, pelet sayfasi (inc/pelet.php).
+	if ( '' === $group && $product_id > 0 && function_exists( 'kocist_is_pelet_product_id' ) && kocist_is_pelet_product_id( $product_id ) ) {
+		$trail[1] = kocist_pelet_hub_step();
+	}
+
 	if ( '' !== $product ) {
 		$trail[] = array( 'name' => $product, 'url' => '', 'product' => $product_id );
 	}
@@ -1057,6 +1062,8 @@ function kocist_catalog_seo_pages( array $pages ): array {
 		$place     = (string) ( $product['group'] ?? '' ) . '/' . (string) ( $product['sub'] ?? '' );
 
 		$product_trails[ $place ] ??= $steps( array_slice( kocist_catalog_trail( (string) ( $product['group'] ?? '' ), (string) ( $product['sub'] ?? '' ) ), 1 ) );
+		// Pelet urunu: sayfadaki yolla ayni (Ana Sayfa > pelet sayfasi > urun, inc/pelet.php).
+		$trail = '' === (string) ( $product['group'] ?? '' ) && kocist_is_pelet_product( $product ) ? array( kocist_pelet_hub_step() ) : $product_trails[ $place ];
 
 		$pages[] = array(
 			'url'          => $product['url'],
@@ -1080,7 +1087,7 @@ function kocist_catalog_seo_pages( array $pages ): array {
 			'properties'   => array_map( static fn( array $pair ): array => array( 'name' => $pair[0], 'value' => $pair[1] ), kocist_product_table_specs( $product ) ),
 			// Urun videosu: Product'a VideoObject olarak eklenir (sayfadaki galeriyle ayni video).
 			'video'        => (array) ( $product['video'] ?? array() ),
-			'trail'        => $product_trails[ $place ],
+			'trail'        => $trail,
 			// Tek urunlu kategorinin kopyasi olan urun sayfasi: ana sayfa kategori.
 			'canonical'    => kocist_catalog_duplicate_of( (string) $product['url'] ),
 		);
