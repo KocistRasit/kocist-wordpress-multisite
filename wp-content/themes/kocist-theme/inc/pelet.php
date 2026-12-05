@@ -57,3 +57,10 @@ function kocist_pelet_hub_step(): array {
 function kocist_pelet_price_reason(): string {
 	return 'Teklif için kaç adet istediğinizi ve teslimat adresini yazın; size yazılı teklif gönderelim. Telefon: 0538 609 48 62.';
 }
+
+/**
+ * Pelet grubu Kereste bolumune baglanir (inc/departments.php). Diger gruplar aynen.
+ */
+function kocist_pelet_group_department( string $group ): string {
+	return KOCIST_PELET_CATEGORY === $group ? 'kereste' : $group;
+}
