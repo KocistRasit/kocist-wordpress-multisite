@@ -78,3 +78,19 @@ function kocist_pelet_hub_is_article( $is_article, $page ) {
 
 	return $is_article;
 }
+
+/**
+ * Pelet grup sayfasinda alt metnin altinda rehber bağlantısı: model ölçüleri,
+ * set içeriği, teslimat ve sorular rehber sayfasında.
+ */
+function kocist_pelet_group_guide_link( string $group, string $sub = '' ): void {
+	if ( KOCIST_PELET_CATEGORY !== $group || '' !== $sub ) {
+		return;
+	}
+
+	printf(
+		'<p class="k-pagehead__sub"><a href="%s" style="color:inherit;text-decoration:underline">%s</a></p>',
+		esc_url( home_url( KOCIST_PELET_HUB_PATH ) ),
+		esc_html( 'Model ölçüleri, set içeriği, teslimat ve sık sorulan sorular: Çatalca pelet sobası ve pelet yakıtı rehberi' )
+	);
+}
