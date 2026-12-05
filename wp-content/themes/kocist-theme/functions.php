@@ -1176,14 +1176,16 @@ function kocist_page_faq_rows( string $page_key ): array {
 
 	// Grup sayfasinin kodda yazilan sorulari (inc/main-pages.php, grp-<grup>
 	// 'faq'): panel sorularinin sonuna; panelde ayni soru varsa eklenmez.
-	// '_row' -1: panelde satiri yok (onizlemede tiklama hedefi basilmaz).
-	// Cevaptaki [yazi](/adres/) sayfada baglanti, FAQPage'de duz metin.
+	// Panel satirlari gibi site-facts duzeltmesinden gecer. '_row' -1: panelde
+	// satiri yok (onizlemede tiklama hedefi basilmaz). Cevaptaki [yazi](/adres/)
+	// sayfada baglanti, FAQPage'de duz metin. Toplam yine en cok 10.
 	if ( str_starts_with( $page_key, 'grp-' ) && function_exists( 'kocist_page_extra' ) ) {
-		$asked = array_flip( array_map( static fn( array $row ): string => sanitize_title( (string) $row['question'] ), $rows ) );
+		$asked      = array_flip( array_map( static fn( array $row ): string => sanitize_title( (string) $row['question'] ), $rows ) );
+		$extra_rows = array();
 
 		foreach ( (array) kocist_page_extra( $page_key, 'faq' ) as $extra ) {
 			if ( ! isset( $asked[ sanitize_title( (string) $extra['question'] ) ] ) ) {
-				$rows[] = array(
+				$extra_rows[] = array(
 					'group'    => '',
 					'question' => (string) $extra['question'],
 					'answer'   => (string) $extra['answer'],
@@ -1191,9 +1193,11 @@ function kocist_page_faq_rows( string $page_key ): array {
 				);
 			}
 		}
+
+		$rows = array_merge( $rows, kocist_fix_faq_items( $extra_rows, substr( $page_key, 4 ) ) );
 	}
 
-	return $rows;
+	return array_slice( $rows, 0, 10 );
 }
 
 /**

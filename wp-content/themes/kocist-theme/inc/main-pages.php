@@ -530,13 +530,13 @@ function kocist_page_extras(): array {
 		// Ambalaj: Dalga B, 2. parti. 'heading' ve 'seo_title' yok (palet H1'inde
 		// "Fiyatları" kararı bekliyor; sandık başlığı 2. dalgada).
 		'ahsap-palet'   => array(
-			'lead'            => "Ahşap palet imalatını Çatalca Kestanelik'teki kendi tesisimizde yapıyoruz: standart 80x120 ve 100x120 cm paletin yanında makine paleti, tek girişli, çember kanallı ve yüke göre özel ölçü palet üretiyoruz. İhracata gidecek paletler kendi fırınımızda ısıl işlem görür ve TR-1080-HT ile damgalanır. Tek adetlik siparişi de alıyoruz; adet arttıkça iskonto uygulanır.",
-			'seo_description' => "Çatalca'da ahşap palet imalatı: 80x120 ve 100x120 cm, makine paleti, tek girişli ve özel ölçü. Kendi fırında ısıl işlem, TR-1080-HT. Teklif: 0532 374 98 32",
+			'lead'            => "Ahşap palet imalatı Çatalca Kestanelik'teki kendi tesisimizde yapılır: 80x120 ve 100x120 cm standart paletin yanında makine paleti, tek girişli ve çember kanallı palet ile yüke göre özel ölçü palet üretiyoruz. Yurt dışına gidecek paletin ısıl işlemi de bizde, fırın tesisin içinde. Tek adetlik siparişi de alıyoruz; adet arttıkça iskonto uygulanır.",
+			'seo_description' => "Çatalca'da ahşap palet imalatı: 80x120 ve 100x120 cm, makine paleti, tek girişli ve özel ölçü. Kendi fırınımızda ısıl işlem, TR-1080-HT. Teklif: 0532 374 98 32",
 			'after'           => array(
 				array( 'h2', 'Palet tipleri ve ölçüleri' ),
 				array(
 					'table',
-					array( 'Palet tipi', 'Ne için', 'Ölçü' ),
+					array( 'Palet tipi', 'Hangi yük için', 'Ölçü' ),
 					array(
 						array( '[Kavak ahşap palet](/urun/kavak-ahsap-palet-uretimi/)', 'Depolama, yurt içi sevkiyat, ihracat; hafif', '800x1200 mm, 1000x1200 mm ya da özel ölçü; 2 ya da 4 yönlü giriş' ),
 						array( '[Euro ölçü palet](/kategoriler/ambalaj/euro-palet/)', 'Raf, forklift, tır ve konteyner', '800x1200 mm, yükseklik yaklaşık 144 mm; 9 takoz, 3 kızak' ),
@@ -549,35 +549,35 @@ function kocist_page_extras(): array {
 					),
 					'Ahşap palet tipleri',
 				),
-				array( 'p', 'Listede olmayan bir ölçü ya da yük için boy, en, yükseklik ve taşınacak ağırlığı yazmanız yeterli; paleti yüke göre tasarlarız.' ),
+				array( 'p', 'Listede olmayan ölçü ve yükler için paleti yüke göre tasarlarız.' ),
 				array( 'h2', 'Kapasite ve belgeler' ),
 				array(
 					'dl',
 					array(
 						'Yıllık palet kapasitesi'      => '50.400 adet: TOBB onaylı kapasite raporu, No 77967, 30.10.2026 ([belgeyi görün](/belgelerimiz/#kapasite-raporu))',
 						'Yıllık ısıl işlem kapasitesi' => '22.200 m³',
-						'Isıl işlem'                   => 'Kendi fırınımızda; işaret no TR-1080-HT',
+						'Isıl işlem'                   => 'Kendi fırınımızda, tesisin içinde',
 						'Isıl işlem çıktısı'           => 'İrsaliye ve faturayla birlikte verilir',
 						'Tesis'                        => 'Çatalca Kestanelik: 2.256 m² arazi, 720 m² kapalı alan',
 						'Teslimat'                     => "İstanbul'un tamamı ve Trakya, kendi araçlarımızla; stoktaki ürünlerde aynı gün",
 					),
 				),
 				array( 'h3', 'Palette ISPM-15 damgası' ),
-				array( 'p', "ISPM-15, ihracatta kullanılan masif ahşap ambalajın ısıl işlem görmesini ve damgayla işaretlenmesini isteyen uluslararası standarttır. Damgada IPPC işareti, ülke kodu TR, işletme numarası ve HT kısaltması bulunur; KOÇİST'in işaret numarası TR-1080-HT'dir." ),
+				array( 'p', 'Yurt dışına giden ahşap ambalaj, ISPM-15’e göre onaylı bir işlemden geçirilir ve bunu gösteren damgayı taşır; bizim uyguladığımız işlem ısıl işlemdir (HT). Damgada IPPC simgesinin yanında ülke kodu TR, işlemi yapan işletmenin numarası ve işlem kodu yer alır; paletlerimizde bu satır TR-1080-HT olarak okunur.' ),
 				array( 'p', '800x1200 mm standart palet için [euro ölçü palet](/kategoriler/ambalaj/euro-palet/) sayfamıza, damganın nasıl okunduğu için [ISPM-15 nedir, damga nasıl okunur?](/ispm-15-nedir-damga-nasil-okunur/) rehberimize bakın.' ),
 				array( 'cta', 'Ambalaj hattı', '0532 374 98 32', 'Palet tipini, ölçüsünü, adedini ve teslim adresini yazın; ihracat için ısıl işlem gerekiyorsa belirtin.' ),
 			),
 		),
 		'ahsap-sandik'  => array(
-			'lead'  => "Ahşap sandık, makine, yedek parça ve sanayi ürününü sevkiyatta darbeye, neme ve devrilmeye karşı koruyan ahşap ambalajdır. Çatalca'da her sandığı içine girecek yüke göre ölçülendiriyoruz: kapalı ihracat sandığı, mil, cam ve mermer sandığı, fuar sandığı ve OSB sandık. Yurt dışı sevkiyatta masif parçalar kendi fırınımızda ısıl işlem görür ve TR-1080-HT ile damgalanır; ısıl işlem çıktısı irsaliye ve faturayla verilir.",
+			'lead'  => "Ahşap sandık; makineyi, yedek parçayı ve sanayi ürününü sevkiyatta darbeye, neme ve devrilmeye karşı koruyan ahşap ambalajdır. Çatalca'daki tesisimizde kapalı ve kafes tip ihracat sandığı, mil, cam ve mermer sandığı, fuar sandığı ve OSB sandık yapıyor, her sandığı içine girecek yüke göre ölçülendiriyoruz. Yurt dışına giden sandıkta kızak, takoz ve masif tahtalar HT damgalı olur; ısıl işlem çıktısını irsaliye ve faturayla birlikte veriyoruz.",
 			'after' => array(
 				array( 'h2', 'Sandık türleri ve yapıları' ),
 				array(
 					'table',
-					array( 'Sandık türü', 'Ne için', 'Yapı' ),
+					array( 'Sandık türü', 'Kullanım', 'Yapı' ),
 					array(
 						array( '[İhracat sandığı](/urun/ihracat-sandigi/)', 'Yurt dışına giden makine, yedek parça ve sanayi ürünü', 'Kapalı ya da kafes tip; kızaklı ya da palet tabanlı; isteğe bağlı bariyer film' ),
-						array( '[Ahşap sandık](/urun/ahsap-sandik-imalati/)', 'Genel sanayi yükü', 'Yükün ölçüsüne ve ağırlığına göre' ),
+						array( '[Ahşap sandık](/urun/ahsap-sandik-imalati/)', 'Yurt içi sevkiyat, depolama ve ihracat', 'Yükün ölçüsüne ve ağırlığına göre' ),
 						array( '[Ahşap mil sandığı](/urun/ahsap-mil-sandigi/)', 'Mil ve uzun parçalar', 'İç destekli; mil çapına göre oyulmuş ahşap yataklı' ),
 						array( '[Cam sandığı](/urun/ahsap-cam-sandigi/)', 'Cam taşıma ve ihracat', 'İç destekli; kapalı ya da kafes' ),
 						array( '[Ahşap mermer kasası](/urun/ahsap-mermer-kasasi/)', 'Mermer ve doğal taş', 'İç destekli, paletli taban' ),
@@ -591,28 +591,27 @@ function kocist_page_extras(): array {
 					array(
 						'Gövde malzemesi' => 'OSB, kontrplak, çam ya da kavak; yüke ve sevkiyata göre',
 						'Takoz'           => 'Meşe, dışbudak, çam ya da kavak; isteğe göre',
-						'Ölçü'            => 'Her ölçü ve kapasitede, yükün ölçüsüne ve ağırlığına göre',
 					),
 				),
-				array( 'h3', 'Sandıkta ISPM-15 hangi parçaları kapsar?' ),
-				array( 'p', 'ISPM-15 yalnız masif ahşaba uygulanır: sandığın kızağı, takozu ve masif tahtaları kapsamdadır; OSB, kontrplak ya da presli ahşap levhadan yapılan gövde ise kapsam dışında kalır. İhracat sandığında masif parçaları kendi fırınımızda ısıl işleme sokup TR-1080-HT ile damgalıyoruz. Damganın okunuşu [ISPM-15 nedir, damga nasıl okunur?](/ispm-15-nedir-damga-nasil-okunur/) rehberimizde.' ),
+				array( 'h2', 'Sandıkta ISPM-15 hangi parçaları kapsar?' ),
+				array( 'p', 'ISPM-15 yalnız masif ahşaba uygulanır: sandığın kızağı, takozu ve masif tahtaları kapsamdadır; OSB, kontrplak ya da presli ahşap levhadan yapılan gövde ise kapsam dışında kalır. İhracat sandığında bu parçalar fırınımızdan geçer ve TR-1080-HT damgası taşır. Damganın nasıl okunduğunu [ISPM-15 nedir, damga nasıl okunur?](/ispm-15-nedir-damga-nasil-okunur/) rehberimizde anlattık.' ),
 				array( 'h3', 'Isıl işlem ve üretim kapasitesi' ),
-				array( 'p', "TOBB'un 30.10.2026 tarihinde 77967 numarayla onayladığı [kapasite raporumuza](/belgelerimiz/#kapasite-raporu) göre yıllık sandık kapasitemiz 23.520 adet, ısıl işlem kapasitemiz 22.200 m³'tür. Isıl işlem fırını kendi tesisimizdedir." ),
+				array( 'p', "TOBB'un 30.10.2026 tarihinde 77967 numarayla onayladığı [kapasite raporumuza](/belgelerimiz/#kapasite-raporu) göre yıllık sandık kapasitemiz 23.520 adet, ısıl işlem kapasitemiz 22.200 m³'tür." ),
 				array( 'h3', 'İhracat sandığı seçerken' ),
 				array(
 					'ul',
 					array(
 						'Hassas makine ve uzun deniz yolu için kapalı sandık; büyük ve daha az hassas parça için daha hafif [kafes sandık](/kategoriler/ambalaj/ahsap-kafes/).',
-						'Ağır yükte taban ve kızak güçlendirilir; yük iç takozlarla sabitlenir.',
+						'Ağır yükte taban ve kızak güçlendirilir; yük iç sabitleme çıtaları ve takozlarla sabitlenir.',
 						'Nem riskinde bariyer film eklenebilir.',
 						'Yurt dışı sevkiyatta masif parçalar ısıl işlemli ve HT damgalı olmalıdır.',
 					),
 				),
-				array( 'cta', 'Ambalaj hattı', '0532 374 98 32', 'Yükün boyunu, enini, yüksekliğini ve ağırlığını, adedi ve teslim adresini yazın; ihracat ise belirtin.' ),
+				array( 'cta', 'Ambalaj hattı', '0532 374 98 32', 'Yükün boyunu, enini, yüksekliğini ve ağırlığını, kaç sandık istediğinizi ve teslim adresini yazın; ihracata gidecekse belirtin.' ),
 			),
 		),
 		'ahsap-kafes'   => array(
-			'lead'  => "Ahşap kafes, yükü tamamen kapatmadan koruyan açık yapılı ahşap ambalajdır. Çatalca'daki tesisimizde iki tip üretiyoruz: makine, motor, pompa ve yedek parça için çıtalı kafes sandık; profil, boru ve panel gibi uzun ürünler için açık çerçeveli sarma kafes. Ölçüyü yüke göre belirliyoruz; ihracat siparişinde kafes ısıl işlemli ve TR-1080-HT damgalı teslim edilir.",
+			'lead'  => "Ahşap kafes, yükü tamamen kapatmadan koruyan açık yapılı ahşap ambalajdır. Çatalca'daki tesisimizde iki tip üretiyoruz: makine, motor, pompa ve yedek parça için çıtalı kafes sandık; profil, boru ve panel gibi uzun ya da hacimli ürünler için açık çerçeveli sarma kafes. Ölçüyü yüke göre belirliyoruz; ihracat siparişinde kafes ısıl işlemli ve TR-1080-HT damgalı teslim edilir.",
 			'after' => array(
 				array( 'h2', 'Kafes sandık mı, sarma kafes mi?' ),
 				array(
@@ -620,7 +619,7 @@ function kocist_page_extras(): array {
 					array( 'Tip', 'Ne için', 'Yapı' ),
 					array(
 						array( '[Ahşap kafes sandık](/urun/ahsap-kafes/)', 'Makine, motor, pompa, yedek parça, metal aksam', 'Çıtalı açık kasa, kızaklı taban, köşelerde çapraz destek; forklift ve vinçle taşınır' ),
-						array( '[Ahşap sarma kafes](/urun/ahsap-sarma-kafes/)', 'Profil, boru, panel, uzun ve hacimli ürün, fuar malzemesi', 'Açık çerçeve; streç, shrink ya da bantla sarılır; forkliftle alınan palet tipi taban' ),
+						array( '[Ahşap sarma kafes](/urun/ahsap-sarma-kafes/)', 'Profil, boru, panel, uzun ve hacimli ürün, fuar malzemesi', 'Açık çerçeve; streç, shrink ya da bantla sarılır; forklift uyumlu paletli taban' ),
 					),
 					'Ahşap kafes tipleri',
 				),
@@ -631,14 +630,14 @@ function kocist_page_extras(): array {
 						'Ölçü'    => 'Yüke göre özel ölçü',
 					),
 				),
-				array( 'p', 'Yükün nemden, tozdan ve darbeden tamamen kapalı korunması gerekiyorsa [ahşap sandık](/kategoriler/ambalaj/ahsap-sandik/) daha uygundur.' ),
-				array( 'p', 'Kafesleri sandıklarımızla aynı tesiste üretiyoruz; yıllık kapasitemiz [TOBB kapasite raporumuzda](/belgelerimiz/#kapasite-raporu) yazılıdır.' ),
-				array( 'cta', 'Ambalaj hattı', '0532 374 98 32', 'Yükün ölçüsünü, ağırlığını, adedi ve yurt içi mi ihracat mı olduğunu yazın.' ),
+				array( 'p', 'Elektronik aksamlı bir makine taşıyorsanız ya da yük uzun bir deniz yolculuğuna çıkacaksa kafes yerine kapalı [ahşap sandık](/kategoriler/ambalaj/ahsap-sandik/) seçin.' ),
+				array( 'p', 'Kafesler sandıklarla aynı hatta üretilir; tesisin yıllık sandık ve ısıl işlem kapasitesi [TOBB kapasite raporumuzda](/belgelerimiz/#kapasite-raporu) yazılıdır.' ),
+				array( 'cta', 'Ambalaj hattı', '0532 374 98 32', 'Yükün ölçüsünü ve ağırlığını, kafes adedini ve sevkiyatın yurt içi mi ihracat mı olduğunu yazın.' ),
 			),
 		),
 		'euro-palet'    => array(
 			'heading'         => 'Euro Ölçü Palet ve ISPM-15 Isıl İşlemli Palet',
-			'lead'            => "Euro ölçü palet, 800x1200 mm ölçüsünde, 9 takozlu, 3 kızaklı ve dört yönden forklift ve transpalet girişli standart ahşap palettir. Çatalca'daki tesisimizde üretiyoruz; ihracat yükünde paleti kendi fırınımızda ısıl işleme sokup TR-1080-HT ile damgalıyoruz. Euro ölçünün dışında her boyutta özel ölçü palet de yapılır.",
+			'lead'            => "Euro ölçü palet, 800x1200 mm tabanlı, 9 takozlu ve 3 kızaklı, dört yönden forklift ve transpaletle alınabilen standart ahşap palettir. Bu paleti Çatalca'daki tesisimizde üretiyoruz; ihracata gidecek palet fırınımızdan HT damgalı çıkar. 800x1200 mm'ye uymayan yükler için paleti yükün ölçüsüne göre yaparız.",
 			'seo_title'       => 'Euro Ölçü Palet ve ISPM-15 Isıl İşlemli Palet | KOÇİST',
 			'seo_description' => "Euro ölçü palet 800x1200 mm ve ISPM-15 ısıl işlemli palet: Çatalca'da üretim, kendi fırınımızda TR-1080-HT damga. İstanbul ve Trakya'ya teslimat.",
 			'after'           => array(
@@ -655,7 +654,7 @@ function kocist_page_extras(): array {
 						'Özel ölçü'                    => 'Her boyut ve kapasitede ısıl işlemli palet',
 						'Kullanım'                     => 'Depolama, raf sistemi, tır ve konteyner yüklemesi, ihracat',
 						'Teslimat'                     => "İstanbul'un tamamı ve Trakya",
-						'Kapasite'                     => 'Yıllık 50.400 palet ([TOBB kapasite raporu](/belgelerimiz/#kapasite-raporu))',
+						'Kapasite'                     => 'Tüm palet tipleri için yıllık 50.400 adet ([TOBB kapasite raporu](/belgelerimiz/#kapasite-raporu))',
 					),
 				),
 				array( 'h3', 'Neden euro ölçü palet?' ),
@@ -741,10 +740,11 @@ function kocist_page_extras(): array {
 				),
 			),
 			// Grup sorularinin (panel, grp-kereste 'faq') sonuna eklenir: kocist_page_faq_rows.
+			// Panele emprenye sorusu yazilirsa bu soru kaldirilmali (yalniz ayni soru metni ayiklanir).
 			'faq'             => array(
 				array(
 					'question' => 'Emprenyeli kereste satıyor musunuz?',
-					'answer'   => "Evet, emprenyeli kereste de satıyoruz. İhtiyacınız olan ölçüyü ve adedi kereste hattımıza (0538 609 48 62) ya da WhatsApp'tan yazın; teklifinizi hazırlayalım.",
+					'answer'   => "Evet, emprenyeli kereste de satıyoruz. İhtiyacınız olan ölçüyü ve adedi bildirmek için kereste hattımızı (0538 609 48 62) arayın ya da WhatsApp'tan yazın; teklifinizi hazırlayalım.",
 				),
 			),
 		),
@@ -825,7 +825,7 @@ function kocist_page_extras(): array {
 						array( '[Yükseltilmiş Zemin Platformlu, Kuşluklu Ahşap Kamelya](/urun/yukseltilmis-zemin-kusluklu-kamelya/)', 'Master', '300 x 300', '350 x 350' ),
 						array( '[Kuşluklu, Zemin Platformlu Ahşap Kamelya – Mega Boy](/urun/kusluklu-zeminli-kamelya-mega-boy/)', 'Master', '350 x 300', '400 x 350' ),
 						array( '[Zemin Platformlu, Kuşluklu Ahşap Kamelya (KAM-350BAZK)](/urun/kusluklu-zeminli-kamelya-350/)', 'Master', '350 x 300', '400 x 350' ),
-						array( '[Çift Katlı, Seyir Köşklü Ahşap Kamelya](/urun/cift-katli-seyir-kosklu-kamelya/)', 'Master', '400 x 300', '– (üst kat çatısız)' ),
+						array( '[Çift Katlı, Seyir Köşklü Ahşap Kamelya](/urun/cift-katli-seyir-kosklu-kamelya/)', 'Master', '400 x 300', 'Üst kat çatısız' ),
 						array( '[Ahşap Bahçe Kamelyası 2x2 m](/urun/ahsap-bahce-kamelyasi-2x2-m-cam-rengi-200x200-cm/)', 'Renk seçenekli', '200 x 200', '–' ),
 						array( '[Ahşap Bahçe Kamelyası 2,5x2,5 m](/urun/ahsap-bahce-kamelyasi-250x250-cm-beyaz/)', 'Renk seçenekli', '250 x 250', '300 x 300' ),
 						array( '[Ahşap Bahçe Kamelyası 3x3 m](/urun/ahsap-bahce-kamelyasi-3x3-m-cam-rengi-300x300-cm/)', 'Renk seçenekli', '300 x 300', '350 x 350' ),
