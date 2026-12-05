@@ -125,6 +125,12 @@ function kocist_current_department(): string {
 		}
 	}
 
+	// Pelet grubu Kereste bolumunun urunu (Google'da Kereste profilinde satiliyor,
+	// telefon 0538 609 48 62): ust serit, WhatsApp ve sema Kereste bolumu.
+	if ( function_exists( 'kocist_pelet_group_department' ) ) {
+		$group = kocist_pelet_group_department( $group );
+	}
+
 	$key = isset( kocist_departments()[ $group ] ) ? $group : '';
 
 	return $key;

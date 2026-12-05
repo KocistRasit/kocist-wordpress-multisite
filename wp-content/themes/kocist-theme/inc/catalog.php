@@ -210,7 +210,10 @@ function kocist_catalog_group_image( string $slug, string $label ): array {
 	$file = $files[ $slug ] ?? 'atolye.jpg';
 
 	foreach ( nwcs_rows( 'home', 'catalog', 'items' ) as $item ) {
-		if ( str_contains( sanitize_title( (string) ( $item['title'] ?? '' ) ), $slug ) ) {
+		$title = sanitize_title( (string) ( $item['title'] ?? '' ) );
+
+		// Kisa kart basligi da eslesir: "Pelet" karti pelet-sobasi-ve-pelet grubu.
+		if ( str_contains( $title, $slug ) || ( '' !== $title && str_starts_with( $slug, $title . '-' ) ) ) {
 			return kocist_image_or_default( nwcs_image_by_id( (int) ( $item['image'] ?? 0 ), 'large' ), $file, $label );
 		}
 	}
