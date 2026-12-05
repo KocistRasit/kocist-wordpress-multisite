@@ -1169,10 +1169,31 @@ function kocist_page_faq_rows( string $page_key ): array {
 	// baglantili (FAQPage kocist_seo_page_faq'ta duz metin).
 	$rows = kocist_fix_faq_items( $rows, str_starts_with( $page_key, 'grp-' ) ? substr( $page_key, 4 ) : '' );
 
-	return array_map(
+	$rows = array_map(
 		static fn( array $row ): array => array( 'answer' => str_replace( KOCIST_CAPACITY_TEXT, KOCIST_CAPACITY_LINKED, $row['answer'] ) ) + $row,
 		$rows
 	);
+
+	// Grup sayfasinin kodda yazilan sorulari (inc/main-pages.php, grp-<grup>
+	// 'faq'): panel sorularinin sonuna; panelde ayni soru varsa eklenmez.
+	// '_row' -1: panelde satiri yok (onizlemede tiklama hedefi basilmaz).
+	// Cevaptaki [yazi](/adres/) sayfada baglanti, FAQPage'de duz metin.
+	if ( str_starts_with( $page_key, 'grp-' ) && function_exists( 'kocist_page_extra' ) ) {
+		$asked = array_flip( array_map( static fn( array $row ): string => sanitize_title( (string) $row['question'] ), $rows ) );
+
+		foreach ( (array) kocist_page_extra( $page_key, 'faq' ) as $extra ) {
+			if ( ! isset( $asked[ sanitize_title( (string) $extra['question'] ) ] ) ) {
+				$rows[] = array(
+					'group'    => '',
+					'question' => (string) $extra['question'],
+					'answer'   => (string) $extra['answer'],
+					'_row'     => -1,
+				);
+			}
+		}
+	}
+
+	return $rows;
 }
 
 /**

@@ -256,6 +256,10 @@ else :
 				$faq_rows  = kocist_page_faq_rows( $page_key );
 				$faq_links = true;
 				$faq_attr = static function ( array $row, string $field ) use ( $page_key ): void {
+					// Kodda yazilan soru (_row -1): panelde satiri yok.
+					if ( (int) $row['_row'] < 0 ) {
+						return;
+					}
 					nwcs_edit_attr( $page_key, 'faq', 'items', (int) $row['_row'], $field );
 				};
 			}
